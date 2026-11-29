@@ -226,6 +226,21 @@ def resolve_schedule_team(raw: str, teams_all: Iterable[str], aliases: dict[str,
         cands = sorted({known for known in teams if _sem_sufixo(normalize_schedule_team_key(known)) == base})
         if len(cands) == 1:
             return cands[0], True
+    # SUFIXO "#ID" (29/11/2026): no Dota, quando dois team_id tem o mesmo nome, o adaptador poe "#id" no nome
+    # ("Allied #10331595"). A Liquipedia diz "Team Allied" e a conferencia dava "time nao reconhecido" em 9
+    # series. Tira o "#id" do lado da base e repete as regras acima -- casa so com UMA opcao.
+    sem_id = {}
+    for known in teams:
+        k2 = re.sub(r"\s*#\d+$", "", known)
+        if k2 != known:
+            sem_id.setdefault(normalize_schedule_team_key(k2), set()).add(known)
+    if sem_id:
+        for chave in (key, alt, base):
+            cands = set(sem_id.get(chave, set()))
+            if chave and chave == base:
+                cands |= {k for kk, v in sem_id.items() if _sem_sufixo(kk) == base for k in v}
+            if len(cands) == 1 and not any(normalize_schedule_team_key(t) == chave for t in teams):
+                return next(iter(cands)), True
     return team, False
 
 
