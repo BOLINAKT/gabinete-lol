@@ -1,17 +1,17 @@
 {
- "gerado_em": "2026-11-23T22:16:02",
+ "gerado_em": "2026-11-30T23:33:58",
  "mercado": "Total de kills (linha principal)",
  "so_kills": {
-  "apostas": 585,
-  "partidas": 175,
+  "apostas": 596,
+  "partidas": 178,
   "minimo": 60,
-  "logloss_modelo": 0.6955113307493145,
-  "logloss_casa": 0.6897058575876184,
-  "diferenca": 0.005805473161696106,
-  "margem_erro": 0.020118332268655156,
+  "logloss_modelo": 0.6962356128862531,
+  "logloss_casa": 0.6902441656183376,
+  "diferenca": 0.005991447267915562,
+  "margem_erro": 0.01925756404104433,
   "bateu": 87,
-  "nota_modelo": 4.924171989015269,
-  "nota_casa": 5.10673403812521,
+  "nota_modelo": 4.90139582118701,
+  "nota_casa": 5.089806112630896,
   "conclusivo": false
  }
 }
