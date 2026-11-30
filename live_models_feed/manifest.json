@@ -1,24 +1,24 @@
 {
   "version": "live_models_manifest_v1",
-  "last_trained_at": "2026-11-23T18:58:59+00:00",
+  "last_trained_at": "2026-11-30T19:59:08+00:00",
   "csv_signatures": [
     {
       "path": "/home/runner/work/gabinete-lol/gabinete-lol/CSV_HISTORICO/2024_LoL_esports_match_data_from_OraclesElixir.csv",
       "size": 78791971,
-      "mtime_ns": 1795459077416429682,
+      "mtime_ns": 1796067471971806922,
       "n_games": 10199
     },
     {
       "path": "/home/runner/work/gabinete-lol/gabinete-lol/CSV_HISTORICO/2025_LoL_esports_match_data_from_OraclesElixir.csv",
       "size": 78889037,
-      "mtime_ns": 1795459077681426480,
+      "mtime_ns": 1796067472261810343,
       "n_games": 10053
     },
     {
       "path": "/home/runner/work/gabinete-lol/gabinete-lol/CSV_DIARIO/2026_LoL_esports_match_data_from_OraclesElixir.csv",
-      "size": 79027426,
-      "mtime_ns": 1795459077150432895,
-      "n_games": 9864
+      "size": 79720460,
+      "mtime_ns": 1796067471685803548,
+      "n_games": 9951
     }
   ],
   "models_present": [
@@ -27,7 +27,7 @@
     "minute_20",
     "minute_25"
   ],
-  "n_games_at_train": 30116,
+  "n_games_at_train": 30203,
   "last_gate": {
     "report": "/home/runner/work/gabinete-lol/gabinete-lol/evidence/ao_vivo_feed.json",
     "accepted": 4,
