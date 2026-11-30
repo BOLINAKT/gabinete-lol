@@ -1,18 +1,18 @@
 {
- "generated_at": "2026-11-23T20:21:54",
- "nota_produto": 7.94,
+ "generated_at": "2026-11-30T21:41:05",
+ "nota_produto": 8.11,
  "teto_produto": 8.97,
  "fases": [
   {
    "fase": "Vencedor (ML)",
    "peso": 25,
-   "nota": 8.82,
+   "nota": 8.88,
    "teto": 9.5
   },
   {
    "fase": "Dados/automação",
    "peso": 15,
-   "nota": 7.0,
+   "nota": 7.95,
    "teto": 9.5
   },
   {
@@ -24,7 +24,7 @@
   {
    "fase": "Live",
    "peso": 10,
-   "nota": 8.89,
+   "nota": 8.9,
    "teto": 9.5
   },
   {
@@ -36,7 +36,7 @@
   {
    "fase": "Código/testes",
    "peso": 10,
-   "nota": 7.57,
+   "nota": 7.55,
    "teto": 9.0
   },
   {
