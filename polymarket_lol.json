@@ -1,5 +1,96 @@
 {
- "coletado_em": "2026-12-02T00:15:46+00:00",
+ "coletado_em": "2026-12-02T21:59:01+00:00",
  "fonte": "https://gamma-api.polymarket.com/events?tag_id=65",
- "partidas": []
+ "partidas": [
+  {
+   "time_a": "Movistar KOI",
+   "time_b": "Karmine Corp",
+   "p_a": 0.35,
+   "p_b": 0.65,
+   "fonte_preco": "meio_do_livro",
+   "spread": 0.22,
+   "liquidez": 3755.805,
+   "volume": null,
+   "bo": 1,
+   "torneio": "Red Bull League of Its Own Group Stage",
+   "inicio_utc": "2026-12-05 14:00:00+00",
+   "evento": "lol-mkoi-kc-2026-12-05",
+   "mercados": []
+  },
+  {
+   "time_a": "G2 Esports",
+   "time_b": "Movistar KOI",
+   "p_a": 0.305,
+   "p_b": 0.695,
+   "fonte_preco": "meio_do_livro",
+   "spread": 0.47,
+   "liquidez": 692.7781,
+   "volume": null,
+   "bo": 1,
+   "torneio": "Red Bull League of Its Own Group Stage",
+   "inicio_utc": "2026-12-05 15:00:00+00",
+   "evento": "lol-g2-mkoi-2026-12-05",
+   "mercados": []
+  },
+  {
+   "time_a": "France",
+   "time_b": "Spain",
+   "p_a": 0.5,
+   "p_b": 0.5,
+   "fonte_preco": "meio_do_livro",
+   "spread": 0.84,
+   "liquidez": 248.0991,
+   "volume": null,
+   "bo": 1,
+   "torneio": "Red Bull League of Its Own Group Stage",
+   "inicio_utc": "2026-12-05 16:00:00+00",
+   "evento": "lol-fra-esp1-2026-12-05",
+   "mercados": []
+  },
+  {
+   "time_a": "T1",
+   "time_b": "Karmine Corp",
+   "p_a": 0.41,
+   "p_b": 0.59,
+   "fonte_preco": "meio_do_livro",
+   "spread": 0.68,
+   "liquidez": 2000.9086,
+   "volume": null,
+   "bo": 1,
+   "torneio": "Red Bull League of Its Own Group Stage",
+   "inicio_utc": "2026-12-05 17:00:00+00",
+   "evento": "lol-t1-kc-2026-12-05",
+   "mercados": []
+  },
+  {
+   "time_a": "T1",
+   "time_b": "G2 Esports",
+   "p_a": 0.42,
+   "p_b": 0.58,
+   "fonte_preco": "meio_do_livro",
+   "spread": 0.68,
+   "liquidez": 1988.2188,
+   "volume": null,
+   "bo": 1,
+   "torneio": "Red Bull League of Its Own Group Stage",
+   "inicio_utc": "2026-12-05 18:00:00+00",
+   "evento": "lol-t1-g2-2026-12-05",
+   "mercados": []
+  },
+  {
+   "time_a": "T1",
+   "time_b": "Movistar KOI",
+   "p_a": 0.425,
+   "p_b": 0.575,
+   "fonte_preco": "meio_do_livro",
+   "spread": 0.73,
+   "liquidez": 1621.8694,
+   "volume": null,
+   "bo": 1,
+   "torneio": "Red Bull League of Its Own Group Stage",
+   "inicio_utc": "2026-12-05 19:00:00+00",
+   "evento": "lol-t1-mkoi-2026-12-05",
+   "mercados": []
+  }
+ ]
 }
