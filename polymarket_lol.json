@@ -1,19 +1,19 @@
 {
- "coletado_em": "2026-12-02T21:59:01+00:00",
+ "coletado_em": "2026-12-03T21:46:26+00:00",
  "fonte": "https://gamma-api.polymarket.com/events?tag_id=65",
  "partidas": [
   {
    "time_a": "Movistar KOI",
    "time_b": "Karmine Corp",
-   "p_a": 0.35,
-   "p_b": 0.65,
+   "p_a": 0.41,
+   "p_b": 0.59,
    "fonte_preco": "meio_do_livro",
-   "spread": 0.22,
-   "liquidez": 3755.805,
-   "volume": null,
+   "spread": 0.04,
+   "liquidez": 3768.8522,
+   "volume": 83.56056400000001,
    "bo": 1,
    "torneio": "Red Bull League of Its Own Group Stage",
-   "inicio_utc": "2026-12-05 14:00:00+00",
+   "inicio_utc": "2026-12-05 13:30:00+00",
    "evento": "lol-mkoi-kc-2026-12-05",
    "mercados": []
   },
@@ -23,74 +23,168 @@
    "p_a": 0.305,
    "p_b": 0.695,
    "fonte_preco": "meio_do_livro",
-   "spread": 0.47,
-   "liquidez": 692.7781,
-   "volume": null,
+   "spread": 0.41,
+   "liquidez": 901.9044,
+   "volume": 3.518519,
    "bo": 1,
    "torneio": "Red Bull League of Its Own Group Stage",
-   "inicio_utc": "2026-12-05 15:00:00+00",
+   "inicio_utc": "2026-12-05 14:30:00+00",
    "evento": "lol-g2-mkoi-2026-12-05",
    "mercados": []
   },
   {
    "time_a": "France",
    "time_b": "Spain",
-   "p_a": 0.5,
-   "p_b": 0.5,
+   "p_a": 0.34,
+   "p_b": 0.66,
    "fonte_preco": "meio_do_livro",
-   "spread": 0.84,
-   "liquidez": 248.0991,
-   "volume": null,
+   "spread": 0.46,
+   "liquidez": 469.4693,
+   "volume": 135.222072,
    "bo": 1,
    "torneio": "Red Bull League of Its Own Group Stage",
-   "inicio_utc": "2026-12-05 16:00:00+00",
+   "inicio_utc": "2026-12-05 15:30:00+00",
    "evento": "lol-fra-esp1-2026-12-05",
    "mercados": []
   },
   {
    "time_a": "T1",
    "time_b": "Karmine Corp",
-   "p_a": 0.41,
-   "p_b": 0.59,
+   "p_a": 0.55,
+   "p_b": 0.45,
    "fonte_preco": "meio_do_livro",
-   "spread": 0.68,
-   "liquidez": 2000.9086,
-   "volume": null,
+   "spread": 0.08,
+   "liquidez": 3363.435,
+   "volume": 479.78253900000004,
    "bo": 1,
    "torneio": "Red Bull League of Its Own Group Stage",
-   "inicio_utc": "2026-12-05 17:00:00+00",
+   "inicio_utc": "2026-12-05 16:30:00+00",
    "evento": "lol-t1-kc-2026-12-05",
    "mercados": []
   },
   {
    "time_a": "T1",
    "time_b": "G2 Esports",
-   "p_a": 0.42,
-   "p_b": 0.58,
+   "p_a": 0.505,
+   "p_b": 0.495,
    "fonte_preco": "meio_do_livro",
-   "spread": 0.68,
-   "liquidez": 1988.2188,
-   "volume": null,
+   "spread": 0.27,
+   "liquidez": 1145.6541,
+   "volume": 545.1883849999999,
    "bo": 1,
    "torneio": "Red Bull League of Its Own Group Stage",
-   "inicio_utc": "2026-12-05 18:00:00+00",
+   "inicio_utc": "2026-12-05 17:30:00+00",
    "evento": "lol-t1-g2-2026-12-05",
    "mercados": []
   },
   {
    "time_a": "T1",
    "time_b": "Movistar KOI",
-   "p_a": 0.425,
-   "p_b": 0.575,
+   "p_a": 0.7,
+   "p_b": 0.3,
    "fonte_preco": "meio_do_livro",
-   "spread": 0.73,
-   "liquidez": 1621.8694,
-   "volume": null,
+   "spread": 0.12,
+   "liquidez": 701.3337,
+   "volume": 242.13962199999997,
    "bo": 1,
    "torneio": "Red Bull League of Its Own Group Stage",
-   "inicio_utc": "2026-12-05 19:00:00+00",
+   "inicio_utc": "2026-12-05 18:30:00+00",
    "evento": "lol-t1-mkoi-2026-12-05",
    "mercados": []
+  },
+  {
+   "time_a": "Vitality Rising Bees",
+   "time_b": "SK Gaming Avarosa",
+   "p_a": 0.52,
+   "p_b": 0.48,
+   "fonte_preco": "meio_do_livro",
+   "spread": 0.86,
+   "liquidez": 145.8919,
+   "volume": 10.0,
+   "bo": 5,
+   "torneio": "Nova Series Playoffs",
+   "inicio_utc": "2026-12-06 16:00:00+00",
+   "evento": "lol-rb-ska-2026-12-06",
+   "mercados": [
+    {
+     "tipo": "child_moneyline",
+     "mapa": 1,
+     "linha": null,
+     "lados": [
+      "Vitality Rising Bees",
+      "SK Gaming Avarosa"
+     ],
+     "p1": 0.5,
+     "fonte_preco": "meio_do_livro",
+     "spread": 0.92,
+     "liquidez": 95.1998
+    },
+    {
+     "tipo": "child_moneyline",
+     "mapa": 2,
+     "linha": null,
+     "lados": [
+      "Vitality Rising Bees",
+      "SK Gaming Avarosa"
+     ],
+     "p1": 0.5,
+     "fonte_preco": "meio_do_livro",
+     "spread": 0.92,
+     "liquidez": 95.1998
+    },
+    {
+     "tipo": "child_moneyline",
+     "mapa": 3,
+     "linha": null,
+     "lados": [
+      "Vitality Rising Bees",
+      "SK Gaming Avarosa"
+     ],
+     "p1": 0.5,
+     "fonte_preco": "meio_do_livro",
+     "spread": 0.92,
+     "liquidez": 19.1798
+    },
+    {
+     "tipo": "child_moneyline",
+     "mapa": 4,
+     "linha": null,
+     "lados": [
+      "Vitality Rising Bees",
+      "SK Gaming Avarosa"
+     ],
+     "p1": 0.5,
+     "fonte_preco": "meio_do_livro",
+     "spread": 0.92,
+     "liquidez": 19.1798
+    },
+    {
+     "tipo": "totals",
+     "mapa": 0,
+     "linha": 3.5,
+     "lados": [
+      "Over",
+      "Under"
+     ],
+     "p1": 0.5,
+     "fonte_preco": "meio_do_livro",
+     "spread": 0.94,
+     "liquidez": 2.7995
+    },
+    {
+     "tipo": "totals",
+     "mapa": 0,
+     "linha": 4.5,
+     "lados": [
+      "Over",
+      "Under"
+     ],
+     "p1": 0.5,
+     "fonte_preco": "meio_do_livro",
+     "spread": 0.94,
+     "liquidez": 2.7996
+    }
+   ]
   }
  ]
 }
