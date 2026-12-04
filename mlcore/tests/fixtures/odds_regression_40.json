@@ -78386,7 +78386,7 @@
     "a00c4581568da5d5e5fcb042357943773462d7335b45821948f7692cde885585": {
       "artifact_file": "ml_artifact.json",
       "artifact_sha256": "a00c4581568da5d5e5fcb042357943773462d7335b45821948f7692cde885585",
-      "generated_at": "2026-12-04T18:35:09",
+      "generated_at": "2026-12-04T23:01:22",
       "method": "avg_forward_reverse_calibrated",
       "matchups": [
         {
@@ -78955,5 +78955,5 @@
   "fixture_schema": "artifact_snapshot_v1",
   "latest_artifact_sha256": "a00c4581568da5d5e5fcb042357943773462d7335b45821948f7692cde885585",
   "artifact_sha256": "a00c4581568da5d5e5fcb042357943773462d7335b45821948f7692cde885585",
-  "generated_at": "2026-12-04T18:35:09"
+  "generated_at": "2026-12-04T23:01:22"
 }
