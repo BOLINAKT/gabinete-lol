@@ -1,16 +1,16 @@
 {
- "coletado_em": "2026-12-04T11:14:10+00:00",
+ "coletado_em": "2026-12-04T19:52:46+00:00",
  "fonte": "https://gamma-api.polymarket.com/events?tag_id=65",
  "partidas": [
   {
    "time_a": "Movistar KOI",
    "time_b": "Karmine Corp",
-   "p_a": 0.395,
-   "p_b": 0.605,
+   "p_a": 0.43,
+   "p_b": 0.57,
    "fonte_preco": "meio_do_livro",
-   "spread": 0.03,
-   "liquidez": 4038.0947,
-   "volume": 135.32635000000002,
+   "spread": 0.02,
+   "liquidez": 7325.2776,
+   "volume": 629.589816,
    "bo": 1,
    "torneio": "Red Bull League of Its Own Group Stage",
    "inicio_utc": "2026-12-05 13:30:00+00",
@@ -23,9 +23,9 @@
    "p_a": 0.485,
    "p_b": 0.515,
    "fonte_preco": "meio_do_livro",
-   "spread": 0.05,
-   "liquidez": 1997.3345,
-   "volume": 47.287953,
+   "spread": 0.01,
+   "liquidez": 7101.208,
+   "volume": 544.977325,
    "bo": 1,
    "torneio": "Red Bull League of Its Own Group Stage",
    "inicio_utc": "2026-12-05 14:30:00+00",
@@ -35,12 +35,12 @@
   {
    "time_a": "France",
    "time_b": "Spain",
-   "p_a": 0.39,
-   "p_b": 0.61,
+   "p_a": 0.465,
+   "p_b": 0.535,
    "fonte_preco": "meio_do_livro",
-   "spread": 0.38,
-   "liquidez": 701.1346,
-   "volume": 135.222072,
+   "spread": 0.01,
+   "liquidez": 4709.2123,
+   "volume": 810.4720020000001,
    "bo": 1,
    "torneio": "Red Bull League of Its Own Group Stage",
    "inicio_utc": "2026-12-05 15:30:00+00",
@@ -50,12 +50,12 @@
   {
    "time_a": "T1",
    "time_b": "Karmine Corp",
-   "p_a": 0.445,
-   "p_b": 0.555,
+   "p_a": 0.43,
+   "p_b": 0.57,
    "fonte_preco": "meio_do_livro",
-   "spread": 0.09,
-   "liquidez": 2843.0397,
-   "volume": 1128.7212570000002,
+   "spread": 0.04,
+   "liquidez": 5233.5814,
+   "volume": 1786.409353,
    "bo": 1,
    "torneio": "Red Bull League of Its Own Group Stage",
    "inicio_utc": "2026-12-05 16:30:00+00",
@@ -65,12 +65,12 @@
   {
    "time_a": "T1",
    "time_b": "G2 Esports",
-   "p_a": 0.47,
-   "p_b": 0.53,
+   "p_a": 0.475,
+   "p_b": 0.525,
    "fonte_preco": "meio_do_livro",
-   "spread": 0.14,
-   "liquidez": 1247.3083,
-   "volume": 800.519093,
+   "spread": 0.01,
+   "liquidez": 6670.2958,
+   "volume": 1301.390662,
    "bo": 1,
    "torneio": "Red Bull League of Its Own Group Stage",
    "inicio_utc": "2026-12-05 17:30:00+00",
@@ -80,12 +80,12 @@
   {
    "time_a": "T1",
    "time_b": "Movistar KOI",
-   "p_a": 0.49,
-   "p_b": 0.51,
+   "p_a": 0.455,
+   "p_b": 0.545,
    "fonte_preco": "meio_do_livro",
-   "spread": 0.08,
-   "liquidez": 847.1289,
-   "volume": 611.822705,
+   "spread": 0.01,
+   "liquidez": 4909.1432,
+   "volume": 640.5756690000001,
    "bo": 1,
    "torneio": "Red Bull League of Its Own Group Stage",
    "inicio_utc": "2026-12-05 18:30:00+00",
@@ -95,11 +95,11 @@
   {
    "time_a": "Vitality Rising Bees",
    "time_b": "SK Gaming Avarosa",
-   "p_a": 0.55,
-   "p_b": 0.45,
+   "p_a": 0.635,
+   "p_b": 0.365,
    "fonte_preco": "meio_do_livro",
-   "spread": 0.8,
-   "liquidez": 234.7095,
+   "spread": 0.61,
+   "liquidez": 1326.7473,
    "volume": 10.0,
    "bo": 5,
    "torneio": "Nova Series Playoffs",
@@ -117,7 +117,7 @@
      "p1": 0.5,
      "fonte_preco": "meio_do_livro",
      "spread": 0.92,
-     "liquidez": 95.1998
+     "liquidez": 94.7997
     },
     {
      "tipo": "child_moneyline",
@@ -130,7 +130,7 @@
      "p1": 0.5,
      "fonte_preco": "meio_do_livro",
      "spread": 0.92,
-     "liquidez": 95.1998
+     "liquidez": 94.7998
     },
     {
      "tipo": "child_moneyline",
@@ -140,10 +140,10 @@
       "Vitality Rising Bees",
       "SK Gaming Avarosa"
      ],
-     "p1": 0.5,
+     "p1": 0.485,
      "fonte_preco": "meio_do_livro",
-     "spread": 0.92,
-     "liquidez": 18.8798
+     "spread": 0.89,
+     "liquidez": 19.2594
     },
     {
      "tipo": "child_moneyline",
@@ -156,7 +156,7 @@
      "p1": 0.5,
      "fonte_preco": "meio_do_livro",
      "spread": 0.92,
-     "liquidez": 18.7614
+     "liquidez": 18.4798
     },
     {
      "tipo": "totals",
@@ -168,8 +168,8 @@
      ],
      "p1": 0.5,
      "fonte_preco": "meio_do_livro",
-     "spread": 0.94,
-     "liquidez": 2.7995
+     "spread": 0.98,
+     "liquidez": 2.4
     },
     {
      "tipo": "totals",
@@ -181,8 +181,8 @@
      ],
      "p1": 0.5,
      "fonte_preco": "meio_do_livro",
-     "spread": 0.94,
-     "liquidez": 2.7996
+     "spread": 0.98,
+     "liquidez": 2.4
     }
    ]
   }
