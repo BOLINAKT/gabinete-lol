@@ -1,0 +1,23 @@
+{
+  "version": "phase10_player_props_v1",
+  "generated_at": "2026-11-30T19:55:51.093924+00:00",
+  "val_cutoff": "2026-03-31",
+  "n_train": 202520,
+  "n_val": 23800,
+  "n_test": 75710,
+  "baseline_rmse": 2.7442711330403173,
+  "candidate_rmse": 2.5907791951057693,
+  "delta_rmse": 0.15349193793454807,
+  "ci_low": 0.14657632839194568,
+  "ci_high": 0.16031859967693718,
+  "p_value": 0.0,
+  "accept": true,
+  "residual_sigma": 2.5857823972689675,
+  "feature_importance_top5": {
+    "champ_kills_mean_pos": 4944692.765655518,
+    "player_kills_mean": 411903.11120700836,
+    "z_pre": 293699.61431217194,
+    "league_tier": 65245.381034851074,
+    "player_kills_std": 58417.05200767517
+  }
+}

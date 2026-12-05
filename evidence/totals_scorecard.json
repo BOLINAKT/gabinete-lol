@@ -1,0 +1,21 @@
+{
+ "generated_at": "2026-11-30T21:26:41",
+ "nota_totais": 6.22,
+ "por_mercado": {
+  "kills": 8.36,
+  "towers": 5.33,
+  "dragons": 5.65,
+  "barons": 6.52,
+  "inhibitors": 5.1,
+  "time": 6.37
+ },
+ "season": 2026,
+ "ganho_vs_base": {
+  "kills": 0.018,
+  "towers": 0.0039,
+  "dragons": 0.0051,
+  "barons": -0.0028,
+  "inhibitors": -0.0011,
+  "time": 0.0064
+ }
+}

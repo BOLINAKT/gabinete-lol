@@ -1,0 +1,56 @@
+{
+  "market": "total_barons",
+  "minute": 10,
+  "best_iteration": 39,
+  "residual_sigma": 0.650412355692214,
+  "feature_cols": [
+    "z_pre",
+    "gold_diff",
+    "abs_gold_diff",
+    "xp_diff",
+    "cs_diff",
+    "kills_total",
+    "kills_diff",
+    "deaths_total",
+    "assists_total",
+    "league_tier",
+    "bo",
+    "playoffs"
+  ],
+  "train_metadata": {
+    "market": "total_barons",
+    "minute": 10,
+    "n_train": 15951,
+    "n_val": 2233,
+    "best_iteration": 39,
+    "residual_sigma": 0.650412355692214,
+    "feature_names": [
+      "z_pre",
+      "gold_diff",
+      "abs_gold_diff",
+      "xp_diff",
+      "cs_diff",
+      "kills_total",
+      "kills_diff",
+      "deaths_total",
+      "assists_total",
+      "league_tier",
+      "bo",
+      "playoffs"
+    ],
+    "feature_importance": {
+      "z_pre": 603.2587126269937,
+      "gold_diff": 301.5437910556793,
+      "abs_gold_diff": 654.933771699667,
+      "xp_diff": 389.1825650781393,
+      "cs_diff": 304.3515546768904,
+      "kills_total": 104.0849793702364,
+      "kills_diff": 58.59339016675949,
+      "deaths_total": 73.96489378809929,
+      "assists_total": 193.54373237490654,
+      "league_tier": 134.09901994466782,
+      "bo": 61.79642090201378,
+      "playoffs": 91.63359278440475
+    }
+  }
+}

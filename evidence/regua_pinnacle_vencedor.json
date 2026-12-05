@@ -1,0 +1,203 @@
+{
+ "gerado_em": "2026-11-30T23:36:46",
+ "mercado": "Vencedor do mapa 1",
+ "so_kills": {
+  "apostas": 242,
+  "partidas": 239,
+  "minimo": 100,
+  "logloss_modelo": 0.6328684175140133,
+  "logloss_casa": 0.6033166856106267,
+  "diferenca": 0.02955173190338667,
+  "margem_erro": 0.03456304982353501,
+  "bateu": 90,
+  "nota_modelo": 6.894074920942978,
+  "nota_casa": 7.823374666332496,
+  "conclusivo": false
+ },
+ "por_liga": {
+  "CBLOL": {
+   "apostas": 6,
+   "partidas": 6,
+   "minimo": 30,
+   "logloss_modelo": 0.6795992487111793,
+   "logloss_casa": 0.6128811917238349,
+   "diferenca": 0.06671805698734434,
+   "margem_erro": 0.08764583516681447,
+   "bateu": 1,
+   "nota_modelo": 5.424551927321408,
+   "nota_casa": 7.52260403384167,
+   "conclusivo": false
+  },
+  "CBLOL Promotion": {
+   "apostas": 5,
+   "partidas": 5,
+   "minimo": 30,
+   "logloss_modelo": 0.6622597772771506,
+   "logloss_casa": 0.7745316373410056,
+   "diferenca": -0.11227186006385503,
+   "margem_erro": 0.4776618344880187,
+   "bateu": 2,
+   "nota_modelo": 5.969818324617908,
+   "nota_casa": 2.4392566873897623,
+   "conclusivo": false
+  },
+  "Demacia Cup": {
+   "apostas": 27,
+   "partidas": 27,
+   "minimo": 30,
+   "logloss_modelo": 0.6502977575093385,
+   "logloss_casa": 0.6206553082524623,
+   "diferenca": 0.029642449256876202,
+   "margem_erro": 0.09812125397373887,
+   "bateu": 8,
+   "nota_modelo": 6.345982468259797,
+   "nota_casa": 7.278134960614395,
+   "conclusivo": false
+  },
+  "EMEA Masters": {
+   "apostas": 101,
+   "partidas": 98,
+   "minimo": 30,
+   "logloss_modelo": 0.6124216379131865,
+   "logloss_casa": 0.5839652677945927,
+   "diferenca": 0.02845637011859381,
+   "margem_erro": 0.060475802398124646,
+   "bateu": 39,
+   "nota_modelo": 7.537055411535018,
+   "nota_casa": 8.431909817780106,
+   "conclusivo": false
+  },
+  "EMEA Masters LCQ": {
+   "apostas": 5,
+   "partidas": 5,
+   "minimo": 30,
+   "logloss_modelo": 0.3080781613045751,
+   "logloss_casa": 0.24982641281458315,
+   "diferenca": 0.058251748489991956,
+   "margem_erro": 0.11359038481226115,
+   "bateu": 2,
+   "nota_modelo": 10.0,
+   "nota_casa": 10.0,
+   "conclusivo": false
+  },
+  "LCS": {
+   "apostas": 8,
+   "partidas": 8,
+   "minimo": 30,
+   "logloss_modelo": 0.6141215189689755,
+   "logloss_casa": 0.6165802612557433,
+   "diferenca": -0.00245874228676779,
+   "margem_erro": 0.07670871558129412,
+   "bateu": 3,
+   "nota_modelo": 7.4836000324221565,
+   "nota_casa": 7.40628109258669,
+   "conclusivo": false
+  },
+  "LCS Promotion": {
+   "apostas": 7,
+   "partidas": 7,
+   "minimo": 30,
+   "logloss_modelo": 0.7959370799689198,
+   "logloss_casa": 0.5539948332187635,
+   "diferenca": 0.2419422467501563,
+   "margem_erro": 0.28732041035128403,
+   "bateu": 1,
+   "nota_modelo": 1.7661295607257932,
+   "nota_casa": 9.374376313875363,
+   "conclusivo": false
+  },
+  "World Championship": {
+   "apostas": 37,
+   "partidas": 37,
+   "minimo": 30,
+   "logloss_modelo": 0.655636509535519,
+   "logloss_casa": 0.6448163373386165,
+   "diferenca": 0.010820172196902456,
+   "margem_erro": 0.05758417451706026,
+   "bateu": 14,
+   "nota_modelo": 6.178097184417643,
+   "nota_casa": 6.51835417174162,
+   "conclusivo": false
+  },
+  "World Championship Play-In": {
+   "apostas": 6,
+   "partidas": 6,
+   "minimo": 30,
+   "logloss_modelo": 0.6858371840242764,
+   "logloss_casa": 0.6248934409723702,
+   "diferenca": 0.060943743051906196,
+   "margem_erro": 0.0758585771689571,
+   "bateu": 1,
+   "nota_modelo": 5.228390439488165,
+   "nota_casa": 7.1448603467808125,
+   "conclusivo": false
+  },
+  "World Star Challengers Invitational": {
+   "apostas": 27,
+   "partidas": 27,
+   "minimo": 30,
+   "logloss_modelo": 0.6595668753090499,
+   "logloss_casa": 0.6071596456151291,
+   "diferenca": 0.052407229693920754,
+   "margem_erro": 0.0884597371315921,
+   "bateu": 12,
+   "nota_modelo": 6.054500776444973,
+   "nota_casa": 7.70252686744877,
+   "conclusivo": false
+  }
+ },
+ "apostas_simuladas": {
+  "total": {
+   "apostas": 75,
+   "lucro": -4.0,
+   "roi": -0.0533
+  },
+  "por_liga": {
+   "CBLOL": {
+    "apostas": 4,
+    "lucro": -1.98,
+    "roi": -0.495
+   },
+   "Demacia Cup": {
+    "apostas": 5,
+    "lucro": -2.93,
+    "roi": -0.586
+   },
+   "EMEA Masters": {
+    "apostas": 32,
+    "lucro": -4.25,
+    "roi": -0.1329
+   },
+   "EMEA Masters LCQ": {
+    "apostas": 1,
+    "lucro": -1.0,
+    "roi": -1.0
+   },
+   "LCS": {
+    "apostas": 7,
+    "lucro": 0.14,
+    "roi": 0.0203
+   },
+   "LEC": {
+    "apostas": 3,
+    "lucro": 1.78,
+    "roi": 0.5933
+   },
+   "World Championship": {
+    "apostas": 13,
+    "lucro": 2.56,
+    "roi": 0.1969
+   },
+   "World Championship Play-In": {
+    "apostas": 2,
+    "lucro": -2.0,
+    "roi": -1.0
+   },
+   "World Star Challengers Invitational": {
+    "apostas": 8,
+    "lucro": 3.68,
+    "roi": 0.4602
+   }
+  }
+ }
+}

@@ -1,0 +1,33 @@
+{
+  "market": "first_tower",
+  "best_iteration": 145,
+  "base_rate_blue": 0.5496237543217409,
+  "feature_cols": [
+    "z_pre",
+    "league_tier",
+    "league_strength",
+    "bo",
+    "playoffs"
+  ],
+  "train_metadata": {
+    "market": "first_tower",
+    "n_train": 19668,
+    "n_val": 2380,
+    "base_rate_blue": 0.5496237543217409,
+    "best_iteration": 145,
+    "feature_names": [
+      "z_pre",
+      "league_tier",
+      "league_strength",
+      "bo",
+      "playoffs"
+    ],
+    "feature_importance": {
+      "z_pre": 16890.094997659326,
+      "league_tier": 210.56021493673325,
+      "league_strength": 1530.7289599217474,
+      "bo": 595.276630282402,
+      "playoffs": 235.33827006816864
+    }
+  }
+}
