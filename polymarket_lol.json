@@ -1,5 +1,5 @@
 {
- "coletado_em": "2026-12-05T02:38:21+00:00",
+ "coletado_em": "2026-12-05T12:33:10+00:00",
  "fonte": "https://gamma-api.polymarket.com/events?tag_id=65",
  "partidas": [
   {
@@ -9,8 +9,8 @@
    "p_b": 0.575,
    "fonte_preco": "meio_do_livro",
    "spread": 0.01,
-   "liquidez": 8003.7393,
-   "volume": 2135.339649,
+   "liquidez": 29495.8781,
+   "volume": 3592.29598,
    "bo": 1,
    "torneio": "Red Bull League of Its Own Group Stage",
    "inicio_utc": "2026-12-05 13:30:00+00",
@@ -24,8 +24,8 @@
    "p_b": 0.515,
    "fonte_preco": "meio_do_livro",
    "spread": 0.01,
-   "liquidez": 8284.9371,
-   "volume": 547.0181419999999,
+   "liquidez": 20830.1309,
+   "volume": 2510.3211920000003,
    "bo": 1,
    "torneio": "Red Bull League of Its Own Group Stage",
    "inicio_utc": "2026-12-05 14:30:00+00",
@@ -35,12 +35,12 @@
   {
    "time_a": "France",
    "time_b": "Spain",
-   "p_a": 0.52,
-   "p_b": 0.48,
+   "p_a": 0.495,
+   "p_b": 0.505,
    "fonte_preco": "meio_do_livro",
-   "spread": 0.02,
-   "liquidez": 6023.5689,
-   "volume": 2236.342567,
+   "spread": 0.01,
+   "liquidez": 15805.4579,
+   "volume": 2940.0053330000005,
    "bo": 1,
    "torneio": "Red Bull League of Its Own Group Stage",
    "inicio_utc": "2026-12-05 15:30:00+00",
@@ -50,12 +50,12 @@
   {
    "time_a": "T1",
    "time_b": "Karmine Corp",
-   "p_a": 0.43,
-   "p_b": 0.57,
+   "p_a": 0.395,
+   "p_b": 0.605,
    "fonte_preco": "meio_do_livro",
-   "spread": 0.02,
-   "liquidez": 5771.145,
-   "volume": 4302.781932,
+   "spread": 0.01,
+   "liquidez": 29066.3437,
+   "volume": 6454.320592,
    "bo": 1,
    "torneio": "Red Bull League of Its Own Group Stage",
    "inicio_utc": "2026-12-05 16:30:00+00",
@@ -69,8 +69,8 @@
    "p_b": 0.515,
    "fonte_preco": "meio_do_livro",
    "spread": 0.01,
-   "liquidez": 7697.9424,
-   "volume": 2364.93785,
+   "liquidez": 8410.0255,
+   "volume": 3470.9303959999997,
    "bo": 1,
    "torneio": "Red Bull League of Its Own Group Stage",
    "inicio_utc": "2026-12-05 17:30:00+00",
@@ -80,12 +80,12 @@
   {
    "time_a": "T1",
    "time_b": "Movistar KOI",
-   "p_a": 0.455,
-   "p_b": 0.545,
+   "p_a": 0.435,
+   "p_b": 0.565,
    "fonte_preco": "meio_do_livro",
-   "spread": 0.03,
-   "liquidez": 7093.6977,
-   "volume": 2297.702318,
+   "spread": 0.01,
+   "liquidez": 14834.0421,
+   "volume": 4263.819453,
    "bo": 1,
    "torneio": "Red Bull League of Its Own Group Stage",
    "inicio_utc": "2026-12-05 18:30:00+00",
@@ -95,11 +95,11 @@
   {
    "time_a": "Vitality Rising Bees",
    "time_b": "SK Gaming Avarosa",
-   "p_a": 0.635,
-   "p_b": 0.365,
+   "p_a": 0.62,
+   "p_b": 0.38,
    "fonte_preco": "meio_do_livro",
-   "spread": 0.61,
-   "liquidez": 1429.7373,
+   "spread": 0.66,
+   "liquidez": 212.7791,
    "volume": 10.0,
    "bo": 5,
    "torneio": "Nova Series Playoffs",
@@ -114,10 +114,10 @@
       "Vitality Rising Bees",
       "SK Gaming Avarosa"
      ],
-     "p1": 0.48,
+     "p1": 0.5,
      "fonte_preco": "meio_do_livro",
-     "spread": 0.86,
-     "liquidez": 95.9298
+     "spread": 0.9,
+     "liquidez": 95.2998
     },
     {
      "tipo": "child_moneyline",
@@ -130,7 +130,7 @@
      "p1": 0.5,
      "fonte_preco": "meio_do_livro",
      "spread": 0.9,
-     "liquidez": 95.2996
+     "liquidez": 95.3
     },
     {
      "tipo": "child_moneyline",
@@ -140,10 +140,10 @@
       "Vitality Rising Bees",
       "SK Gaming Avarosa"
      ],
-     "p1": 0.49,
+     "p1": 0.5,
      "fonte_preco": "meio_do_livro",
-     "spread": 0.88,
-     "liquidez": 19.7593
+     "spread": 0.9,
+     "liquidez": 18.9797
     },
     {
      "tipo": "child_moneyline",
