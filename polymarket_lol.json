@@ -1,105 +1,15 @@
 {
- "coletado_em": "2026-12-05T12:33:10+00:00",
+ "coletado_em": "2026-12-05T20:52:03+00:00",
  "fonte": "https://gamma-api.polymarket.com/events?tag_id=65",
  "partidas": [
   {
-   "time_a": "Movistar KOI",
-   "time_b": "Karmine Corp",
-   "p_a": 0.425,
-   "p_b": 0.575,
-   "fonte_preco": "meio_do_livro",
-   "spread": 0.01,
-   "liquidez": 29495.8781,
-   "volume": 3592.29598,
-   "bo": 1,
-   "torneio": "Red Bull League of Its Own Group Stage",
-   "inicio_utc": "2026-12-05 13:30:00+00",
-   "evento": "lol-mkoi-kc-2026-12-05",
-   "mercados": []
-  },
-  {
-   "time_a": "G2 Esports",
-   "time_b": "Movistar KOI",
-   "p_a": 0.485,
-   "p_b": 0.515,
-   "fonte_preco": "meio_do_livro",
-   "spread": 0.01,
-   "liquidez": 20830.1309,
-   "volume": 2510.3211920000003,
-   "bo": 1,
-   "torneio": "Red Bull League of Its Own Group Stage",
-   "inicio_utc": "2026-12-05 14:30:00+00",
-   "evento": "lol-g2-mkoi-2026-12-05",
-   "mercados": []
-  },
-  {
-   "time_a": "France",
-   "time_b": "Spain",
-   "p_a": 0.495,
-   "p_b": 0.505,
-   "fonte_preco": "meio_do_livro",
-   "spread": 0.01,
-   "liquidez": 15805.4579,
-   "volume": 2940.0053330000005,
-   "bo": 1,
-   "torneio": "Red Bull League of Its Own Group Stage",
-   "inicio_utc": "2026-12-05 15:30:00+00",
-   "evento": "lol-fra-esp1-2026-12-05",
-   "mercados": []
-  },
-  {
-   "time_a": "T1",
-   "time_b": "Karmine Corp",
-   "p_a": 0.395,
-   "p_b": 0.605,
-   "fonte_preco": "meio_do_livro",
-   "spread": 0.01,
-   "liquidez": 29066.3437,
-   "volume": 6454.320592,
-   "bo": 1,
-   "torneio": "Red Bull League of Its Own Group Stage",
-   "inicio_utc": "2026-12-05 16:30:00+00",
-   "evento": "lol-t1-kc-2026-12-05",
-   "mercados": []
-  },
-  {
-   "time_a": "T1",
-   "time_b": "G2 Esports",
-   "p_a": 0.485,
-   "p_b": 0.515,
-   "fonte_preco": "meio_do_livro",
-   "spread": 0.01,
-   "liquidez": 8410.0255,
-   "volume": 3470.9303959999997,
-   "bo": 1,
-   "torneio": "Red Bull League of Its Own Group Stage",
-   "inicio_utc": "2026-12-05 17:30:00+00",
-   "evento": "lol-t1-g2-2026-12-05",
-   "mercados": []
-  },
-  {
-   "time_a": "T1",
-   "time_b": "Movistar KOI",
-   "p_a": 0.435,
-   "p_b": 0.565,
-   "fonte_preco": "meio_do_livro",
-   "spread": 0.01,
-   "liquidez": 14834.0421,
-   "volume": 4263.819453,
-   "bo": 1,
-   "torneio": "Red Bull League of Its Own Group Stage",
-   "inicio_utc": "2026-12-05 18:30:00+00",
-   "evento": "lol-t1-mkoi-2026-12-05",
-   "mercados": []
-  },
-  {
    "time_a": "Vitality Rising Bees",
    "time_b": "SK Gaming Avarosa",
-   "p_a": 0.62,
-   "p_b": 0.38,
+   "p_a": 0.7,
+   "p_b": 0.3,
    "fonte_preco": "meio_do_livro",
-   "spread": 0.66,
-   "liquidez": 212.7791,
+   "spread": 0.22,
+   "liquidez": 167.8481,
    "volume": 10.0,
    "bo": 5,
    "torneio": "Nova Series Playoffs",
@@ -116,8 +26,8 @@
      ],
      "p1": 0.5,
      "fonte_preco": "meio_do_livro",
-     "spread": 0.9,
-     "liquidez": 95.2998
+     "spread": 0.84,
+     "liquidez": 101.0883
     },
     {
      "tipo": "child_moneyline",
@@ -129,8 +39,8 @@
      ],
      "p1": 0.5,
      "fonte_preco": "meio_do_livro",
-     "spread": 0.9,
-     "liquidez": 95.3
+     "spread": 0.84,
+     "liquidez": 102.0973
     },
     {
      "tipo": "child_moneyline",
@@ -140,10 +50,10 @@
       "Vitality Rising Bees",
       "SK Gaming Avarosa"
      ],
-     "p1": 0.5,
+     "p1": 0.515,
      "fonte_preco": "meio_do_livro",
-     "spread": 0.9,
-     "liquidez": 18.9797
+     "spread": 0.81,
+     "liquidez": 50.1962
     },
     {
      "tipo": "child_moneyline",
@@ -155,8 +65,8 @@
      ],
      "p1": 0.5,
      "fonte_preco": "meio_do_livro",
-     "spread": 0.92,
-     "liquidez": 18.4798
+     "spread": 0.88,
+     "liquidez": 19.4798
     },
     {
      "tipo": "totals",
