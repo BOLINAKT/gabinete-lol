@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-30T19:59:07+00:00",
+  "generated_at": "2026-12-07T20:42:29+00:00",
   "version": "phase6_live_v1",
   "split": {
     "train": {
@@ -36,7 +36,7 @@
       "baseline_metrics": {
         "logloss": {
           "metric": "logloss",
-          "point": 0.5879685134941556,
+          "point": 0.5879685134941557,
           "ci_low": 0.5830965004076296,
           "ci_high": 0.5931127755051833,
           "n": 14908,
@@ -45,7 +45,7 @@
         "ece": {
           "metric": "ece",
           "point": 0.06602901486098627,
-          "ci_low": 0.05892547561577435,
+          "ci_low": 0.058925475615774346,
           "ci_high": 0.07355120421351996,
           "n": 14908,
           "n_bootstrap": 200
@@ -72,7 +72,7 @@
       "gate_decision": {
         "accept": true,
         "reason": "passed_all_checks",
-        "delta_logloss": 0.06795016399150455,
+        "delta_logloss": 0.06795016399150466,
         "delta_logloss_ci_low": 0.062255227698373106,
         "delta_logloss_ci_high": 0.07377870915213913,
         "p_value": 0.0,
@@ -104,7 +104,7 @@
         "logloss": {
           "metric": "logloss",
           "point": 0.5879818101526451,
-          "ci_low": 0.5836644030853332,
+          "ci_low": 0.5836644030853331,
           "ci_high": 0.5926082127513145,
           "n": 14910,
           "n_bootstrap": 200
@@ -140,7 +140,7 @@
         "accept": true,
         "reason": "passed_all_checks",
         "delta_logloss": 0.1141601928155207,
-        "delta_logloss_ci_low": 0.10831502283494449,
+        "delta_logloss_ci_low": 0.10831502283494426,
         "delta_logloss_ci_high": 0.12047244516356731,
         "p_value": 0.0,
         "delta_ece": 0.04684655209438765,
@@ -172,7 +172,7 @@
           "metric": "logloss",
           "point": 0.5888415978682607,
           "ci_low": 0.5843900617672914,
-          "ci_high": 0.5934452065951775,
+          "ci_high": 0.5934452065951771,
           "n": 14868,
           "n_bootstrap": 200
         },
@@ -208,7 +208,7 @@
         "reason": "passed_all_checks",
         "delta_logloss": 0.17589916418330426,
         "delta_logloss_ci_low": 0.16803771291465208,
-        "delta_logloss_ci_high": 0.18378088402003712,
+        "delta_logloss_ci_high": 0.183780884020037,
         "p_value": 0.0,
         "delta_ece": 0.05562280592205251,
         "n": 14868,
@@ -238,15 +238,15 @@
         "logloss": {
           "metric": "logloss",
           "point": 0.6052486559098408,
-          "ci_low": 0.600147196726113,
+          "ci_low": 0.6001471967261129,
           "ci_high": 0.6120836532882202,
           "n": 13752,
           "n_bootstrap": 200
         },
         "ece": {
           "metric": "ece",
-          "point": 0.055241158143347735,
-          "ci_low": 0.047883476558513965,
+          "point": 0.05524115814334775,
+          "ci_low": 0.04788347655851398,
           "ci_high": 0.0633661745273207,
           "n": 13752,
           "n_bootstrap": 200
@@ -277,7 +277,7 @@
         "delta_logloss_ci_low": 0.25020564689018066,
         "delta_logloss_ci_high": 0.2677589698598125,
         "p_value": 0.0,
-        "delta_ece": 0.046395635524864864,
+        "delta_ece": 0.04639563552486488,
         "n": 13752,
         "n_bootstrap": 200,
         "thresholds": {

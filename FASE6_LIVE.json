@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-30T19:42:31+00:00",
+  "generated_at": "2026-12-07T20:11:24+00:00",
   "version": "phase6_live_v1",
   "split": {
     "train": {
@@ -36,8 +36,8 @@
       "baseline_metrics": {
         "logloss": {
           "metric": "logloss",
-          "point": 0.5879685134941556,
-          "ci_low": 0.5829930286930819,
+          "point": 0.5879685134941557,
+          "ci_low": 0.5829930286930818,
           "ci_high": 0.5927254925695286,
           "n": 14908,
           "n_bootstrap": 500
@@ -46,7 +46,7 @@
           "metric": "ece",
           "point": 0.06602901486098627,
           "ci_low": 0.0587895801201334,
-          "ci_high": 0.07350391088375405,
+          "ci_high": 0.07350391088375406,
           "n": 14908,
           "n_bootstrap": 500
         }
@@ -72,7 +72,7 @@
       "gate_decision": {
         "accept": true,
         "reason": "passed_all_checks",
-        "delta_logloss": 0.07024635956327363,
+        "delta_logloss": 0.07024635956327374,
         "delta_logloss_ci_low": 0.06431100493761033,
         "delta_logloss_ci_high": 0.075847020086515,
         "p_value": 0.0,
@@ -104,15 +104,15 @@
         "logloss": {
           "metric": "logloss",
           "point": 0.5879818101526451,
-          "ci_low": 0.5828580570855412,
-          "ci_high": 0.5926207153097972,
+          "ci_low": 0.5828580570855411,
+          "ci_high": 0.5926207153097971,
           "n": 14910,
           "n_bootstrap": 500
         },
         "ece": {
           "metric": "ece",
           "point": 0.0660868197933422,
-          "ci_low": 0.059048892727998695,
+          "ci_low": 0.05904889272799869,
           "ci_high": 0.0726983930207075,
           "n": 14910,
           "n_bootstrap": 500
@@ -245,9 +245,9 @@
         },
         "ece": {
           "metric": "ece",
-          "point": 0.055241158143347735,
-          "ci_low": 0.047883476558513965,
-          "ci_high": 0.06293325119428364,
+          "point": 0.05524115814334775,
+          "ci_low": 0.04788347655851398,
+          "ci_high": 0.06293325119428367,
           "n": 13752,
           "n_bootstrap": 500
         }
@@ -274,10 +274,10 @@
         "accept": true,
         "reason": "passed_all_checks",
         "delta_logloss": 0.26317692237282747,
-        "delta_logloss_ci_low": 0.25358188333194565,
-        "delta_logloss_ci_high": 0.2728267568254272,
+        "delta_logloss_ci_low": 0.2535818833319454,
+        "delta_logloss_ci_high": 0.27282675682542695,
         "p_value": 0.0,
-        "delta_ece": 0.04565855647631952,
+        "delta_ece": 0.045658556476319535,
         "n": 13752,
         "n_bootstrap": 500,
         "thresholds": {
