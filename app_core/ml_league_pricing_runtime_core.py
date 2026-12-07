@@ -81,7 +81,7 @@ _MAJOR_LEAGUES = {
 }
 
 
-@st.cache_data(show_spinner=False)
+@st.cache_data(show_spinner=False, max_entries=2)
 def _load_identity_registry_cached(sig: Tuple[str, int, int]) -> Dict[str, Any]:
     path = APP_ROOT / "identity_registry.json"
     return dict(core_load_identity_registry(path))
@@ -112,7 +112,7 @@ def _identity_team_league_candidates(team: str) -> list[str]:
     return out
 
 
-@st.cache_data(show_spinner=False)
+@st.cache_data(show_spinner=False, max_entries=64)
 def _league_inference_csv_sigs(
     _primary_sig: Tuple[str, int, int],
     year: Optional[int],
@@ -156,7 +156,7 @@ def _league_inference_csv_sigs(
     return out
 
 
-@st.cache_data(show_spinner=False)
+@st.cache_data(show_spinner=False, max_entries=64)
 def _infer_team_league_from_csv(csv_sig: Tuple[str, int, int], team: str, year: Optional[int]) -> str:
     aliases = _identity_team_name_candidates(team)
     for _sig in _league_inference_csv_sigs(csv_sig, year):
@@ -177,7 +177,7 @@ def _infer_team_league_from_csv(csv_sig: Tuple[str, int, int], team: str, year: 
     return ""
 
 
-@st.cache_data(show_spinner=False)
+@st.cache_data(show_spinner=False, max_entries=64)
 def _infer_match_league_from_csv(csv_sig: Tuple[str, int, int], teamA: str, teamB: str, year: Optional[int]) -> str:
     aliases_a = _identity_team_name_candidates(teamA)
     aliases_b = _identity_team_name_candidates(teamB)
@@ -244,7 +244,7 @@ def _mlcore_p_map_v2(
 
 
 
-@st.cache_data(show_spinner=False)
+@st.cache_data(show_spinner=False, max_entries=4)
 def _build_ml_microseg_table(
     csv_sig: Tuple[str, int, int],
     art_sig: Tuple[str, int, int],

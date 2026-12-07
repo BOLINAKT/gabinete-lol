@@ -51,7 +51,7 @@ def _enrich_params_with_ml_marginal_band_coeffs(params_obj: Any, *, root: Path) 
         sanitize_band_coeffs_fn=core_sanitize_ml_marginal_band_coeffs,
     )
 
-@st.cache_data(show_spinner=False, ttl=1800)
+@st.cache_data(show_spinner=False, ttl=1800, max_entries=64)
 def _run_walkforward_cached(
     csv_paths: tuple[str, ...],
     min_train_games: int,
@@ -80,7 +80,7 @@ def _run_walkforward_cached(
         params_fitted_path=str(Path(str(params_fitted_path)).expanduser()) if str(params_fitted_path or "").strip() else "",
     )
 
-@st.cache_data(show_spinner=False, ttl=1800)
+@st.cache_data(show_spinner=False, ttl=1800, max_entries=64)
 def _run_layer_validation_cached(
     csv_paths: tuple[str, ...],
     artifact_path: str,
@@ -101,7 +101,7 @@ def _run_layer_validation_cached(
         min_league_games=int(min_league_games),
     )
 
-@st.cache_data(show_spinner=False, ttl=1800)
+@st.cache_data(show_spinner=False, ttl=1800, max_entries=64)
 def _run_calibration_diag_cached(
     csv_paths: tuple[str, ...],
     artifact_path: str,
