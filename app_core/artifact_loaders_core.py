@@ -48,12 +48,12 @@ def _resolve_relpath(base_file: str, maybe_rel: str) -> str:
 def _artifact_sig(path: str) -> Tuple[str, int, int]:
     return _file_sig(path)
 
-@st.cache_resource(show_spinner=False)
+@st.cache_resource(show_spinner=False, max_entries=2)
 def _load_artifact_cached(art_sig: Tuple[str, int, int]) -> MLArtifact:
     art_path, _size, _mtime = art_sig
     return MLArtifact.load_json(art_path)
 
-@st.cache_data(show_spinner=False)
+@st.cache_data(show_spinner=False, max_entries=2)
 def _load_achievements_cached(ach_sig: Tuple[str, int, int]) -> Dict[str, Any]:
     """Carrega achievements.json com tolerância a erros.
 
@@ -69,12 +69,12 @@ def _load_achievements_cached(ach_sig: Tuple[str, int, int]) -> Dict[str, Any]:
             "__path__": str(ach_path),
         }
 
-@st.cache_data(show_spinner=False)
+@st.cache_data(show_spinner=False, max_entries=2)
 def _load_players_artifact_cached(p_sig: Tuple[str, int, int]) -> PlayersArtifact:
     p_path, _size, _mtime = p_sig
     return PlayersArtifact.load_json(p_path)
 
-@st.cache_data(show_spinner=False)
+@st.cache_data(show_spinner=False, max_entries=2)
 def _load_fitted_params_cached(cfg_sig: Tuple[str, int, int]) -> Dict[str, Any]:
     cfg_path, _size, _mtime = cfg_sig
     try:
@@ -86,7 +86,7 @@ def _load_fitted_params_cached(cfg_sig: Tuple[str, int, int]) -> Dict[str, Any]:
         pass
     return {}
 
-@st.cache_data(show_spinner=False)
+@st.cache_data(show_spinner=False, max_entries=2)
 def _load_ml_confidence_baseline_cached(cfg_sig: Tuple[str, int, int]) -> Dict[str, Any]:
     cfg_path, _size, _mtime = cfg_sig
     try:
@@ -98,13 +98,13 @@ def _load_ml_confidence_baseline_cached(cfg_sig: Tuple[str, int, int]) -> Dict[s
         pass
     return {}
 
-@st.cache_data(show_spinner=False)
+@st.cache_data(show_spinner=False, max_entries=2)
 def _load_team_state_artifact_cached(cfg_sig: Tuple[str, int, int]) -> Dict[str, Any]:
     cfg_path, _size, _mtime = cfg_sig
     d = core_load_team_state_artifact(cfg_path)
     return d if isinstance(d, dict) else {}
 
-@st.cache_data(show_spinner=False)
+@st.cache_data(show_spinner=False, max_entries=2)
 def _load_league_transfer_features_cached(cfg_sig: Tuple[str, int, int]) -> Dict[str, Any]:
     cfg_path, _size, _mtime = cfg_sig
     d = core_load_league_transfer_features(cfg_path)
@@ -113,7 +113,7 @@ def _load_league_transfer_features_cached(cfg_sig: Tuple[str, int, int]) -> Dict
 def _patch_changed_leagues_set(changed_rows: Any) -> set:
     return _patch_changed_leagues_set_core(changed_rows)
 
-@st.cache_data(show_spinner=False)
+@st.cache_data(show_spinner=False, max_entries=2)
 def _load_players_impact(players_sig: tuple) -> pd.DataFrame:
     csv_path = str(players_sig[0])
     return core_load_players_impact(

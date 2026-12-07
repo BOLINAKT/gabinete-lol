@@ -774,7 +774,7 @@ from app_core.artifact_loaders_core import (  # noqa: E402,F401 - re-export
 
 
 
-@st.cache_data(show_spinner=False)
+@st.cache_data(show_spinner=False, max_entries=2)
 def _csv_header_check(csv_sig: Tuple[str, int, int]) -> Dict[str, Any]:
     csv_path, _size, _mtime = csv_sig
     return core_csv_header_check_path(csv_path)
@@ -799,14 +799,14 @@ def _csv_bootstrap_gate(
 
 
 
-@st.cache_data(show_spinner=False)
+@st.cache_data(show_spinner=False, max_entries=2)
 def _csv_diag(csv_sig: Tuple[str, int, int]) -> Dict[str, Any]:
     csv_path, _size, _mtime = csv_sig
     return core_csv_diag_path(csv_path)
 
 
 
-@st.cache_data(show_spinner=False)
+@st.cache_data(show_spinner=False, max_entries=2)
 def _load_team_games(csv_sig: Tuple[str, int, int]) -> pd.DataFrame:
     csv_path, _size, _mtime = csv_sig
     rows = load_team_rows(csv_path)
@@ -858,12 +858,12 @@ def _load_team_games(csv_sig: Tuple[str, int, int]) -> pd.DataFrame:
 # _canon_team_key imported from app_core.matchup_selection_core
 
 
-@st.cache_data(show_spinner=False)
+@st.cache_data(show_spinner=False, max_entries=2)
 
 
 
 
-@st.cache_data(show_spinner=False)
+@st.cache_data(show_spinner=False, max_entries=2)
 def _list_teams(csv_sig: Tuple[str, int, int]) -> List[str]:
     maps = _team_canon_maps(csv_sig)
     teams = maps.get("best_list") if isinstance(maps, dict) else None
@@ -875,7 +875,7 @@ def _list_teams(csv_sig: Tuple[str, int, int]) -> List[str]:
     return teams
 
 
-@st.cache_data(show_spinner=False)
+@st.cache_data(show_spinner=False, max_entries=2)
 def _liga_por_time(csv_sig: Tuple[str, int, int]) -> Dict[str, str]:
     """Time -> liga em que ele joga nesta season.
 
@@ -903,7 +903,7 @@ def _liga_por_time(csv_sig: Tuple[str, int, int]) -> Dict[str, str]:
     return fora
 
 
-@st.cache_data(show_spinner=False)
+@st.cache_data(show_spinner=False, max_entries=2)
 def _ligas_por_time(csv_sig: Tuple[str, int, int]) -> Dict[str, Any]:
     """Time -> CONJUNTO de ligas em que jogou no ultimo ano.
 
@@ -927,7 +927,7 @@ def _ligas_por_time(csv_sig: Tuple[str, int, int]) -> Dict[str, Any]:
         return {}
 
 
-@st.cache_data(show_spinner=False)
+@st.cache_data(show_spinner=False, max_entries=2)
 def _ultimo_jogo_por_time(csv_sig: Tuple[str, int, int]) -> Dict[str, Any]:
     """Time -> data do jogo mais recente dele no CSV.
 
@@ -953,7 +953,7 @@ def _ultimo_jogo_por_time(csv_sig: Tuple[str, int, int]) -> Dict[str, Any]:
         return {}
 
 
-@st.cache_data(show_spinner=False)
+@st.cache_data(show_spinner=False, max_entries=2)
 def _load_player_rows(csv_sig: Tuple[str, int, int]) -> pd.DataFrame:
     """Carrega rows de players (participantid 1..10) do OracleElixir."""
     csv_path, _size, _mtime = csv_sig
@@ -968,7 +968,7 @@ def _load_player_rows(csv_sig: Tuple[str, int, int]) -> pd.DataFrame:
 # _stable_seed_from_parts, _ml_consistency_signature imported from app_core.analysis_runtime_state_core
 
 
-@st.cache_data(show_spinner=False)
+@st.cache_data(show_spinner=False, max_entries=64)
 def _series_sims_cached(
     bo: int,
     p_blue_map: float,
@@ -1009,7 +1009,7 @@ def _series_sims_cached(
 
 
 
-@st.cache_data(show_spinner=False)
+@st.cache_data(show_spinner=False, max_entries=2)
 def _patch_meta_guard_payload(
     csv_sig: Tuple[str, int, int],
     fit_sig: Tuple[str, int, int],
@@ -1071,7 +1071,7 @@ from app_core.ml_league_pricing_runtime_core import (  # noqa: F401 - ctx
 # -----------------------------
 
 
-@st.cache_data(show_spinner=False)
+@st.cache_data(show_spinner=False, max_entries=2)
 def _load_player_rows_multi_cached(sig_list: Tuple[Tuple[str, int, int], ...]) -> pd.DataFrame:
     return core_load_player_rows_multi(
         sig_list=sig_list,
@@ -1080,7 +1080,7 @@ def _load_player_rows_multi_cached(sig_list: Tuple[Tuple[str, int, int], ...]) -
 
 
 
-@st.cache_data(show_spinner=False)
+@st.cache_data(show_spinner=False, max_entries=4)
 def _compute_player_elo_global_cached(
     sig_list: Tuple[Tuple[str, int, int], ...],
     *,
