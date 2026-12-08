@@ -258,13 +258,27 @@ def validate_csv_upload(file_bytes: bytes, current_csv_path: str) -> tuple[bool,
     import pandas as pd
 
     try:
-        df = pd.read_csv(io.BytesIO(file_bytes), usecols=["gameid", "date"], low_memory=False)
+        df = pd.read_csv(io.BytesIO(file_bytes), usecols=lambda c: c in ("gameid", "date", "year"), low_memory=False)
+        if not {"gameid", "date"} <= set(df.columns):
+            raise ValueError("sem gameid/date")
     except Exception as exc:
         return False, f"Arquivo não parece o CSV do Oracle's Elixir ({type(exc).__name__}).", {}
     new_n = int(df["gameid"].nunique())
     new_dmax = str(df["date"].max())
     info = {"games": new_n, "date_max": new_dmax}
     cur = Path(str(current_csv_path or ""))
+    # VIRADA DO ANO (08/12/2026): quem decide o arquivo de destino e o ANO DOS DADOS enviados, nao o nome do CSV
+    # ativo -- antes, o CSV de 2027 seria recusado ("menos jogos") ou gravado por cima do de 2026.
+    from app_core.virada_ano_core import ano_do_nome, ano_dos_dados, nome_do_ano
+    esporte = "dota" if ano_do_nome(cur.name, "dota") else "lol"
+    ano_novo, ano_cur = ano_dos_dados(df), ano_do_nome(cur.name, esporte)
+    info["destino"] = nome_do_ano(esporte, ano_novo) if ano_novo else cur.name
+    if ano_novo and ano_cur and ano_novo < ano_cur:
+        return False, (f"Este CSV é de {ano_novo}, temporada passada — o atual é {ano_cur}. "
+                       "Nada foi trocado."), info
+    if ano_novo and ano_cur and ano_novo > ano_cur:
+        return True, (f"TEMPORADA NOVA ({ano_novo}): {new_n} jogos, última partida {new_dmax}. Vira o arquivo do "
+                      f"ano; o de {ano_cur} vai para o histórico e o modelo continua de onde parou."), info
     if cur.exists():
         try:
             cdf = pd.read_csv(cur, usecols=["gameid", "date"], low_memory=False)
@@ -495,11 +509,12 @@ def render_csv_upload_panel(st: Any, csv_path: str) -> None:
             if not ok:
                 st.error(msg)
                 return
+            destino = str(_info.get("destino") or cur.name)
             with st.spinner("Publicando no repositório (arquivo grande, ~1 min)..."):
                 ok2, msg2 = commit_csv_to_repo(
                     data, token=tok, repo=repo,
-                    repo_path=f"CSV_DIARIO/{cur.name}",
-                    message=f"Upload manual pelo site: {cur.name}",
+                    repo_path=f"CSV_DIARIO/{destino}",
+                    message=f"Upload manual pelo site: {destino}",
                 )
             if ok2:
                 import time as _time

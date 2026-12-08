@@ -18,9 +18,17 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import pandas as pd
 
-CSV_DIA = {"dota": "CSV_DIARIO/2026_Dota_match_data_oe_like.csv",
-           "lol": "CSV_DIARIO/2026_LoL_esports_match_data_from_OraclesElixir.csv",
-           "cs": "mapas_cs.csv"}
+# VIRADA DO ANO (08/12/2026): o CSV do ano atual e o de MAIOR ano no CSV_DIARIO -- antes era "2026_..." escrito
+# a mao, e em janeiro esta faixa leria o arquivo velho. (Embutido aqui, sem importar: o arquivo e o mesmo nos 3 repos.)
+PADRAO_CSV = {"dota": "*_Dota_match_data_oe_like.csv", "lol": "*_LoL_esports_match_data_from_OraclesElixir.csv"}
+
+
+def csv_do_ano(raiz, esporte: str) -> str:
+    """Caminho relativo do CSV do ano atual ('' se nao houver)."""
+    if esporte == "cs":
+        return "mapas_cs.csv"
+    fs = sorted(p.name for p in (Path(raiz) / "CSV_DIARIO").glob(PADRAO_CSV.get(esporte, "-")) if p.name[:4].isdigit())
+    return f"CSV_DIARIO/{fs[-1]}" if fs else ""
 NOME = {"dota": "Dota", "lol": "LoL", "cs": "CS2"}
 HORAS_ATENCAO = 30.0          # o robo roda 2x/dia; mais de 30 h sem coleta boa = algo parou
 BRT = timedelta(hours=-3)
@@ -29,7 +37,7 @@ _CACHE: Dict[str, Tuple[float, Optional[Dict[str, Any]]]] = {}
 
 def ultimo_jogo(raiz: Path, esporte: str) -> Optional[Dict[str, Any]]:
     """O ultimo jogo do CSV diario que o app usa: {'quando': datetime UTC, 'a', 'b', 'liga'}."""
-    arq = Path(raiz) / CSV_DIA.get(esporte, "")
+    arq = Path(raiz) / csv_do_ano(raiz, esporte)
     try:
         mt = arq.stat().st_mtime
     except OSError:
@@ -74,7 +82,7 @@ _ULT_TIME: Dict[str, Tuple[float, Dict[str, Tuple[datetime, str, str]]]] = {}
 def ultimos_por_time(raiz: Path, esporte: str) -> Dict[str, Tuple[datetime, str, str]]:
     """{time: (quando UTC, adversario, liga)} do ULTIMO jogo de cada time na base que o app usa (cache por arquivo).
     24/11/2026, ele: saber que 'esse jogo aqui e o ultimo jogo do banco de dados que nos temos'."""
-    arq = Path(raiz) / CSV_DIA.get(esporte, "")
+    arq = Path(raiz) / csv_do_ano(raiz, esporte)
     try:
         mt = arq.stat().st_mtime
     except OSError:
@@ -111,7 +119,7 @@ def texto_ultimo_jogo(raiz: Path, esporte: str, times: List[str]) -> str:
         if not tm:
             continue
         x = ult.get(tm)
-        partes.append(f"**{tm}**: " + (f"{_brt(x[0])} x {x[1]} ({x[2]})" if x else "sem jogo na base de 2026"))
+        partes.append(f"**{tm}**: " + (f"{_brt(x[0])} x {x[1]} ({x[2]})" if x else "sem jogo na base"))
     return ("Último jogo na base — " + " · ".join(partes)) if partes else ""
 
 

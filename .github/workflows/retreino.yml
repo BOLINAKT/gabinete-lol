@@ -47,6 +47,11 @@ jobs:
       - name: Instalar dependências
         run: pip install --quiet -r requirements.txt
 
+      # VIRADA DO ANO (08/12/2026): quando chega o CSV de um ano novo, o do ano velho vai do CSV_DIARIO para o
+      # CSV_HISTORICO (nunca dois arquivos do mesmo ano). Em dia comum nao faz nada.
+      - name: Virada do ano (ano velho -> CSV_HISTORICO)
+        run: python -m app_core.virada_ano_core lol --virar
+
       - name: Contrato de dados (CSV novo bloqueia o modelo se vazar/quebrar)
         # sai != 0 quando o contrato nao promove: o job para e o modelo antigo fica
         run: python tools/run_phase1_data_contract.py
@@ -55,7 +60,7 @@ jobs:
         run: |
           python -m mlcore.update_incremental \
             --artifact ml_artifact.json \
-            --csv CSV_DIARIO/2026_LoL_esports_match_data_from_OraclesElixir.csv \
+            $(python -m app_core.virada_ano_core lol --recentes 2) \
             --players players_artifact.json
 
       # NOTA POR JOGADOR (28/10/2026, aprovada por ele): Elo de cada jogador pelos CSVs;
@@ -95,6 +100,7 @@ jobs:
         run: |
           git config user.name "Robo Gabinete"
           git config user.email "robo@gabinete.local"
+          git add -A CSV_DIARIO CSV_HISTORICO
           git add ml_artifact.json players_artifact.json mlcore/tests/fixtures/ phase1_data_contract_report.json nota_jogadores_lol.json camada_draft_lol.json forma_recente_lol.json
           if git diff --cached --quiet; then
             echo "modelo não mudou (CSV sem jogos novos) — nada a commitar"

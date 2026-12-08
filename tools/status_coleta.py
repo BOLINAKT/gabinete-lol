@@ -33,8 +33,15 @@ except (AttributeError, OSError, ValueError):
     pass
 
 RAIZ = Path(__file__).resolve().parents[1] if Path(__file__).resolve().parent.name == "tools" else Path(__file__).resolve().parent
-CSV_DIA = {"dota": "CSV_DIARIO/2026_Dota_match_data_oe_like.csv",
-           "lol": "CSV_DIARIO/2026_LoL_esports_match_data_from_OraclesElixir.csv"}   # cs: sem contrato
+# VIRADA DO ANO (08/12/2026): o CSV do ano atual e o de MAIOR ano no CSV_DIARIO -- antes era "2026_..." escrito
+# a mao, e em janeiro esta faixa leria o arquivo velho. (Embutido aqui, sem importar: o arquivo e o mesmo nos 3 repos.)
+PADRAO_CSV = {"dota": "*_Dota_match_data_oe_like.csv", "lol": "*_LoL_esports_match_data_from_OraclesElixir.csv"}
+
+
+def csv_do_ano(raiz, esporte: str) -> str:
+    """Caminho relativo do CSV do ano atual ('' se nao houver)."""
+    fs = sorted(p.name for p in (Path(raiz) / "CSV_DIARIO").glob(PADRAO_CSV.get(esporte, "-")) if p.name[:4].isdigit())
+    return f"CSV_DIARIO/{fs[-1]}" if fs else ""
 CONTRATO = {"dota": "evidence/contrato_dados_dota.json"}
 
 
@@ -87,7 +94,7 @@ def main() -> int:
                 motivo = "contrato de dados reprovou: " + "; ".join(c.get("falhas") or [])
         except (OSError, ValueError):
             pass
-    rel = CSV_DIA.get(a.esporte)
+    rel = csv_do_ano(RAIZ, a.esporte) or None
     if motivo and rel and (RAIZ / rel).exists():
         velho = _csv_publicado(rel)
         if velho is not None:

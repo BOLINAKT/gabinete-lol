@@ -583,13 +583,17 @@ def main() -> None:
         df = load_oracle_elixir_games(p, keep_playoffs=keep_playoffs)
         if df.empty:
             continue
-        df2 = df.dropna(how="all").dropna(axis=1, how="all")
-        if df2.empty or len(df2.columns) == 0:
+        # Coluna vazia so cai se estiver vazia em TODOS os anos (abaixo). Cortar
+        # por arquivo + join inner apagava o gd15 do historico inteiro quando o
+        # CSV do ano novo ainda nao tinha a coluna preenchida (ensaio 2027, 08/12).
+        df2 = df.dropna(how="all")
+        if df2.empty:
             continue
         df2["_src_csv"] = str(p)
         dfs.append(df2)
 
     games = pd.concat(dfs, ignore_index=True, join="inner") if dfs else pd.DataFrame()
+    games = games.dropna(axis=1, how="all")
     if games.empty:
         raise SystemExit("Nenhum jogo carregado dos CSVs informados.")
 

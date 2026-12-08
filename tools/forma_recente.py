@@ -82,8 +82,8 @@ def _replay_dota():
     from eval_whr_dota import MIN_GAMES_EVAL, SideTracker, load_matches
     from mlcore.whr_core import WHRFitter
     nome = {}
-    for c in ("CSV_HISTORICO/2025_Dota_match_data_oe_like.csv", "CSV_DIARIO/2026_Dota_match_data_oe_like.csv"):
-        p = RAIZ / c
+    from app_core.virada_ano_core import csvs_recentes   # virada do ano: era "2025 + 2026" a mao
+    for p in csvs_recentes(RAIZ, "dota", 2):
         if p.exists():
             d = pd.read_csv(p, usecols=["teamid", "teamname", "date", "position"], low_memory=False)
             d = d[d["position"] == "team"].sort_values("date")

@@ -28,7 +28,8 @@ RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ))
 SAIDA = RAIZ / "evidence" / "completude_lol.json"
 JANELA_DIAS = 21
-CSV = RAIZ / "CSV_DIARIO" / "2026_LoL_esports_match_data_from_OraclesElixir.csv"
+from app_core.virada_ano_core import csv_atual  # noqa: E402  (virada do ano: era "2026_..." a mao)
+CSV = csv_atual(RAIZ, "lol")
 
 
 def series_terminadas(agora: datetime, get=None) -> list:
