@@ -1,13 +1,13 @@
 {
- "gerado_em": "2026-11-30T23:36:51",
+ "gerado_em": "2026-12-07T23:57:30",
  "mercado": "Polymarket x Pinnacle (vencedor, BO1)",
  "nota": "diferenca < 0 = Polymarket acerta mais; 'modelo' aqui e a Polymarket",
- "jogos_polymarket": 40,
+ "jogos_polymarket": 47,
  "fora_e_por_que": {
-  "nao_bo1": 25,
-  "sem_nome": 0,
+  "nao_bo1": 26,
+  "sem_nome": 1,
   "sem_pinnacle": 0,
-  "sem_resultado": 0
+  "sem_resultado": 5
  },
  "polymarket_x_pinnacle": {
   "apostas": 15,

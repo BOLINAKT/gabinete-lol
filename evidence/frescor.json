@@ -1,46 +1,46 @@
 {
- "gerado_em": "2026-11-30T21:42:45",
+ "gerado_em": "2026-12-07T22:12:24",
  "reguas": [
-  {
-   "arquivo": "cadencia_calibrador.json",
-   "rotulo": "(nao declarada)",
-   "cadencia_dias": null,
-   "idade_dias": 45.4,
-   "estado": "frequencia nao declarada"
-  },
   {
    "arquivo": "gate_calibrador_tier.json",
    "rotulo": "(nao declarada)",
    "cadencia_dias": null,
-   "idade_dias": 45.4,
+   "idade_dias": 52.5,
+   "estado": "frequencia nao declarada"
+  },
+  {
+   "arquivo": "cadencia_calibrador.json",
+   "rotulo": "(nao declarada)",
+   "cadencia_dias": null,
+   "idade_dias": 52.4,
    "estado": "frequencia nao declarada"
   },
   {
    "arquivo": "regua_pinnacle_handicap_kills.json",
    "rotulo": "(nao declarada)",
    "cadencia_dias": null,
-   "idade_dias": 7.0,
+   "idade_dias": 6.9,
    "estado": "frequencia nao declarada"
   },
   {
    "arquivo": "regua_pinnacle_polymarket.json",
    "rotulo": "(nao declarada)",
    "cadencia_dias": null,
-   "idade_dias": 7.0,
+   "idade_dias": 6.9,
    "estado": "frequencia nao declarada"
   },
   {
    "arquivo": "regua_pinnacle_total_kills.json",
    "rotulo": "(nao declarada)",
    "cadencia_dias": null,
-   "idade_dias": 7.0,
+   "idade_dias": 6.9,
    "estado": "frequencia nao declarada"
   },
   {
    "arquivo": "regua_pinnacle_vencedor.json",
    "rotulo": "(nao declarada)",
    "cadencia_dias": null,
-   "idade_dias": 7.0,
+   "idade_dias": 6.9,
    "estado": "frequencia nao declarada"
   },
   {
@@ -117,7 +117,7 @@
    "arquivo": "frescor.json",
    "rotulo": "esta propria varredura",
    "cadencia_dias": 7,
-   "idade_dias": 7.1,
+   "idade_dias": 7.0,
    "estado": "ok"
   },
   {
