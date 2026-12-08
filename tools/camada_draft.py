@@ -49,8 +49,8 @@ COEF_PADRAO = {
 
 def _csvs():
     if E_DOTA:
-        return [p for p in (RAIZ / "CSV_HISTORICO/2025_Dota_match_data_oe_like.csv",
-                            RAIZ / "CSV_DIARIO/2026_Dota_match_data_oe_like.csv") if p.exists()]
+        from app_core.virada_ano_core import csvs_recentes   # virada do ano: era "2025 + 2026" a mao
+        return csvs_recentes(RAIZ, "dota", 2)
     return sorted((RAIZ / "CSV_HISTORICO").glob("*LoL*OraclesElixir*.csv")) + \
         sorted((RAIZ / "CSV_DIARIO").glob("*LoL*OraclesElixir*.csv"))
 

@@ -23,13 +23,15 @@ def _load_games(csv_paths: List[str]) -> pd.DataFrame:
         if d is None or d.empty:
             continue
         # Avoid concat dtype FutureWarning from empty/all-NA frames.
-        d2 = d.dropna(how="all").dropna(axis=1, how="all")
-        if d2.empty or len(d2.columns) == 0:
+        # Coluna vazia so cai se vazia em todos os anos (virada do ano, 08/12).
+        d2 = d.dropna(how="all")
+        if d2.empty:
             continue
         chunks.append(d2)
     if not chunks:
         return pd.DataFrame()
     g = chunks[0].copy() if len(chunks) == 1 else pd.concat(chunks, ignore_index=True, join="inner")
+    g = g.dropna(axis=1, how="all")
     g["date"] = pd.to_datetime(g["date"], errors="coerce")
     g = g.dropna(subset=["date"]).copy()
     g = g.sort_values(["date", "gameid"]).drop_duplicates(subset=["gameid"], keep="last").reset_index(drop=True)

@@ -63,7 +63,7 @@ class TestUltimoJogoDoTime(unittest.TestCase):
             linhas = [("g1", "2026-11-10 12:00:00", "A", "LCK"), ("g1", "2026-11-10 12:00:00", "B", "LCK"),
                       ("g2", "2026-11-18 15:31:00", "A", "WLDs"), ("g2", "2026-11-18 15:31:00", "C", "WLDs")]
             pd.DataFrame([{"gameid": g, "date": dt, "teamname": t, "league": lg, "position": "team"}
-                          for g, dt, t, lg in linhas]).to_csv(raiz / C.CSV_DIA["dota"], index=False)
+                          for g, dt, t, lg in linhas]).to_csv(raiz / "CSV_DIARIO" / "2026_Dota_match_data_oe_like.csv", index=False)
             u = C.ultimos_por_time(raiz, "dota")
             self.assertEqual((u["A"][1], u["A"][2]), ("C", "WLDs"))
             self.assertEqual(u["B"][1], "A")
