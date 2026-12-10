@@ -1,5 +1,100 @@
 {
- "coletado_em": "2026-12-09T02:05:38+00:00",
+ "coletado_em": "2026-12-09T15:25:20+00:00",
  "fonte": "https://gamma-api.polymarket.com/events?tag_id=65",
- "partidas": []
+ "partidas": [
+  {
+   "time_a": "DKB XPERION NXT",
+   "time_b": "The Bandits Prime",
+   "p_a": 0.5,
+   "p_b": 0.5,
+   "fonte_preco": "meio_do_livro",
+   "spread": 0.76,
+   "liquidez": 148.5097,
+   "volume": null,
+   "bo": 5,
+   "torneio": "Prime League 2nd Division Playoffs",
+   "inicio_utc": "2026-12-11 17:00:00+00",
+   "evento": "lol-dkb-ban3-2026-12-11",
+   "mercados": [
+    {
+     "tipo": "child_moneyline",
+     "mapa": 1,
+     "linha": null,
+     "lados": [
+      "DKB XPERION NXT",
+      "The Bandits Prime"
+     ],
+     "p1": 0.5,
+     "fonte_preco": "meio_do_livro",
+     "spread": 0.88,
+     "liquidez": 105.599
+    },
+    {
+     "tipo": "child_moneyline",
+     "mapa": 2,
+     "linha": null,
+     "lados": [
+      "DKB XPERION NXT",
+      "The Bandits Prime"
+     ],
+     "p1": 0.5,
+     "fonte_preco": "meio_do_livro",
+     "spread": 0.88,
+     "liquidez": 105.599
+    },
+    {
+     "tipo": "child_moneyline",
+     "mapa": 3,
+     "linha": null,
+     "lados": [
+      "DKB XPERION NXT",
+      "The Bandits Prime"
+     ],
+     "p1": 0.5,
+     "fonte_preco": "meio_do_livro",
+     "spread": 0.88,
+     "liquidez": 32.5547
+    },
+    {
+     "tipo": "child_moneyline",
+     "mapa": 4,
+     "linha": null,
+     "lados": [
+      "DKB XPERION NXT",
+      "The Bandits Prime"
+     ],
+     "p1": 0.5,
+     "fonte_preco": "meio_do_livro",
+     "spread": 0.88,
+     "liquidez": 25.4592
+    },
+    {
+     "tipo": "totals",
+     "mapa": 0,
+     "linha": 3.5,
+     "lados": [
+      "Over",
+      "Under"
+     ],
+     "p1": 0.5,
+     "fonte_preco": "meio_do_livro",
+     "spread": 0.94,
+     "liquidez": 2.7996
+    },
+    {
+     "tipo": "totals",
+     "mapa": 0,
+     "linha": 4.5,
+     "lados": [
+      "Over",
+      "Under"
+     ],
+     "p1": 0.5,
+     "fonte_preco": "meio_do_livro",
+     "spread": 0.94,
+     "liquidez": 2.7996
+    }
+   ]
+  }
+ ]
 }
