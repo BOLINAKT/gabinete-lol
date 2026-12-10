@@ -32,6 +32,14 @@ jogos que faltavam) barraria todo dia. evidence/canario_liberacao.json = {"ate":
 "motivo": "..."}: ate a data o canario mede, imprime e DEIXA PASSAR, dizendo por que; depois volta
 a barrar sozinho. A liberacao fica versionada (quem, quando, por que).
 
+CATRACA (10/12/2026). No Dota o canario barrou TODO dia de 28/11 a 10/12 sem ninguem ver: comparando
+sempre com o PUBLICADO (congelado em 27/11), a diferenca so crescia -- correcao de dados (salas
+fantasma, IDs unidos) + 12 dias de jogos -- e nunca mais passaria sozinho. Agora o modelo novo
+tambem passa se estiver perto do CANDIDATO DE ONTEM (evidence/canario_candidato.json: o modelo
+treinado na rodada anterior que passou na trava de qualidade, mesmo se o canario o barrou).
+Salto de um dia para o outro continua barrado; deriva normal de varios dias nao trava mais.
+Autorizado por ele no chat em 10/12/2026 ("pode liberar e corrigir").
+
 Uso: python tools/canario_modelo.py               (novo no disco x HEAD)
      python tools/canario_modelo.py --historico   (mede os tetos no git)
 """
@@ -125,6 +133,31 @@ def historico(n=15) -> int:
     return 0
 
 
+def veredito(r_pub: dict, r_cand: dict | None) -> tuple[bool, str]:
+    """Pura: passa perto do publicado OU perto do candidato de ontem."""
+    if r_pub["ok"]:
+        return True, "PASSOU"
+    if r_cand is not None and r_cand["ok"]:
+        return True, (f"PASSOU pela continuidade: longe do publicado, mas perto do candidato de ontem "
+                      f"(mediana |dp| {r_cand['mediana']}, fatia > {TETO_GRANDE}: {r_cand['fatia_grande']})")
+    return False, "BARROU o modelo novo"
+
+
+def _candidato_de_ontem(pasta: Path):
+    """O candidato COMMITADO (o de ontem), nunca o arquivo do disco desta rodada."""
+    from mlcore.artifact import MLArtifact
+    r = subprocess.run(["git", "show", "HEAD:evidence/canario_candidato.json"], cwd=str(RAIZ),
+                       capture_output=True, timeout=300)
+    if r.returncode != 0:
+        return None
+    p = pasta / "candidato.json"
+    p.write_bytes(r.stdout)
+    try:
+        return MLArtifact.load_json(str(p)).model
+    except Exception:  # noqa: BLE001 -- candidato ilegivel = nao ha candidato
+        return None
+
+
 def liberacao(hoje=None) -> dict | None:
     """A liberacao datada em vigor, ou None. Pura fora a leitura."""
     from datetime import date
@@ -144,20 +177,27 @@ def main() -> int:
     novo = MLArtifact.load_json(str(RAIZ / "ml_artifact.json")).model
     with tempfile.TemporaryDirectory() as d:
         velho = _modelo_do_commit("HEAD", Path(d))
+        cand = _candidato_de_ontem(Path(d))
     if velho is None:
         print("[canario] sem modelo no HEAD para comparar; deixo passar")
         return 0
     r = decidir(diferencas(velho, novo, jogos))
-    print(f"[canario] {len(jogos)} jogos: mediana |dp| {r['mediana']}, "
+    print(f"[canario] x publicado, {len(jogos)} jogos: mediana |dp| {r['mediana']}, "
           f"fatia > {TETO_GRANDE}: {r['fatia_grande']}, max {r.get('max')}")
     for m in r["motivos"]:
         print("BARRADO:", m)
+    rc = None
+    if not r["ok"] and cand is not None:
+        rc = decidir(diferencas(cand, novo, jogos))
+        print(f"[canario] x candidato de ontem: mediana |dp| {rc['mediana']}, "
+              f"fatia > {TETO_GRANDE}: {rc['fatia_grande']}, max {rc.get('max')}")
+    ok, texto = veredito(r, rc)
     lib = liberacao()
-    if not r["ok"] and lib:
+    if not ok and lib:
         print(f"[canario] LIBERADO ate {lib.get('ate')}: {lib.get('motivo')}")
         return 0
-    print("[canario] " + ("PASSOU" if r["ok"] else "BARROU o modelo novo"))
-    return 0 if r["ok"] else 1
+    print("[canario] " + texto)
+    return 0 if ok else 1
 
 
 if __name__ == "__main__":

@@ -29,3 +29,15 @@ class TestDecisaoDoCanario(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_catraca_passa_perto_do_candidato_de_ontem():
+    """10/12/2026: longe do publicado (congelado) mas perto do candidato de ontem = passa; longe dos dois = barra."""
+    from tools.canario_modelo import veredito
+    longe = decidir([0.2] * 10)
+    perto = decidir([0.01] * 10)
+    assert veredito(perto, None) == (True, "PASSOU")
+    ok, txt = veredito(longe, perto)
+    assert ok and "continuidade" in txt
+    assert veredito(longe, longe)[0] is False
+    assert veredito(longe, None)[0] is False
