@@ -16681,7 +16681,7 @@
     "d782a8d0536b1f14d1755387a9b56c3ee1c08b1725384697870e5649e145074e": {
       "artifact_file": "ml_artifact.json",
       "artifact_sha256": "d782a8d0536b1f14d1755387a9b56c3ee1c08b1725384697870e5649e145074e",
-      "generated_at": "2026-12-10T00:29:51",
+      "generated_at": "2026-12-10T06:07:44",
       "method": "avg_forward_reverse_calibrated",
       "matchups": [
         {
@@ -16801,5 +16801,5 @@
   },
   "fixture_schema": "artifact_snapshot_v1",
   "latest_artifact_sha256": "d782a8d0536b1f14d1755387a9b56c3ee1c08b1725384697870e5649e145074e",
-  "generated_at": "2026-12-10T00:29:51"
+  "generated_at": "2026-12-10T06:07:44"
 }
