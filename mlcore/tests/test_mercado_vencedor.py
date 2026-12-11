@@ -107,3 +107,46 @@ class TestCarregar(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+from datetime import datetime, timezone  # noqa: E402
+
+
+class TestPolymarketNaHora(unittest.TestCase):
+    """10/12/2026: o robo atrasa (GitHub pula agendamento); na nuvem o app le na hora."""
+
+    def _arquivo(self, d, horas):
+        import json as _j
+        from datetime import timedelta
+        from app_core import mercado_vencedor_core as mv
+        quando = (datetime(2026, 12, 10, 12, tzinfo=timezone.utc) - timedelta(hours=horas)).isoformat()
+        (Path(d) / mv.ARQUIVO).write_text(_j.dumps({"coletado_em": quando, "partidas": [{"x": "robo"}]}),
+                                          encoding="utf-8")
+
+    def test_arquivo_velho_le_na_hora_e_fresco_nao(self):
+        from app_core import mercado_vencedor_core as mv
+        agora = datetime(2026, 12, 10, 12, tzinfo=timezone.utc)
+        with tempfile.TemporaryDirectory() as d:
+            mv._cache_vivo.clear()
+            self._arquivo(d, 5)
+            r = mv.carregar_polymarket(Path(d), agora, ao_vivo=True, buscar=lambda: [{"x": "vivo"}])
+            self.assertEqual((r["fonte"], r["partidas"], r["velha"]), ("lida agora", [{"x": "vivo"}], False))
+            mv._cache_vivo.clear()
+            self._arquivo(d, 0.5)
+            r = mv.carregar_polymarket(Path(d), agora, ao_vivo=True, buscar=lambda: [{"x": "vivo"}])
+            self.assertEqual(r["fonte"], "robo")
+
+    def test_rede_bloqueada_fica_o_robo_e_fora_do_app_nao_le(self):
+        from app_core import mercado_vencedor_core as mv
+        agora = datetime(2026, 12, 10, 12, tzinfo=timezone.utc)
+
+        def falha():
+            raise OSError("dominio nao resolve")
+        with tempfile.TemporaryDirectory() as d:
+            mv._cache_vivo.clear()
+            self._arquivo(d, 5)
+            r = mv.carregar_polymarket(Path(d), agora, ao_vivo=True, buscar=falha)
+            self.assertEqual((r["fonte"], r["partidas"], r["velha"]), ("robo", [{"x": "robo"}], True))
+            mv._cache_vivo.clear()
+            r = mv.carregar_polymarket(Path(d), agora, buscar=lambda: [{"x": "vivo"}])   # sem Streamlit
+            self.assertEqual(r["fonte"], "robo")
