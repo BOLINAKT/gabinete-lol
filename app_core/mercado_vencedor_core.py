@@ -57,24 +57,85 @@ def _num(x: Any) -> Optional[float]:
         return None
 
 
-def carregar_polymarket(raiz: Path, agora: Optional[datetime] = None) -> Dict[str, Any]:
-    """{'partidas': [...], 'idade_horas', 'velha', 'motivo'}."""
-    # Arquivo identico nos dois repos (15/11/2026: o Dota tambem e coletado).
-    p = Path(raiz) / ("polymarket_dota.json" if (Path(raiz) / "dota_paths.py").exists() else ARQUIVO)
-    if not p.exists():
-        return {"partidas": [], "motivo": "o robo ainda nao coletou a Polymarket"}
+# LEITURA NA HORA (10/12/2026). O robo esta marcado de hora em hora, mas o GitHub pula agendamento em
+# repositorio publico: rodou ~2x/dia e o arquivo chegou a 17 h de idade (o vigia acusou). Na NUVEM
+# (Streamlit, EUA) a Polymarket abre: com o arquivo do robo com mais de 1 h, o app le na hora (cache de
+# 10 min). No PC dele (Brasil) o dominio nao resolve -- fica a leitura do robo, com a idade na tela.
+LER_NA_HORA_SE_H = 1.0
+CACHE_S = 600
+_cache_vivo: Dict[str, Any] = {}
+
+
+def _no_streamlit() -> bool:
     try:
-        doc = json.loads(p.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return {"partidas": [], "motivo": "arquivo da Polymarket ilegivel"}
+        from streamlit import runtime
+        return bool(runtime.exists())
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def _ler_ao_vivo(raiz: Path, agora: datetime, buscar: Optional[Callable[[], list]] = None) -> Optional[list]:
+    """Partidas lidas agora na Polymarket (cache de 10 min, inclusive da falha). None = nao abriu."""
+    c = _cache_vivo.get(str(raiz))
+    if c and (agora - c["em"]).total_seconds() < CACHE_S:
+        return c["partidas"]
+    partidas = None
+    try:
+        if buscar is None:
+            import importlib.util
+            spec = importlib.util.spec_from_file_location("_coletar_polymarket", Path(raiz) / "tools" / "coletar_polymarket.py")
+            cp = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(cp)
+            evs = []
+            for pagina in range(4):
+                lote = cp._get("events", tag_id=cp.TAG, closed="false", limit=100, offset=100 * pagina)
+                lote = lote if isinstance(lote, list) else []
+                evs += lote
+                if len(lote) < 100:
+                    break
+            partidas = [x for x in (cp.ler_partida(e, agora) for e in evs) if x]
+        else:
+            partidas = buscar()
+    except Exception:  # noqa: BLE001 -- rede/DNS (Brasil), API fora: fica a leitura do robo
+        partidas = None
+    _cache_vivo[str(raiz)] = {"em": agora, "partidas": partidas}
+    return partidas
+
+
+def carregar_polymarket(raiz: Path, agora: Optional[datetime] = None, ao_vivo: Optional[bool] = None,
+                        buscar: Optional[Callable[[], list]] = None) -> Dict[str, Any]:
+    """{'partidas': [...], 'idade_horas', 'velha', 'motivo', 'fonte'}. ao_vivo=None: so dentro do app."""
+    # Arquivo identico nos dois repos (15/11/2026: o Dota tambem e coletado).
+    agora = agora or datetime.now(timezone.utc)
+    p = Path(raiz) / ("polymarket_dota.json" if (Path(raiz) / "dota_paths.py").exists() else ARQUIVO)
+    doc: Dict[str, Any] = {}
+    motivo = None
+    if not p.exists():
+        motivo = "o robo ainda nao coletou a Polymarket"
+    else:
+        try:
+            doc = json.loads(p.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            motivo = "arquivo da Polymarket ilegivel"
     idade = None
     try:
         dt = datetime.fromisoformat(str(doc.get("coletado_em")))
-        idade = ((agora or datetime.now(timezone.utc)) - dt).total_seconds() / 3600.0
+        idade = (agora - dt).total_seconds() / 3600.0
     except (TypeError, ValueError):
         pass
+    if ao_vivo is None:
+        ao_vivo = _no_streamlit()
+    if ao_vivo and (idade is None or idade > LER_NA_HORA_SE_H):
+        vivo = _ler_ao_vivo(Path(raiz), agora, buscar)
+        if vivo is not None:
+            em = _cache_vivo[str(Path(raiz))]["em"]
+            return {"partidas": vivo, "idade_horas": (agora - em).total_seconds() / 3600.0, "velha": False,
+                    "coletado_em": em.isoformat(timespec="seconds"), "fonte": "lida agora"}
+    if motivo:
+        return {"partidas": [], "motivo": motivo}
     return {"partidas": list(doc.get("partidas") or []), "idade_horas": idade,
-            "velha": idade is not None and idade > IDADE_VELHA_H, "coletado_em": doc.get("coletado_em")}
+            "velha": idade is not None and idade > IDADE_VELHA_H, "coletado_em": doc.get("coletado_em"),
+            "fonte": "robo"}
 
 
 def achar_na_polymarket(partidas: List[Mapping[str, Any]], time_a: str, time_b: str,
@@ -283,8 +344,10 @@ def render_polymarket_lista(st: Any, *, raiz: Path) -> None:
     poly_doc = carregar_polymarket(raiz)
     partidas = poly_doc.get("partidas") or []
     if partidas:
+        _idade = poly_doc.get("idade_horas")
         with st.expander(f"Polymarket: {len(partidas)} jogo(s) de LoL abertos"
-                         + (" (dado de mais de 3 horas)" if poly_doc.get("velha") else "")):
+                         + (" (lida agora)" if poly_doc.get("fonte") == "lida agora" else
+                            f" (leitura do robo de {_idade:.0f} h atras)" if poly_doc.get("velha") and _idade else "")):
             st.dataframe([{
                 "Jogo": f"{p.get('time_a')} x {p.get('time_b')}",
                 "Torneio": p.get("torneio"), "BO": p.get("bo"),
@@ -293,5 +356,6 @@ def render_polymarket_lista(st: Any, *, raiz: Path) -> None:
                 "Spread": _pct(p.get("spread")),
                 "Liquidez (US$)": f"{_num(p.get('liquidez')) or 0:,.0f}",
             } for p in partidas], hide_index=True, width="stretch")
-            st.caption("Coletado pelo robo de hora em hora (a Polymarket e bloqueada no Brasil; "
-                       "o robo roda nos EUA). Preco = meio do livro, antes do inicio do jogo.")
+            st.caption("Na nuvem, lida na hora quando a leitura do robo passa de 1 h. No PC (Brasil) a "
+                       "Polymarket nao abre: vale a leitura do robo (nos EUA). Preco = meio do livro, "
+                       "antes do inicio do jogo.")
