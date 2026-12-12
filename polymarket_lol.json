@@ -1,72 +1,72 @@
 {
- "coletado_em": "2026-12-11T12:17:39+00:00",
+ "coletado_em": "2026-12-12T06:06:35+00:00",
  "fonte": "https://gamma-api.polymarket.com/events?tag_id=65",
  "partidas": [
   {
-   "time_a": "DKB XPERION NXT",
+   "time_a": "VfB eSports",
    "time_b": "The Bandits Prime",
-   "p_a": 0.46,
-   "p_b": 0.54,
+   "p_a": 0.66,
+   "p_b": 0.34,
    "fonte_preco": "meio_do_livro",
-   "spread": 0.02,
-   "liquidez": 9271.5065,
-   "volume": 856.7375820000001,
+   "spread": 0.04,
+   "liquidez": 908.4555,
+   "volume": 15.0,
    "bo": 5,
    "torneio": "Prime League 2nd Division Playoffs",
-   "inicio_utc": "2026-12-11 17:00:00+00",
-   "evento": "lol-dkb-ban3-2026-12-11",
+   "inicio_utc": "2026-12-13 16:00:00+00",
+   "evento": "lol-vfb-ban3-2026-12-13",
    "mercados": [
     {
      "tipo": "child_moneyline",
      "mapa": 1,
      "linha": null,
      "lados": [
-      "DKB XPERION NXT",
+      "VfB eSports",
       "The Bandits Prime"
      ],
-     "p1": 0.525,
+     "p1": 0.5,
      "fonte_preco": "meio_do_livro",
-     "spread": 0.17,
-     "liquidez": 864.3268
+     "spread": 0.84,
+     "liquidez": 108.3696
     },
     {
      "tipo": "child_moneyline",
      "mapa": 2,
      "linha": null,
      "lados": [
-      "DKB XPERION NXT",
+      "VfB eSports",
       "The Bandits Prime"
      ],
-     "p1": 0.545,
+     "p1": 0.5,
      "fonte_preco": "meio_do_livro",
-     "spread": 0.23,
-     "liquidez": 1089.7104
+     "spread": 0.88,
+     "liquidez": 104.1994
     },
     {
      "tipo": "child_moneyline",
      "mapa": 3,
      "linha": null,
      "lados": [
-      "DKB XPERION NXT",
+      "VfB eSports",
       "The Bandits Prime"
      ],
-     "p1": 0.51,
+     "p1": 0.5,
      "fonte_preco": "meio_do_livro",
-     "spread": 0.12,
-     "liquidez": 838.5006
+     "spread": 0.88,
+     "liquidez": 27.5796
     },
     {
      "tipo": "child_moneyline",
      "mapa": 4,
      "linha": null,
      "lados": [
-      "DKB XPERION NXT",
+      "VfB eSports",
       "The Bandits Prime"
      ],
      "p1": 0.5,
      "fonte_preco": "meio_do_livro",
-     "spread": 0.84,
-     "liquidez": 171.9995
+     "spread": 0.92,
+     "liquidez": 23.5798
     },
     {
      "tipo": "totals",
@@ -76,10 +76,10 @@
       "Over",
       "Under"
      ],
-     "p1": 0.48,
+     "p1": 0.505,
      "fonte_preco": "meio_do_livro",
-     "spread": 0.9,
-     "liquidez": 21.0804
+     "spread": 0.89,
+     "liquidez": 26.2893
     },
     {
      "tipo": "totals",
@@ -89,36 +89,10 @@
       "Over",
       "Under"
      ],
-     "p1": 0.485,
-     "fonte_preco": "meio_do_livro",
-     "spread": 0.81,
-     "liquidez": 39.0996
-    },
-    {
-     "tipo": "map_handicap",
-     "mapa": 0,
-     "linha": -1.5,
-     "lados": [
-      "The Bandits Prime",
-      "DKB XPERION NXT"
-     ],
      "p1": 0.5,
      "fonte_preco": "meio_do_livro",
-     "spread": 0.92,
-     "liquidez": 5.0
-    },
-    {
-     "tipo": "map_handicap",
-     "mapa": 0,
-     "linha": -2.5,
-     "lados": [
-      "The Bandits Prime",
-      "DKB XPERION NXT"
-     ],
-     "p1": 0.5,
-     "fonte_preco": "meio_do_livro",
-     "spread": 0.92,
-     "liquidez": 5.0
+     "spread": 0.9,
+     "liquidez": 10.5198
     }
    ]
   }
