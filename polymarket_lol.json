@@ -1,16 +1,16 @@
 {
- "coletado_em": "2026-12-12T06:06:35+00:00",
+ "coletado_em": "2026-12-12T22:41:03+00:00",
  "fonte": "https://gamma-api.polymarket.com/events?tag_id=65",
  "partidas": [
   {
    "time_a": "VfB eSports",
    "time_b": "The Bandits Prime",
-   "p_a": 0.66,
-   "p_b": 0.34,
+   "p_a": 0.505,
+   "p_b": 0.495,
    "fonte_preco": "meio_do_livro",
-   "spread": 0.04,
-   "liquidez": 908.4555,
-   "volume": 15.0,
+   "spread": 0.07,
+   "liquidez": 1719.3758,
+   "volume": 49.815382,
    "bo": 5,
    "torneio": "Prime League 2nd Division Playoffs",
    "inicio_utc": "2026-12-13 16:00:00+00",
@@ -24,10 +24,10 @@
       "VfB eSports",
       "The Bandits Prime"
      ],
-     "p1": 0.5,
+     "p1": 0.565,
      "fonte_preco": "meio_do_livro",
-     "spread": 0.84,
-     "liquidez": 108.3696
+     "spread": 0.53,
+     "liquidez": 169.1236
     },
     {
      "tipo": "child_moneyline",
@@ -39,8 +39,8 @@
      ],
      "p1": 0.5,
      "fonte_preco": "meio_do_livro",
-     "spread": 0.88,
-     "liquidez": 104.1994
+     "spread": 0.62,
+     "liquidez": 140.3634
     },
     {
      "tipo": "child_moneyline",
@@ -52,8 +52,8 @@
      ],
      "p1": 0.5,
      "fonte_preco": "meio_do_livro",
-     "spread": 0.88,
-     "liquidez": 27.5796
+     "spread": 0.64,
+     "liquidez": 74.2365
     },
     {
      "tipo": "child_moneyline",
@@ -66,7 +66,7 @@
      "p1": 0.5,
      "fonte_preco": "meio_do_livro",
      "spread": 0.92,
-     "liquidez": 23.5798
+     "liquidez": 18.1799
     },
     {
      "tipo": "totals",
@@ -76,10 +76,10 @@
       "Over",
       "Under"
      ],
-     "p1": 0.505,
+     "p1": 0.51,
      "fonte_preco": "meio_do_livro",
-     "spread": 0.89,
-     "liquidez": 26.2893
+     "spread": 0.86,
+     "liquidez": 21.9546
     },
     {
      "tipo": "totals",
@@ -89,10 +89,36 @@
       "Over",
       "Under"
      ],
+     "p1": 0.485,
+     "fonte_preco": "meio_do_livro",
+     "spread": 0.81,
+     "liquidez": 53.0751
+    },
+    {
+     "tipo": "map_handicap",
+     "mapa": 0,
+     "linha": -1.5,
+     "lados": [
+      "VfB eSports",
+      "The Bandits Prime"
+     ],
+     "p1": 0.485,
+     "fonte_preco": "meio_do_livro",
+     "spread": 0.87,
+     "liquidez": 26.9194
+    },
+    {
+     "tipo": "map_handicap",
+     "mapa": 0,
+     "linha": -2.5,
+     "lados": [
+      "VfB eSports",
+      "The Bandits Prime"
+     ],
      "p1": 0.5,
      "fonte_preco": "meio_do_livro",
-     "spread": 0.9,
-     "liquidez": 10.5198
+     "spread": 0.92,
+     "liquidez": 11.47
     }
    ]
   }
