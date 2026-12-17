@@ -39,6 +39,10 @@ jobs:
     # então não redisparam este workflow.
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: master
+          # ^ 16/12/2026: quem espera na fila do grupo "retreino" baixava o commit de quando foi disparado (no CS2 isso
+          #   perdeu 3 coletas por conflito). Sempre a ponta.
 
       - uses: actions/setup-python@v5
         with:
