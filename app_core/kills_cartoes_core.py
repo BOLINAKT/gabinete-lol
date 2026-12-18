@@ -9,7 +9,8 @@ kills +0,028 de NLL sobre a media do recorte, internacionais +0,016 IC95 [+0,011
 fatia do jogador nas kills do time x ritmo do confronto x parte do time pela chance do mapa; binomial negativa
 (tamanho 6). Nada novo de modelo aqui -- so a tela.
 
-Dota: o CSV do Dota so tem linhas de TIME (nenhuma de jogador), entao aqui aparece o aviso e nada de numero.
+Dota (18/12/2026): o motor e outro, o medido no cego para o Dota (app_core/kills_jogadores_dota_core.py, binomial
+de tamanho 3,52); render() recebe a projecao pronta (projecao=) e o tamanho (r_nb=). No LoL nada muda.
 O duelo (quem mata mais) supoe os dois independentes: NAO foi medido (fica escrito na tela).
 """
 from __future__ import annotations
@@ -37,18 +38,19 @@ def nb_pmf(lam: float, r: float = R_NB, kmax: int = KMAX) -> List[float]:
     return [x / s for x in out]
 
 
-def lados(lam: float, linha: float) -> Tuple[float, float, float]:
+def lados(lam: float, linha: float, r: float = R_NB) -> Tuple[float, float, float]:
     """(P over, P devolve, P under). Linha inteira: empate devolve."""
-    pmf = nb_pmf(lam)
+    pmf = nb_pmf(lam, r)
     k = math.floor(float(linha))
     if float(linha) == k:
         return sum(pmf[k + 1:]), (pmf[k] if 0 <= k < len(pmf) else 0.0), sum(pmf[:max(k, 0)])
     return sum(pmf[k + 1:]), 0.0, sum(pmf[:k + 1])
 
 
-def linha_justa(lam: float) -> float:
+def linha_justa(lam: float, r: float = R_NB) -> float:
     """A linha .5 em que over e under ficam mais perto de 50%."""
-    return min((k + 0.5 for k in range(KMAX)), key=lambda L: abs(lados(lam, L)[0] - 0.5))
+    pmf = nb_pmf(lam, r)
+    return min((k + 0.5 for k in range(KMAX)), key=lambda L: abs(sum(pmf[int(L) + 1:]) - 0.5))
 
 
 def vantagem(p_ganha: float, p_devolve: float, odd: Optional[float]) -> Optional[float]:
@@ -57,9 +59,9 @@ def vantagem(p_ganha: float, p_devolve: float, odd: Optional[float]) -> Optional
     return p_ganha * odd + p_devolve - 1
 
 
-def duelo(lam_a: float, lam_b: float) -> Tuple[float, float, float]:
+def duelo(lam_a: float, lam_b: float, r: float = R_NB) -> Tuple[float, float, float]:
     """(A mata mais, empate, B mata mais), supondo independencia (NAO medido)."""
-    pa, pb = nb_pmf(lam_a), nb_pmf(lam_b)
+    pa, pb = nb_pmf(lam_a, r), nb_pmf(lam_b, r)
     acum_b = [0.0]
     for x in pb:
         acum_b.append(acum_b[-1] + x)
@@ -69,11 +71,11 @@ def duelo(lam_a: float, lam_b: float) -> Tuple[float, float, float]:
 
 
 def cartao(jogador: str, pos: str, lam: float, manual: Optional[Tuple[float, float, float]] = None,
-           n: Optional[int] = None) -> Dict[str, Any]:
+           n: Optional[int] = None, r: float = R_NB) -> Dict[str, Any]:
     """Um cartao: linha (a da Stake digitada, senao a justa), odd justa de cada lado, o lado que entra (menor)
     e, se digitou, a odd da Stake com a vantagem."""
-    L = float(manual[0]) if manual else linha_justa(lam)
-    po, pdv, pu = lados(lam, L)
+    L = float(manual[0]) if manual else linha_justa(lam, r)
+    po, pdv, pu = lados(lam, L, r)
     out = {}
     for i, (nome, p) in enumerate((("Over", po), ("Under", pu))):
         sem = p / (1 - pdv) if pdv < 1 else p
@@ -240,13 +242,18 @@ def _priors_cache(st: Any, df_pl: pd.DataFrame):
 
 
 def render(st: Any, *, df_pl: pd.DataFrame, time_a: str, time_b: str, p_time_a: Any,
-           lineup_a: List[Tuple[str, str]], lineup_b: List[Tuple[str, str]], chave: str = "kc") -> None:
+           lineup_a: List[Tuple[str, str]], lineup_b: List[Tuple[str, str]], chave: str = "kc",
+           projecao: Optional[Dict[str, Any]] = None, r_nb: float = R_NB, nota: str = "") -> None:
+    """projecao: a pronta (Dota); sem ela, o motor da aba Players (LoL). r_nb: o tamanho da binomial."""
     import streamlit.components.v1 as components
     st.markdown("##### Kills de jogadores")
-    if df_pl is None or df_pl.empty or "player" not in getattr(df_pl, "columns", []):
+    if projecao is not None:
+        pr = projecao
+    elif df_pl is None or df_pl.empty or "player" not in getattr(df_pl, "columns", []):
         st.info("Este app ainda não tem kills por JOGADOR nos dados (só por time).")
         return
-    pr = projecoes(df_pl, time_a, time_b, p_time_a, lineup_a, lineup_b, _priors_cache(st, df_pl))
+    else:
+        pr = projecoes(df_pl, time_a, time_b, p_time_a, lineup_a, lineup_b, _priors_cache(st, df_pl))
     if not pr["ok"]:
         st.info(f"Kills de jogadores indisponíveis neste confronto: {pr['motivo']}.")
         return
@@ -263,7 +270,7 @@ def render(st: Any, *, df_pl: pd.DataFrame, time_a: str, time_b: str, p_time_a: 
             c1, c2, c3, c4 = st.columns([2.2, 1, 1, 1])
             with c1:
                 pl = st.selectbox("Jogador", list(rot), format_func=rot.get, key=f"{chave}_pl")
-            ant = manual.get(pl) or (linha_justa(lam_de[pl]), 0.0, 0.0)
+            ant = manual.get(pl) or (linha_justa(lam_de[pl], r_nb), 0.0, 0.0)
             with c2:
                 L = st.number_input("Linha (mapa)", min_value=0.5, max_value=59.5, step=1.0, value=float(ant[0]),
                                     key=f"{chave}_L_{pl}")
@@ -286,10 +293,10 @@ def render(st: Any, *, df_pl: pd.DataFrame, time_a: str, time_b: str, p_time_a: 
                 pa_ = st.selectbox(str(ta), list(ra), key=f"{chave}_pa")
             with c2:
                 pb_ = st.selectbox(str(tb), list(rb), key=f"{chave}_pb")
-            ga, em, gb = duelo(ra[pa_], rb[pb_])
+            ga, em, gb = duelo(ra[pa_], rb[pb_], r_nb)
             components.html(html_duelo(pa_, pb_, ga, em, gb), height=122, scrolling=False)
-    times_cart = [(tm, [cartao(pl, pos, lam, manual.get(pl), n) for pos, pl, lam, n in js]) for tm, js in pr["times"]]
+    times_cart = [(tm, [cartao(pl, pos, lam, manual.get(pl), n, r_nb) for pos, pl, lam, n in js]) for tm, js in pr["times"]]
     n_lin = max([len(c) for _, c in times_cart] or [1])
     components.html(html_cartoes(times_cart), height=74 + 104 * n_lin, scrolling=False)
     st.caption(f"Ritmo do confronto: {pr['total']:.1f} kills por mapa (média dos dois times nos últimos 20 jogos). "
-               "A escalação é a mesma do laboratório da aba Players.")
+               + (nota or "A escalação é a mesma do laboratório da aba Players."))
