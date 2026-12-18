@@ -57,7 +57,7 @@ def tabela_das_fechadas(aps: List[Mapping[str, Any]], n: int = 30) -> List[Dict[
     fech.sort(key=lambda a: str(a.get("inicio_utc")), reverse=True)
     return [{"Jogo": f"{a['time1']} x {a['time2']}", "Início": _hora_br(a["inicio_utc"]), "Aposta": a["nome"],
              "Casa": a["casa"], "Odd": a["odd"], "Valor %": a["valor_pct"], "Resultado": rot.get(a["resultado"], a["resultado"]),
-             "Lucro": a.get("lucro")} for a in fech[:n]]
+             "Lucro": a.get("lucro"), "vs fechamento %": a.get("clv_pct")} for a in fech[:n]]
 
 
 def render_valor_nas_casas(st: Any, raiz: Path) -> None:
@@ -74,6 +74,9 @@ def render_valor_nas_casas(st: Any, raiz: Path) -> None:
                    "(precisa do mesmo jogo na Pinnacle e na Stake/Polymarket).")
     gr = gravadas(Path(raiz))
     st.caption(pac.texto_do_resumo(pac.resumo(gr)))
+    _fech_txt = pac.texto_do_fechamento(pac.resumo_do_fechamento(gr))
+    if _fech_txt:
+        st.caption(_fech_txt)
     fech = tabela_das_fechadas(gr)
     if fech:
         with st.expander(f"Últimas apostas fechadas ({len(fech)})"):
