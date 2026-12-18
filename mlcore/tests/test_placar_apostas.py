@@ -144,5 +144,58 @@ class TestRobo(unittest.TestCase):
         self.assertEqual(pedidos, ["e1"])                   # um pedido por evento; jogo futuro nao pede
 
 
+class TestFechamentoDaPinnacle(unittest.TestCase):
+    """18/12/2026: a odd pega x a Pinnacle justa na ultima leitura antes do inicio."""
+    PARTIDAS = [{"id": 7, "casa": "LGD", "fora": "Spirit", "inicio_utc": "2026-11-15T10:00:00Z"}]
+
+    def _l(self, lido, lado, odd, per=0, forma="vence", met="ml", pts=None):
+        return {"jogo": 7, "lido_em": lido, "chave": f"7|{met}|{forma}|{per}|{lado}|{pts}", "tipo": "moneyline",
+                "periodo": per, "lado": lado, "odd": odd, "forma": forma, "metrica": met, "pontos": pts}
+
+    def _linhas(self):
+        return [self._l("2026-11-15T05:00:00Z", "home", 2.0), self._l("2026-11-15T05:00:00Z", "away", 2.0),
+                # a ultima antes do inicio: LGD (casa da Pinnacle = time 2 da aposta) 2,50 x Spirit 1,60
+                self._l("2026-11-15T09:00:00Z", "home", 2.5), self._l("2026-11-15T09:00:00Z", "away", 1.6),
+                # depois do inicio: nao conta
+                self._l("2026-11-15T11:00:00Z", "home", 9.0), self._l("2026-11-15T11:00:00Z", "away", 1.05)]
+
+    def test_usa_a_ultima_antes_do_inicio_na_orientacao_da_aposta(self):
+        a = {"time1": "Team Spirit", "time2": "LGD Gaming", "inicio_utc": "2026-11-15T10:00:00Z",
+             "mercado": "ml", "mapa": 0, "linha": None, "lado": "1", "odd": 1.7}
+        f = pac.fechamento(a, self.PARTIDAS, lambda j: self._linhas() if j == 7 else [])
+        p = (1 / 1.6) / (1 / 1.6 + 1 / 2.5)
+        self.assertAlmostEqual(f["p_fech"], round(p, 4))
+        self.assertAlmostEqual(f["clv_pct"], round((p * 1.7 - 1) * 100, 1))
+        b = dict(a, lado="2", odd=2.3)
+        self.assertLess(pac.fechamento(b, self.PARTIDAS, lambda j: self._linhas())["clv_pct"], 0)
+
+    def test_sem_o_mercado_ou_sem_o_jogo_devolve_none(self):
+        a = {"time1": "Team Spirit", "time2": "LGD Gaming", "inicio_utc": "2026-11-15T10:00:00Z",
+             "mercado": "tk", "mapa": 1, "linha": 50.5, "lado": "1", "odd": 1.9}
+        self.assertIsNone(pac.fechamento(a, self.PARTIDAS, lambda j: self._linhas()))
+        self.assertIsNone(pac.fechamento(dict(a, mercado="ml", time1="OG", time2="Tundra"), self.PARTIDAS,
+                                         lambda j: self._linhas()))
+
+    def test_chave_da_regua_inverte_ofertas(self):
+        self.assertEqual(pac.chave_da_regua({"mercado": "hc", "lado": "2", "linha": 1.5}), ("hc", -1.5))
+        self.assertEqual(pac.chave_da_regua({"mercado": "tk", "mapa": 2, "lado": "1", "linha": 54.5}), ("tk", 2, 54.5))
+
+    def test_resumo_e_robo(self):
+        from tools import placar_apostas as rb
+        aps = [{"time1": "Team Spirit", "time2": "LGD Gaming", "inicio_utc": "2026-11-15T10:00:00Z",
+                "mercado": "ml", "mapa": 0, "lado": "1", "odd": 1.7},
+               {"time1": "OG", "time2": "Tundra", "inicio_utc": "2026-11-13T10:00:00Z",
+                "mercado": "ml", "mapa": 0, "lado": "1", "odd": 1.7},
+               {"time1": "OG", "time2": "Tundra", "inicio_utc": "2026-11-20T10:00:00Z",   # nao comecou
+                "mercado": "ml", "mapa": 0, "lado": "1", "odd": 1.7}]
+        self.assertEqual(rb.medir_fechamento(aps, AGORA, (self.PARTIDAS, {7: self._linhas()})), 1)
+        self.assertTrue(aps[1].get("sem_fechamento"))       # passou de 24 h sem a Pinnacle
+        self.assertNotIn("clv_pct", aps[2])
+        r = pac.resumo_do_fechamento(aps)
+        self.assertEqual((r["n"], r["bateu"]), (1, 1))
+        self.assertIn("1 de 1 bateram", pac.texto_do_fechamento(r))
+        self.assertEqual(pac.texto_do_fechamento(pac.resumo_do_fechamento([])), "")
+
+
 if __name__ == "__main__":
     unittest.main()

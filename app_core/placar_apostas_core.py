@@ -304,3 +304,73 @@ def texto_do_resumo(r: Mapping[str, Any]) -> str:
         if r["fechadas"] < 100:
             t += " — amostra pequena, ainda não prova nada"
     return t + "."
+
+
+# ---- O FECHAMENTO DA PINNACLE (18/12/2026) ------------------------------------------------------
+# Ele mandou o texto "The Quantitative Edge in Sports Pricing" e pediu para ver se faz sentido. A
+# medicao (18/12, historicos gravados desde out/26): comprar na Polymarket quando ela paga mais que
+# a Pinnacle justa BATEU a Pinnacle justa no fechamento em ~77% das vezes no CS e no Dota (+3,7% a
+# +4,2% em media; com folga >= 2%: 83%, +6% a +8%). O lucro em dinheiro so aparece com milhares de
+# apostas; "bateu o fechamento" aparece com centenas -- por isso o placar passa a dizer os dois.
+# Fechamento = a ULTIMA leitura do robo da Pinnacle antes do inicio do jogo, sem margem.
+
+def chave_da_regua(a: Mapping[str, Any]) -> Optional[tuple]:
+    """A chave de reguas() da aposta gravada (o inverso de ofertas()). Pura."""
+    m, mapa, L, lado = a.get("mercado"), int(a.get("mapa") or 0), _num(a.get("linha")), str(a.get("lado"))
+    if m == "ml":
+        return ("ml", mapa)
+    if L is None:
+        return None
+    if m == "hc":
+        return ("hc", L if lado == "1" else -L)
+    if m == "tm":
+        return ("tm", L)
+    if m == "tk":
+        return ("tk", mapa, L)
+    return None
+
+
+def fechamento(a: Mapping[str, Any], partidas: List[Mapping[str, Any]], linhas_do_jogo) -> Optional[Dict[str, Any]]:
+    """{p_fech, justa_fech, clv_pct} da aposta pela Pinnacle no fechamento, ou None se ela nao tinha
+    o mercado. `partidas`: jogos da Pinnacle (id, casa, fora, inicio_utc); `linhas_do_jogo(id)`: as
+    linhas do historico daquele jogo. Pura."""
+    jogo = {"time1": a.get("time1"), "time2": a.get("time2"), "inicio_utc": a.get("inicio_utc"),
+            "polymarket_times": a.get("times_poly")}
+    pj, inv = jogo_da_pinnacle({"jogos": partidas}, jogo)
+    k, odd = chave_da_regua(a), _num(a.get("odd"))
+    if pj is None or k is None or not odd:
+        return None
+    ini = _quando(pj.get("inicio_utc"))
+    ult: Dict[Any, Tuple[datetime, Mapping[str, Any]]] = {}
+    for l in linhas_do_jogo(pj.get("id")) or []:
+        t = _quando(l.get("lido_em"))
+        if t is None or (ini is not None and t >= ini):
+            continue
+        ck = l.get("chave") or (l.get("tipo"), l.get("periodo"), l.get("lado"), l.get("pontos"), l.get("mercado"))
+        if ck not in ult or t >= ult[ck][0]:
+            ult[ck] = (t, l)
+    p1 = reguas({"linhas": [l for _, l in ult.values()]}, pj, inv).get(k)
+    if p1 is None:
+        return None
+    p = p1 if str(a.get("lado")) == "1" else 1 - p1
+    if not 0 < p < 1:
+        return None
+    return {"p_fech": round(p, 4), "justa_fech": round(1 / p, 2), "clv_pct": round((p * odd - 1) * 100, 1)}
+
+
+def resumo_do_fechamento(apostas: List[Mapping[str, Any]]) -> Dict[str, Any]:
+    """{n, bateu, pct_bateu, media_pct} das apostas ja medidas no fechamento. Pura."""
+    v = [float(a["clv_pct"]) for a in apostas if a.get("clv_pct") is not None]
+    if not v:
+        return {"n": 0}
+    b = sum(1 for x in v if x > 0)
+    return {"n": len(v), "bateu": b, "pct_bateu": round(100 * b / len(v)), "media_pct": round(sum(v) / len(v), 1)}
+
+
+def texto_do_fechamento(r: Mapping[str, Any]) -> str:
+    if not r.get("n"):
+        return ""
+    media = format(r["media_pct"], "+.1f").replace(".", ",")
+    return (f"Contra o fechamento da Pinnacle: {r['bateu']} de {r['n']} bateram ({r['pct_bateu']}%), "
+            f"ganho médio {media}% — é o sinal que aparece antes do lucro "
+            f"(o lucro precisa de milhares de apostas).")
