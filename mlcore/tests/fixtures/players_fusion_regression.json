@@ -1,8 +1,8 @@
 {
-  "artifact_sha256": "c7f3a80348deabb8fc7cd983fc33dc25d2742bbe04dc1a83f53ab22b07bd8cd2",
-  "players_artifact_sha256": "d24d5ca1e4753f77d6ddda54a4ed53ec93dbf4a1fa3e28cfd3db9164a5d55200",
+  "artifact_sha256": "7688d83234641cd0455a883cebf6b3fb7010807f795bbf1d9e362843dc1b5531",
+  "players_artifact_sha256": "03d40d7e1831da16304fd4ef929c71bc47a003ecb8aee56e93407306ad99a5c1",
   "csv_sha256": "bab2d09b9ec0d5b0bd1d4e66342dcbf5201ae3552fc580bd40889bde9eb22be8",
-  "generated_at": "2026-12-20T12:18:02",
+  "generated_at": "2026-12-20T13:21:02",
   "method": "team_vs_players_fused_current_settings",
   "matchups": [
     {
@@ -10,32 +10,32 @@
       "team_b": "Top Esports",
       "league": "LPL",
       "team_only": {
-        "p_map": 0.42816453709113633,
-        "odd_map_a": 2.3355507366252204,
-        "odd_map_b": 1.7487547815119944,
-        "p_bo3": 0.39298819556141323,
-        "odd_bo3_a": 2.5446056937446295,
-        "odd_bo3_b": 1.6474144204244596,
-        "p_bo5": 0.36715050439934277,
-        "odd_bo5_a": 2.7236786767758834,
-        "odd_bo5_b": 1.5801545342955023
+        "p_map": 0.39910158573514876,
+        "odd_map_a": 2.505627729235881,
+        "odd_map_b": 1.664174802696752,
+        "p_bo3": 0.35070676919783583,
+        "odd_bo3_a": 2.851384939866655,
+        "odd_bo3_b": 1.540136185871764,
+        "p_bo5": 0.31588870563244964,
+        "odd_bo5_a": 3.165671903330231,
+        "odd_bo5_b": 1.461750461121218
       },
       "players_fused": {
-        "p_map": 0.3858927947890607,
-        "odd_map_a": 2.591393292395176,
-        "odd_map_b": 1.6283801777842855,
-        "p_bo3": 0.3318106474807662,
-        "odd_bo3_a": 3.013767061401989,
-        "odd_bo3_b": 1.4965817641807082,
-        "p_bo5": 0.2933615593788916,
-        "odd_bo5_a": 3.4087629003514004,
-        "odd_bo5_b": 1.4151508643105206
+        "p_map": 0.3571009407657208,
+        "odd_map_a": 2.8003286629705597,
+        "odd_map_b": 1.5554541348855662,
+        "p_bo3": 0.29148744906240964,
+        "odd_bo3_a": 3.430679445089564,
+        "odd_bo3_b": 1.4114076012862127,
+        "p_bo5": 0.2462968405667756,
+        "odd_bo5_a": 4.060141403758209,
+        "odd_bo5_b": 1.3267822848878434
       },
       "debug": {
-        "p_raw": 0.43272588896538977,
-        "p_map_players": 0.24627353082893455,
-        "delta_raw": -1.476325610514077,
-        "delta_eff": -1.1540738638231551,
+        "p_raw": 0.40543000372730975,
+        "p_map_players": 0.2218392396558908,
+        "delta_raw": -1.6970990412005666,
+        "delta_eff": -1.1742906038118022,
         "w_lineup": 0.75,
         "coverage_ratio": 1.0,
         "freshness": 1.0,
@@ -92,37 +92,37 @@
       "team_b": "T1",
       "league": "LCK",
       "team_only": {
-        "p_map": 0.5943731683449686,
-        "odd_map_a": 1.6824447220329595,
-        "odd_map_b": 2.4653201464011087,
-        "p_bo3": 0.639878721980943,
-        "odd_bo3_a": 1.5627961450322805,
-        "odd_bo3_b": 2.776842305738684,
-        "p_bo5": 0.6727920295666412,
-        "odd_bo5_a": 1.4863434108220932,
-        "odd_bo5_b": 3.0561602722439374
+        "p_map": 0.6381230057262701,
+        "odd_map_a": 1.5670959846712704,
+        "odd_map_b": 2.763369918021324,
+        "p_bo3": 0.7019142969313981,
+        "odd_bo3_a": 1.4246753547716033,
+        "odd_bo3_b": 3.354739894284223,
+        "p_bo5": 0.7461067413278292,
+        "odd_bo5_a": 1.3402907983652885,
+        "odd_bo5_b": 3.9386630634853077
       },
       "players_fused": {
-        "p_map": 0.648376130641022,
-        "odd_map_a": 1.54231464229157,
-        "odd_map_b": 2.8439479999552737,
-        "p_bo3": 0.7160310536325996,
-        "odd_bo3_a": 1.3965874733040655,
-        "odd_bo3_b": 3.521511815965239,
-        "p_bo5": 0.7623038798468467,
-        "odd_bo5_a": 1.3118128169581251,
-        "odd_bo5_b": 4.20705226217271
+        "p_map": 0.6895351059787465,
+        "odd_map_a": 1.4502524836361603,
+        "odd_map_b": 3.2209760886251533,
+        "p_bo3": 0.7706851088299209,
+        "odd_bo3_a": 1.2975468041911857,
+        "odd_bo3_b": 4.36081579742816,
+        "p_bo5": 0.8228020208558444,
+        "odd_bo5_a": 1.2153591929196303,
+        "odd_bo5_b": 5.643405217316117
       },
       "debug": {
-        "p_raw": 0.5884353431688905,
-        "p_map_players": 0.8093301813750474,
-        "delta_raw": 3.3618573963151968,
-        "delta_eff": 1.1996932913006686,
+        "p_raw": 0.6296528196352473,
+        "p_map_players": 0.8360573451059139,
+        "delta_raw": 2.5223541385215675,
+        "delta_eff": 1.197125875678084,
         "w_lineup": 0.75,
         "coverage_ratio": 1.0,
         "freshness": 1.0,
         "n_team": 148.0,
-        "n_players_eff": 365.4,
+        "n_players_eff": 380.0,
         "team_scale": 0.25,
         "players_scale": 0.75,
         "lane_fit_source": "league:LCK"
@@ -19401,8 +19401,140 @@
           }
         }
       ]
+    },
+    "a=7688d83234641cd0455a883cebf6b3fb7010807f795bbf1d9e362843dc1b5531|p=03d40d7e1831da16304fd4ef929c71bc47a003ecb8aee56e93407306ad99a5c1|c=bab2d09b9ec0d5b0bd1d4e66342dcbf5201ae3552fc580bd40889bde9eb22be8": {
+      "artifact_sha256": "7688d83234641cd0455a883cebf6b3fb7010807f795bbf1d9e362843dc1b5531",
+      "players_artifact_sha256": "03d40d7e1831da16304fd4ef929c71bc47a003ecb8aee56e93407306ad99a5c1",
+      "csv_sha256": "bab2d09b9ec0d5b0bd1d4e66342dcbf5201ae3552fc580bd40889bde9eb22be8",
+      "generated_at": "2026-12-20T13:21:02",
+      "method": "team_vs_players_fused_current_settings",
+      "matchups": [
+        {
+          "team_a": "Team WE",
+          "team_b": "Top Esports",
+          "league": "LPL",
+          "team_only": {
+            "p_map": 0.39910158573514876,
+            "odd_map_a": 2.505627729235881,
+            "odd_map_b": 1.664174802696752,
+            "p_bo3": 0.35070676919783583,
+            "odd_bo3_a": 2.851384939866655,
+            "odd_bo3_b": 1.540136185871764,
+            "p_bo5": 0.31588870563244964,
+            "odd_bo5_a": 3.165671903330231,
+            "odd_bo5_b": 1.461750461121218
+          },
+          "players_fused": {
+            "p_map": 0.3571009407657208,
+            "odd_map_a": 2.8003286629705597,
+            "odd_map_b": 1.5554541348855662,
+            "p_bo3": 0.29148744906240964,
+            "odd_bo3_a": 3.430679445089564,
+            "odd_bo3_b": 1.4114076012862127,
+            "p_bo5": 0.2462968405667756,
+            "odd_bo5_a": 4.060141403758209,
+            "odd_bo5_b": 1.3267822848878434
+          },
+          "debug": {
+            "p_raw": 0.40543000372730975,
+            "p_map_players": 0.2218392396558908,
+            "delta_raw": -1.6970990412005666,
+            "delta_eff": -1.1742906038118022,
+            "w_lineup": 0.75,
+            "coverage_ratio": 1.0,
+            "freshness": 1.0,
+            "n_team": 150.0,
+            "n_players_eff": 319.4,
+            "team_scale": 0.25,
+            "players_scale": 0.75,
+            "lane_fit_source": "league:LPL"
+          }
+        },
+        {
+          "team_a": "LNG Esports",
+          "team_b": "ThunderTalk Gaming",
+          "league": "LPL",
+          "team_only": {
+            "p_map": 0.5298951413384849,
+            "odd_map_a": 1.8871658220418044,
+            "odd_map_b": 2.1271849919764816,
+            "p_bo3": 0.5447892762676445,
+            "odd_bo3_a": 1.8355721075330405,
+            "odd_bo3_b": 2.1967848028728723,
+            "p_bo5": 0.5559199439291367,
+            "odd_bo5_a": 1.7988201555284917,
+            "odd_bo5_b": 2.2518462298167847
+          },
+          "players_fused": {
+            "p_map": 0.5866162883736191,
+            "odd_map_a": 1.7046918399972804,
+            "odd_map_b": 2.419059996499831,
+            "p_bo3": 0.6286247756967529,
+            "odd_bo3_a": 1.5907740812341091,
+            "odd_bo3_b": 2.6926944355971583,
+            "p_bo5": 0.6591856501058327,
+            "odd_bo5_a": 1.5170233148119188,
+            "odd_bo5_b": 2.9341487537438757
+          },
+          "debug": {
+            "p_raw": 0.5279773466682028,
+            "p_map_players": 0.7301952420644269,
+            "delta_raw": 0.8360378218413058,
+            "delta_eff": 0.9668681941433853,
+            "w_lineup": 0.75,
+            "coverage_ratio": 1.0,
+            "freshness": 1.0,
+            "n_team": 54.0,
+            "n_players_eff": 138.2,
+            "team_scale": 0.25,
+            "players_scale": 0.75,
+            "lane_fit_source": "league:LPL"
+          }
+        },
+        {
+          "team_a": "Gen.G",
+          "team_b": "T1",
+          "league": "LCK",
+          "team_only": {
+            "p_map": 0.6381230057262701,
+            "odd_map_a": 1.5670959846712704,
+            "odd_map_b": 2.763369918021324,
+            "p_bo3": 0.7019142969313981,
+            "odd_bo3_a": 1.4246753547716033,
+            "odd_bo3_b": 3.354739894284223,
+            "p_bo5": 0.7461067413278292,
+            "odd_bo5_a": 1.3402907983652885,
+            "odd_bo5_b": 3.9386630634853077
+          },
+          "players_fused": {
+            "p_map": 0.6895351059787465,
+            "odd_map_a": 1.4502524836361603,
+            "odd_map_b": 3.2209760886251533,
+            "p_bo3": 0.7706851088299209,
+            "odd_bo3_a": 1.2975468041911857,
+            "odd_bo3_b": 4.36081579742816,
+            "p_bo5": 0.8228020208558444,
+            "odd_bo5_a": 1.2153591929196303,
+            "odd_bo5_b": 5.643405217316117
+          },
+          "debug": {
+            "p_raw": 0.6296528196352473,
+            "p_map_players": 0.8360573451059139,
+            "delta_raw": 2.5223541385215675,
+            "delta_eff": 1.197125875678084,
+            "w_lineup": 0.75,
+            "coverage_ratio": 1.0,
+            "freshness": 1.0,
+            "n_team": 148.0,
+            "n_players_eff": 380.0,
+            "team_scale": 0.25,
+            "players_scale": 0.75,
+            "lane_fit_source": "league:LCK"
+          }
+        }
+      ]
     }
   },
   "fixture_schema": "artifact_players_csv_snapshot_v1",
-  "latest_snapshot_key": "a=c7f3a80348deabb8fc7cd983fc33dc25d2742bbe04dc1a83f53ab22b07bd8cd2|p=d24d5ca1e4753f77d6ddda54a4ed53ec93dbf4a1fa3e28cfd3db9164a5d55200|c=bab2d09b9ec0d5b0bd1d4e66342dcbf5201ae3552fc580bd40889bde9eb22be8"
+  "latest_snapshot_key": "a=7688d83234641cd0455a883cebf6b3fb7010807f795bbf1d9e362843dc1b5531|p=03d40d7e1831da16304fd4ef929c71bc47a003ecb8aee56e93407306ad99a5c1|c=bab2d09b9ec0d5b0bd1d4e66342dcbf5201ae3552fc580bd40889bde9eb22be8"
 }
