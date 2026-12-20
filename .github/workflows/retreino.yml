@@ -56,6 +56,12 @@ jobs:
       - name: Virada do ano (ano velho -> CSV_HISTORICO)
         run: python -m app_core.virada_ano_core lol --virar
 
+      # SUCESSAO (20/12/2026): time que trocou de NOME com o mesmo elenco (4+ de 5) herda o historico -- regra fixa
+      # dele (nunca partir o historico). Reescreve so a coluna teamname dos CSVs e passa o rating do nome velho
+      # para o novo no modelo. Em dia comum nao muda nada. Ver tools/sucessao_times_lol.py.
+      - name: Sucessao de times (nome novo, mesmo elenco)
+        run: python tools/sucessao_times_lol.py
+
       - name: Contrato de dados (CSV novo bloqueia o modelo se vazar/quebrar)
         # sai != 0 quando o contrato nao promove: o job para e o modelo antigo fica
         run: python tools/run_phase1_data_contract.py
@@ -106,6 +112,8 @@ jobs:
           git config user.email "robo@gabinete.local"
           git add -A CSV_DIARIO CSV_HISTORICO
           git add ml_artifact.json players_artifact.json mlcore/tests/fixtures/ phase1_data_contract_report.json nota_jogadores_lol.json camada_draft_lol.json forma_recente_lol.json
+          git add sucessao_times_lol.json user_team_aliases.json
+          git add -f evidence/sucessao_suspeitos_lol.json 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "modelo não mudou (CSV sem jogos novos) — nada a commitar"
           else

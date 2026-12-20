@@ -67,6 +67,12 @@ jobs:
           cp ml_artifact.json /tmp/campeao.json
           echo "modelo atual guardado em /tmp/campeao.json"
 
+      # SUCESSAO (20/12/2026): time que trocou de NOME com o mesmo elenco (4+ de 5) herda o historico -- regra fixa
+      # dele (nunca partir o historico). Reescreve so a coluna teamname dos CSVs e passa o rating do nome velho
+      # para o novo no modelo. (O robo diario commita os CSVs; aqui e para o treino ja sair com o nome certo.) Em dia comum nao muda nada. Ver tools/sucessao_times_lol.py.
+      - name: Sucessao de times (nome novo, mesmo elenco)
+        run: python tools/sucessao_times_lol.py
+
       - name: Retreino completo (margem + camada de jogadores)
         run: |
           CSVS=""
@@ -131,6 +137,7 @@ jobs:
           git config user.name "Robo Gabinete"
           git config user.email "robo@gabinete.local"
           git add ml_artifact.json players_artifact.json players_pscore.json params_fitted.json mlcore/tests/fixtures/
+          git add sucessao_times_lol.json user_team_aliases.json
           if git diff --cached --quiet; then
             echo "modelo não mudou — nada a commitar"
           else
