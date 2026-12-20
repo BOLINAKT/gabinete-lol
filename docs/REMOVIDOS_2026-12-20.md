@@ -142,7 +142,8 @@ git checkout bc2dfd0f -- caminho/do/arquivo
 - mlcore/tests/test_selfcheck_helpers.py
 - mlcore/tests/test_sem_falha_silenciosa.py
 - mlcore/tests/test_ui_stale_state.py
-- tools/start_full_fit_resume.ps1mlcore/tests/test_fit_series_bo_core.py
+- tools/start_full_fit_resume.ps1
+- mlcore/tests/test_fit_series_bo_core.py
 
 ## Planos e relatórios antigos (junho/julho)
 
