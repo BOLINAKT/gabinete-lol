@@ -1335,7 +1335,6 @@ st.markdown(
     """,
     unsafe_allow_html=True,
 )
-st.caption("Fluxo: escolher Season/Times -> preencher linhas -> ver resultados (modelo + histórico).")
 
 APP_ROOT = Path(__file__).resolve().parent
 # FAIXA DE CONFIANCA (24/11/2026): ate que jogo a base vai e se a ultima atualizacao deu certo (e o
@@ -1518,7 +1517,12 @@ def _boot_select_csvs(root: Path) -> None:
 # Boot: carregar config salva + sidebar (antes do fluxo)
 # -----------------------------
 _init_app_settings_once()
-_render_settings_sidebar()
+# Na nuvem (modo visualização) a barra de Configuração não faz efeito: o perfil
+# fica travado no Padrão e o arquivo de ajustes some a cada reinício. Só no PC.
+from app_core.viewer_mode_core import is_viewer_mode as _is_viewer_mode_cfg
+
+if not _is_viewer_mode_cfg():
+    _render_settings_sidebar()
 
 # Deferred save used by one-click profile actions in tuning UI.
 if bool(st.session_state.pop("_pending_save_settings_after_apply", False)):

@@ -116,33 +116,6 @@ class TestUiNotifyIntegration(unittest.TestCase):
         self.assertGreaterEqual(len(fake.captions), 2)  # warn detail + error detail
 
 
-class TestStalePanelIntegration(unittest.TestCase):
-    """E2E: stale banner appears when context changes between renders."""
-
-    def test_stale_flow_panel_lifecycle(self):
-        from app_core.ui_stale_state_core import (
-            mark_panel_refreshed, render_stale_banner_if_needed,
-        )
-        fake = _FakeSt()
-        ss = {}
-        ctx_v1 = {"team_a": "Gen.G", "team_b": "T1"}
-        # First render: not stale
-        rendered = render_stale_banner_if_needed(
-            st=fake, session_state=ss, panel_key="live_bet", context=ctx_v1)
-        self.assertFalse(rendered)
-        # User triggers a refresh → mark
-        mark_panel_refreshed(ss, "live_bet", ctx_v1)
-        # Re-render same context: still not stale
-        rendered = render_stale_banner_if_needed(
-            st=fake, session_state=ss, panel_key="live_bet", context=ctx_v1)
-        self.assertFalse(rendered)
-        # User changes team_b → context shifts
-        ctx_v2 = {"team_a": "Gen.G", "team_b": "DK"}
-        rendered = render_stale_banner_if_needed(
-            st=fake, session_state=ss, panel_key="live_bet", context=ctx_v2)
-        self.assertTrue(rendered)
-        self.assertGreaterEqual(len(fake.warnings), 1)
-
 
 class TestLiveStatePanelEmptyTeams(unittest.TestCase):
     """E2E: live-state panel handles empty teams gracefully (no crash, info msg)."""

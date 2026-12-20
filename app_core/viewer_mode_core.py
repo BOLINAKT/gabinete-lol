@@ -91,11 +91,9 @@ def render_viewer_badge(st: Any, csv_path: str) -> None:
     """Selo de frescor no topo — só no modo visualização."""
     if not is_viewer_mode():
         return
-    cap = viewer_data_freshness_caption(csv_path)
-    if cap:
-        st.caption(cap + " · atualizado pelo robô · modo visualização")
-    else:
-        st.caption("modo visualização · atualização automática pelo robô")
+    # O "📅 Dados até ..." saiu daqui em 20/12/2026: repetia a faixa de confiança
+    # do topo ("Base ... até", em horário de Brasília) com outro fuso, e as duas
+    # linhas discordavam em 3 h. Fica só a versão do código, logo abaixo.
 
     # QUAL VERSAO DO CODIGO ESTA RODANDO (15/09/2026).
     # Tres vezes seguidas ele disse "nao mudou nada" sobre conserto ja

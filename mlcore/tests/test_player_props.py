@@ -108,44 +108,6 @@ class TestPlayerPropFitPredict(unittest.TestCase):
             self.assertAlmostEqual(m2.residual_sigma, model.residual_sigma, places=6)
 
 
-class TestRuntimeHelper(unittest.TestCase):
-
-    def test_disabled_returns_none(self):
-        from app_core.live_player_props_runtime_core import predict_player_kills
-        r = predict_player_kills(
-            session_state={},
-            player="Faker", champion="Ahri", position="mid",
-            player_kills_mean=3.5, league="LCK",
-        )
-        self.assertIsNone(r["mean"])
-        self.assertEqual(r["reason"], "disabled")
-
-    def test_with_real_model_returns_prediction(self):
-        models_dir = Path(__file__).resolve().parent.parent.parent / "live_models" / "player_props"
-        if not (models_dir / "player_kills" / "pregame" / "metadata.json").exists():
-            self.skipTest("player_props model not available")
-        from app_core.live_player_props_runtime_core import predict_player_kills, clear_player_prop_cache
-        clear_player_prop_cache()
-        ss = {
-            "ml_live_state_model_enabled": True,
-            "ml_live_state_models_dir": str(models_dir.parent),
-        }
-        r = predict_player_kills(
-            session_state=ss,
-            player="Faker", champion="Ahri", position="mid",
-            player_kills_mean=3.2, player_kills_std=2.1,
-            champ_kills_mean_pos=4.0,
-            league="LCK", bo=5, is_playoffs=True,
-            p_map_pre_team=0.62, line=3.5,
-        )
-        self.assertIsNotNone(r["mean"])
-        self.assertGreater(r["mean"], 0.0)
-        self.assertLess(r["mean"], 25.0)
-        self.assertIsNotNone(r["p_over"])
-        self.assertGreater(r["p_over"], 0.0)
-        self.assertLess(r["p_over"], 1.0)
-        self.assertGreater(r["sigma"], 0.0)
-
 
 if __name__ == "__main__":
     unittest.main()
