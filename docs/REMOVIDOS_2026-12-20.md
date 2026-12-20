@@ -4,6 +4,10 @@ Nada daqui era usado pelo app nem pelos robôs (conferido seguindo os imports a 
 `plays_app.py` e dos workflows). O preço não mudou: Gen.G x Kiwoom DRX MD3 deu o mesmo
 88,7% por mapa e 96,5% na série antes e depois.
 
+**Corrigido no mesmo dia:** `tools/eval_whr.py`, `tools/eval_mov_elo.py` e `tools/eval_interleague_levers.py`
+voltaram. O `tools/forma_recente.py` (retreino) importa `eval_whr` pelo nome curto, de dentro de uma
+função, e a busca de imports não viu. Um teste agora trava isso.
+
 Para recuperar qualquer um:
 
 ```
@@ -31,14 +35,11 @@ git checkout bc2dfd0f -- caminho/do/arquivo
 - tools/eval_draft_totals_champ_tempo.py
 - tools/eval_dynamic_k_both_segments.py
 - tools/eval_fearless_map_totals.py
-- tools/eval_interleague_levers.py
-- tools/eval_mov_elo.py
 - tools/eval_roster_change_signal.py
 - tools/eval_segment_calibration.py
 - tools/eval_series_momentum.py
 - tools/eval_series_momentum_gate.py
 - tools/eval_totals_dixon_coles.py
-- tools/eval_whr.py
 - tools/eval_whr_faithful.py
 - tools/eval_whr_mov.py
 - tools/find_code_errors.py

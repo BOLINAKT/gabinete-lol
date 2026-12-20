@@ -2,6 +2,7 @@
 """Forma recente no preco do mapa (16/11/2026). Arquivo identico nos dois repositorios."""
 from __future__ import annotations
 
+import importlib
 import math
 import sys
 import unittest
@@ -17,6 +18,11 @@ DOC = {"peso": 0.1, "times": {"A": {"forma": 3.0, "resultados": "VVVVV"},
 
 
 class TestFormaRecente(unittest.TestCase):
+    def test_o_replay_do_robo_acha_os_modulos(self):
+        """20/12/2026: a arrumacao apagou tools/eval_whr.py porque ele e importado pelo NOME CURTO de dentro
+        de uma funcao (sys.path com tools/) e a busca de imports nao viu. O retreino quebraria em silencio."""
+        importlib.import_module("eval_whr_dota" if T.E_DOTA else "eval_whr")
+
     def test_ajuste_no_logit(self):
         r = F.ajustar(0.587, "A", "B", DOC)
         z = math.log(0.587 / 0.413) + 0.1 * 4.0
