@@ -65,7 +65,7 @@ def render_valor_nas_casas(st: Any, raiz: Path) -> None:
     st.markdown("### Valor nas suas casas agora")
     aps = apostas_de_agora(Path(raiz))
     if aps:
-        st.dataframe(tabela_de_agora(aps), hide_index=True, use_container_width=True)
+        st.dataframe(tabela_de_agora(aps), hide_index=True, width="stretch")
         st.caption("Stake e Polymarket pagando MAIS que o preço justo da Pinnacle (sem margem) no mesmo mercado e "
                    "na mesma linha, valor de 1% a 20%. ★ = justa abaixo de 1,72. A Polymarket é a odd de compra, "
                    "lida de hora em hora; confira na casa antes de apostar.")
@@ -80,4 +80,4 @@ def render_valor_nas_casas(st: Any, raiz: Path) -> None:
     fech = tabela_das_fechadas(gr)
     if fech:
         with st.expander(f"Últimas apostas fechadas ({len(fech)})"):
-            st.dataframe(fech, hide_index=True, use_container_width=True)
+            st.dataframe(fech, hide_index=True, width="stretch")

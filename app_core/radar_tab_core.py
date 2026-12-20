@@ -851,7 +851,7 @@ def _render_radar_slot(*, st: Any, ctx: Mapping[str, Any]) -> None:
                     st.markdown(_grid_icon_html(name, name2id.get(name, ""), tier=_tier),
                                 unsafe_allow_html=True)
                     if st.button(_short_name(name), key=f"radar{_S}_gp_{name2id.get(name, name)}_m{map_no}",
-                                 use_container_width=True, help=name):
+                                 width="stretch", help=name):
                         if manual is not None:
                             session_state[pick_key(*manual)] = name
                             session_state[f"radar{_S}_active_slot"] = None

@@ -208,7 +208,7 @@ def render_faixa(st: Any, raiz: Path, esporte: str) -> None:
         with st.expander(f"Séries que já terminaram e não estão na base ({len(falt)})"):
             st.dataframe([{"Data": str(f.get("inicio"))[:10], "Série": f"{f.get('a')} x {f.get('b')}",
                            "Placar": f.get("placar"), "Liga": f.get("liga"), "Motivo": f.get("motivo")}
-                          for f in falt], hide_index=True, use_container_width=True)
+                          for f in falt], hide_index=True, width="stretch")
     if nivel != "ok" and stt and (stt.get("diagnostico") or stt.get("rodada")):
         with st.expander("Detalhes da coleta"):
             if stt.get("rodada"):

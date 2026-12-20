@@ -279,7 +279,7 @@ def _render_lineup_value_block(
                         ),
                         "J": v["games"].map(lambda n: int(n) if n else "-"),
                     })
-                    st.dataframe(view, hide_index=True, use_container_width=True)
+                    st.dataframe(view, hide_index=True, width="stretch")
                     med = v["percentile"].dropna()
                     if not med.empty:
                         st.caption(f"Mediana do lineup: **P{med.median():.0f}** ({len(med)}/5 com amostra)")

@@ -231,7 +231,7 @@ def _render_todos(st: Any, esporte: str, mesa: List[Dict[str, Any]]) -> None:
                        "Pós-draft (T1)": f"{100 * r['pos']:.0f}% · {DV._odd(r['pos'])}" if r.get("pos") is not None else "esperando o draft",
                        "Draft": r.get("draft", "—"),
                        "Ao vivo (T1)": f"{100 * r['vivo']:.0f}%" if r.get("vivo") is not None else "—"})
-    st.dataframe(linhas, hide_index=True, use_container_width=True)
+    st.dataframe(linhas, hide_index=True, width="stretch")
     st.caption("T1 = o Time 1 de cada aba. Clique na aba do jogo para ver o draft e os motivos.")
 
 

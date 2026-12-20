@@ -94,7 +94,7 @@ def _render_matchup_pool_block(
                         "Tier": p["tier"].replace("", "-"),
                         "Piloto": p["player"].fillna(""),
                     })
-                    st.dataframe(view, hide_index=True, use_container_width=True)
+                    st.dataframe(view, hide_index=True, width="stretch")
                     for ln in pool_verdict_lines(tm, p):
                         st.caption(ln)
     except Exception:

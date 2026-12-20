@@ -694,7 +694,7 @@ def _render_manutencao_ml(*, st, ctx) -> None:
                     pass
 
                 core_set_quick_maint_last_log(st.session_state, "\n\n".join(_full_log_parts).strip())
-                st.dataframe(pd.DataFrame(_rows), use_container_width=True, hide_index=True)
+                st.dataframe(pd.DataFrame(_rows), width="stretch", hide_index=True)
                 if _all_promote:
                     st.success("Manutenção completa concluída com sucesso (10/10) e baseline promovido.")
                 else:

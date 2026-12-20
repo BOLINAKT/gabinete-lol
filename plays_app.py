@@ -18,6 +18,69 @@ import sys
 import math
 import re
 
+
+# --- CODIGO NOVO NA NUVEM SEM "REBOOT APP" (20/12/2026) -----------------------------------------
+# A hospedagem baixa os arquivos a cada commit, mas so re-le ESTE arquivo principal: os modulos
+# importados (app_core/, mlcore/, ...) seguiam os ANTIGOS ate alguem clicar "Reboot app" (ver
+# app_core/versao_do_codigo_core.py, 15/09). Achado de novo em 20/12: dois consertos publicados nao
+# faziam efeito na nuvem. Aqui, quando o commit no disco muda, os modulos do proprio projeto saem da
+# memoria (sao importados de novo logo abaixo) e os caches limpam. Uma vez por commit, com trava.
+def _recarregar_se_o_codigo_mudou() -> None:
+    import sys as _s
+    import threading as _th
+    from pathlib import Path as _P
+
+    import os as _os
+
+    if _os.environ.get("PYTEST_CURRENT_TEST"):
+        return  # nos testes o processo e compartilhado: tirar modulos quebraria o isolamento
+    raiz = _P(__file__).resolve().parent
+    try:
+        git = raiz / ".git"
+        if git.is_file():
+            alvo = git.read_text(encoding="utf-8").strip()
+            git = _P(alvo.split(":", 1)[1].strip()) if alvo.startswith("gitdir:") else git
+        head = (git / "HEAD").read_text(encoding="utf-8").strip()
+        if head.startswith("ref:"):
+            head = (git / head.split(":", 1)[1].strip()).read_text(encoding="utf-8").strip()
+    except (OSError, ValueError, IndexError):
+        return  # sem .git legivel: fica como sempre foi
+    trava = _s.__dict__.setdefault("_gabinete_trava_recarga", _th.Lock())
+    with trava:
+        antes = getattr(_s, "_gabinete_commit_carregado", None)
+        _s._gabinete_commit_carregado = head
+        if antes == head:
+            return
+        principal = _P(__file__).resolve()
+        do_projeto = []
+        for nome, mod in list(_s.modules.items()):
+            arq = getattr(mod, "__file__", None)
+            if not arq:
+                continue
+            try:
+                p = _P(arq).resolve()
+            except (OSError, ValueError):
+                continue
+            if p != principal and raiz in p.parents and "site-packages" not in p.parts:
+                do_projeto.append(nome)
+        # processo novo (nada do projeto na memoria): nada a recarregar. Processo antigo sem anotacao
+        # (a primeira publicacao com este bloco): recarrega tambem.
+        if not do_projeto:
+            return
+        for nome in do_projeto:
+            _s.modules.pop(nome, None)
+        try:
+            import streamlit as _st
+
+            _st.cache_data.clear()
+            _st.cache_resource.clear()
+        except Exception:  # noqa: BLE001 -- limpar cache nunca derruba o app
+            pass
+
+
+_recarregar_se_o_codigo_mudou()
+
+
 from app_core.render_ctx_core import build_render_ctx as _build_render_ctx
 
 
