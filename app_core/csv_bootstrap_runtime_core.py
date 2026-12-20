@@ -307,6 +307,16 @@ def resolve_season_context(
     }
 
 
+def _e_arquivo(caminho: Any) -> bool:
+    s = str(caminho or "").strip()
+    if not s:
+        return False
+    try:
+        return Path(s).is_file()
+    except (OSError, ValueError):
+        return False
+
+
 def resolve_active_csv_and_artifact(
     session_state: Mapping[str, Any],
     *,
@@ -339,6 +349,14 @@ def resolve_active_csv_and_artifact(
         csv_path = str(season_csv_path or "").strip()
     else:
         csv_path = csv_override
+    # 20/12/2026 (nuvem): abrir a pagina Tecnico e voltar deixava cfg_csv_override = "" -- o campo mora num
+    # expander fechado e o navegador devolve vazio -- e o Plays quebrava com "Is a directory" (sem times).
+    # Caminho que nao e arquivo cai no CSV da temporada ou no do boot, nesta ordem.
+    if not _e_arquivo(csv_path):
+        for _alt in (season_csv_path, session_state.get("boot_daily_csv")):
+            if _e_arquivo(_alt):
+                csv_path = str(_alt).strip()
+                break
     artifact_path = str(
         session_state.get(
             "cfg_artifact_override",
