@@ -265,9 +265,9 @@ class TestAReguaJuntaAsMedicoes(unittest.TestCase):
     def test_junta_dois_arquivos_da_mesma_familia(self):
         with tempfile.TemporaryDirectory() as d:
             m = self._pasta(d, {
-                "nota_honesta_base_agree_diaria_hybrid_form_platt.json":
+                "nota_honesta_base_agree_diaria_form_platt.json":
                     [["G1", 0.6, 1], ["G2", 0.4, 0]],
-                "nota_honesta_base_agree_reforco_diaria_hybrid_form_platt.json":
+                "nota_honesta_base_agree_reforco_diaria_form_platt.json":
                     [["G3", 0.7, 1]]})
             modelo, resumo = m.carregar_regua()
             self.assertEqual(sorted(modelo), ["G1", "G2", "G3"])
@@ -279,9 +279,9 @@ class TestAReguaJuntaAsMedicoes(unittest.TestCase):
         Frankenstein que nunca existiu."""
         with tempfile.TemporaryDirectory() as d:
             m = self._pasta(d, {
-                "nota_honesta_base_agree_diaria_hybrid_form_platt.json":
+                "nota_honesta_base_agree_diaria_form_platt.json":
                     [["G1", 0.6, 1]],
-                "nota_honesta_margem_diaria_hybrid_form_platt.json":
+                "nota_honesta_margem_diaria_form_platt.json":
                     [["G9", 0.9, 1]]})
             modelo, _ = m.carregar_regua()
             self.assertIn("G1", modelo)
@@ -291,9 +291,9 @@ class TestAReguaJuntaAsMedicoes(unittest.TestCase):
     def test_jogo_repetido_fica_com_UM_valor_so_e_deterministico(self):
         with tempfile.TemporaryDirectory() as d:
             m = self._pasta(d, {
-                "nota_honesta_base_agree_diaria_hybrid_form_platt.json":
+                "nota_honesta_base_agree_diaria_form_platt.json":
                     [["G1", 0.60, 1]],
-                "nota_honesta_base_agree_zz_diaria_hybrid_form_platt.json":
+                "nota_honesta_base_agree_zz_diaria_form_platt.json":
                     [["G1", 0.64, 1]]})
             a, resumo = m.carregar_regua()
             b, _ = m.carregar_regua()
@@ -306,9 +306,9 @@ class TestAReguaJuntaAsMedicoes(unittest.TestCase):
         deixou de ser comparavel -- e isso tem de aparecer, nao ser engolido."""
         with tempfile.TemporaryDirectory() as d:
             m = self._pasta(d, {
-                "nota_honesta_base_agree_diaria_hybrid_form_platt.json":
+                "nota_honesta_base_agree_diaria_form_platt.json":
                     [["G1", 0.60, 1]],
-                "nota_honesta_base_agree_zz_diaria_hybrid_form_platt.json":
+                "nota_honesta_base_agree_zz_diaria_form_platt.json":
                     [["G1", 0.70, 1]]})
             _, resumo = m.carregar_regua()
             self.assertAlmostEqual(resumo["divergencia_media"], 0.10, places=6)
@@ -316,10 +316,10 @@ class TestAReguaJuntaAsMedicoes(unittest.TestCase):
     @so_no_lol("so vale para o LoL")
     def test_arquivo_torto_nao_derruba_os_outros(self):
         with tempfile.TemporaryDirectory() as d:
-            (Path(d) / "nota_honesta_base_agree_zz_diaria_hybrid_form_platt.json"
+            (Path(d) / "nota_honesta_base_agree_zz_diaria_form_platt.json"
              ).write_text("nao e json", encoding="utf-8")
             m = self._pasta(d, {
-                "nota_honesta_base_agree_diaria_hybrid_form_platt.json":
+                "nota_honesta_base_agree_diaria_form_platt.json":
                     [["G1", 0.6, 1]]})
             modelo, _ = m.carregar_regua()
             self.assertEqual(sorted(modelo), ["G1"])

@@ -72,7 +72,7 @@ PRECOS = ROOT / "odds_pinnacle_historico.jsonl"
 # visto, em qualquer das rodadas. Quando o mesmo jogo aparece em duas, fica o
 # da primeira em ordem de nome, e a divergencia media e impressa -- se ela
 # crescer, alguma rodada deixou de ser comparavel com as outras.
-FAMILIA_REGUA = "nota_honesta_base_agree*_diaria_hybrid_form_platt.json"
+FAMILIA_REGUA = "nota_honesta_base_agree*_diaria_form_platt.json"
 PASTA_REGUA = ROOT / "scratchpad" / "nota_honesta"
 MERCADO = "Vencedor - mapa 1"
 

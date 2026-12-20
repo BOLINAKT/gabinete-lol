@@ -1517,6 +1517,14 @@ def _boot_select_csvs(root: Path) -> None:
 # Boot: carregar config salva + sidebar (antes do fluxo)
 # -----------------------------
 _init_app_settings_once()
+# MISTURA DESLIGADA NO LoL (20/12/2026, medido; regra dele: "piorou tira"). O hybrid_momentum_blend piorava o
+# preco do mapa: logloss -0,0051 [-0,0084; -0,0016] sem ela; junto com a forma recente, -0,0098 [-0,0155; -0,0037]
+# em 3447 jogos (jul-nov, nota honesta). Desliga uma vez por sessao, mesmo com a config salva ligando; a caixa
+# "Ativar blend hibrido" na barra de ajustes do PC ainda religa naquela sessao. Arquivo do pipeline e
+# compartilhado com o Dota, onde ela NAO foi medida -- por isso o desligamento mora aqui, so no LoL.
+from app_core.lol_camadas_core import desligar_camadas_medidas as _desligar_camadas_medidas  # noqa: E402
+
+_desligar_camadas_medidas(st.session_state)
 # Na nuvem (modo visualização) a barra de Configuração não faz efeito: o perfil
 # fica travado no Padrão e o arquivo de ajustes some a cada reinício. Só no PC.
 from app_core.viewer_mode_core import is_viewer_mode as _is_viewer_mode_cfg

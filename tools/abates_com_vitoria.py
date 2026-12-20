@@ -8,7 +8,7 @@ quase iguais -- "vantagem" de +40%, quase certamente erro do modelo. Ele
 aprovou medir se juntar a chance de vitoria do modelo de vencedor resolve.
 
 DE ONDE VEM A CHANCE DE VITORIA, PONTO-NO-TEMPO: a regua da nota honesta
-(`scratchpad/nota_honesta/nota_honesta_base_agree_diaria_hybrid_form_platt.json`)
+(`scratchpad/nota_honesta/nota_honesta_base_agree_diaria_form_platt.json`)
 guarda, jogo a jogo, a previsao do modelo de vencedor feita NO DIA, so com o
 passado. E P(lado azul vence); aqui ela e virada para cada time.
 
@@ -42,7 +42,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-REGUA = ROOT / "scratchpad" / "nota_honesta" / "nota_honesta_base_agree_diaria_hybrid_form_platt.json"
+REGUA = ROOT / "scratchpad" / "nota_honesta" / "nota_honesta_base_agree_diaria_form_platt.json"
 INICIO_AJUSTE, MEIO_ESCOLHA, FIM_AJUSTE = "2026-01-24", "2026-04-03", "2026-06-23"
 BARRA = 0.0005
 DESLOC = range(-5, 6)

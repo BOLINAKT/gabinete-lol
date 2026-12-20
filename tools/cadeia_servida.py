@@ -140,6 +140,9 @@ def estado_do_app(*, usar_config_salva: bool = True) -> Dict[str, Any]:
     )
     for k, v in local_runtime_defaults().items():
         ss.setdefault(k, v)
+    # o app desliga aqui o que a medicao de 20/12 reprovou (plays_app.py); a bancada segue o app
+    from app_core.lol_camadas_core import desligar_camadas_medidas
+    desligar_camadas_medidas(ss)
     return ss
 
 

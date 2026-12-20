@@ -48,7 +48,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-REGUA = ROOT / "scratchpad" / "nota_honesta" / "nota_honesta_base_agree_diaria_hybrid_form_platt.json"
+REGUA = ROOT / "scratchpad" / "nota_honesta" / "nota_honesta_base_agree_diaria_form_platt.json"
 CACHE = ROOT / "scratchpad" / "kills_servido_2026.json"
 INICIO, MEIO, FIM = "2026-01-24", "2026-04-03", "2026-06-23"
 BARRA = 0.0005

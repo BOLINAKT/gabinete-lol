@@ -67,7 +67,8 @@ jobs:
         run: |
           N=$(python -c "import datetime, math; d = (datetime.date.today() - datetime.date(2026, 9, 13)).days; print(max(1, min(6, math.ceil(d / 30))))")
           echo "dobras de 30 dias: $N"
-          python tools/nota_honesta.py --marca base_agree --dobras "$N" --cadencia diaria --com-hybrid --com-form
+          # sem --com-hybrid desde 20/12/2026: a mistura saiu do preco do LoL (app_core/lol_camadas_core.py)
+          python tools/nota_honesta.py --marca base_agree --dobras "$N" --cadencia diaria --com-form
 
       # O REAJUSTE SEMANAL DO TOTAL DE KILLS (25/09/2026): refeito com os
       # ultimos 60 dias ANTES das reguas, para elas ja medirem a conta nova.

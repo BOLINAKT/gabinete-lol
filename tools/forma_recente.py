@@ -35,7 +35,10 @@ sys.path.insert(0, str(RAIZ / "tools"))
 E_DOTA = (RAIZ / "dota_paths.py").exists()
 ESPORTE = "dota" if E_DOTA else "lol"
 JANELA = 5
-PESO = {"lol": 0.172, "dota": 0.098}[ESPORTE]
+# LoL 0.0 desde 20/12/2026: medida sobre o PRECO SERVIDO (e nao sobre o Elo+MOVDA de 16/11), a forma com peso
+# 0,172 PIORAVA: logloss +0,0054 IC95 [+0,0011; +0,0098] (3447 jogos, jul-nov); peso ideal ~0,04 = empate.
+# O preco servido ja tem duas camadas de forma (season_form_blend e a mistura). Regra dele: piorou tira.
+PESO = {"lol": 0.0, "dota": 0.098}[ESPORTE]
 MEDICAO = {
     "lol": {"medido_em": "2026-11-16", "ganho_logloss": 0.0073, "ic95": [0.0046, 0.0098], "n_teste": 9864,
             "base": "Elo de producao + MOVDA, prequencial, ajuste 2025 / teste 2026"},

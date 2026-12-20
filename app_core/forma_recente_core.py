@@ -50,6 +50,9 @@ def ajustar(p_mapa: float, time_a: str, time_b: str, doc: Optional[Mapping[str, 
     if not doc:
         out["motivo"] = "o robo ainda nao gerou a forma recente"
         return out
+    if not float(doc.get("peso") or 0.0):
+        out["motivo"] = "desligada neste jogo (medido em 20/12/2026: piorava o preço servido)"
+        return out
     times = doc.get("times") or {}
     fa, fb = times.get(str(time_a)), times.get(str(time_b))
     out["a"], out["b"] = fa, fb
