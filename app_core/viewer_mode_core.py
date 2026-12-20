@@ -248,6 +248,55 @@ def render_update_now_button(st: Any) -> None:
 
 # --- Upload de CSV no site (pedido dele 16/07: "anexar o csv do meu pc") ---
 
+# colunas que dizem QUEM jogou e QUEM ganhou; as que existirem nos dois arquivos sao comparadas jogo a jogo
+_CHAVES_DO_JOGO = ("position", "participantid", "side", "teamname", "teamid", "result")
+# o Oracle's Elixir as vezes corrige um jogo antigo; mais que isto mudado e outro arquivo, nao uma correcao
+_MAX_MUDADOS = 0.005
+
+
+def _historico_preservado(file_bytes: bytes, cur: Path, *, mesmo_ano: bool) -> str:
+    """'' se o enviado preserva o atual; senao, o motivo da recusa (texto para a tela)."""
+    import io
+
+    import pandas as pd
+
+    try:
+        col_cur = list(pd.read_csv(cur, nrows=0).columns)
+    except Exception:
+        return ""  # atual ilegivel nao pode bloquear um envio valido (as outras guardas continuam)
+    try:
+        col_new = list(pd.read_csv(io.BytesIO(file_bytes), nrows=0).columns)
+    except Exception:
+        return "Arquivo ilegível."
+    faltam = [c for c in col_cur if c not in set(col_new)]
+    if faltam:
+        return (f"Faltam {len(faltam)} colunas que o arquivo atual tem ({', '.join(faltam[:5])}"
+                f"{'...' if len(faltam) > 5 else ''}): não é o CSV completo do Oracle's Elixir.")
+    if not mesmo_ano:
+        return ""
+    chaves = ["gameid"] + [c for c in _CHAVES_DO_JOGO if c in col_cur]
+    try:
+        a = pd.read_csv(cur, usecols=chaves, low_memory=False, dtype=str)
+        b = pd.read_csv(io.BytesIO(file_bytes), usecols=chaves, low_memory=False, dtype=str)
+    except Exception:
+        return ""
+    sumiram = set(a["gameid"].dropna()) - set(b["gameid"].dropna())
+    if sumiram:
+        return f"{len(sumiram)} jogos do arquivo atual sumiram no enviado (ex.: {sorted(sumiram)[0]})."
+    if len(chaves) > 1:
+        idx = [c for c in chaves if c != "result"]
+        a = a.drop_duplicates(idx).set_index(idx)
+        b = b.drop_duplicates(idx).set_index(idx)
+        comuns = a.index.intersection(b.index)
+        if "result" in a.columns and len(comuns):
+            mudou = int((a.loc[comuns, "result"].fillna("") != b.loc[comuns, "result"].fillna("")).sum())
+            if mudou > max(3, _MAX_MUDADOS * len(comuns)):
+                return f"{mudou} resultados de jogos antigos mudaram no enviado: não bate com o arquivo atual."
+        if len(comuns) < 0.99 * len(a):
+            return "Os jogos antigos não batem (times/lados diferentes do arquivo atual)."
+    return ""
+
+
 def validate_csv_upload(file_bytes: bytes, current_csv_path: str) -> tuple[bool, str, dict]:
     """Valida o CSV enviado com as MESMAS guardas do robô: parseável, com as
     colunas do OE, e NUNCA regride (>= jogos e >= data máxima do atual)."""
@@ -271,6 +320,13 @@ def validate_csv_upload(file_bytes: bytes, current_csv_path: str) -> tuple[bool,
     esporte = "dota" if ano_do_nome(cur.name, "dota") else "lol"
     ano_novo, ano_cur = ano_dos_dados(df), ano_do_nome(cur.name, esporte)
     info["destino"] = nome_do_ano(esporte, ano_novo) if ano_novo else cur.name
+    # SEGURANCA (20/12/2026): o site e PUBLICO e este envio publica no repositorio. Antes bastavam as colunas
+    # gameid/date e "mais jogos" -- qualquer visitante podia trocar a base por um arquivo inventado. Agora o
+    # enviado precisa ter TODAS as colunas do atual e, no mesmo ano, manter os jogos antigos com o MESMO resultado.
+    if cur.exists():
+        motivo = _historico_preservado(file_bytes, cur, mesmo_ano=False)   # colunas; o historico vem abaixo
+        if motivo:
+            return False, motivo + " Nada foi trocado.", info
     if ano_novo and ano_cur and ano_novo < ano_cur:
         return False, (f"Este CSV é de {ano_novo}, temporada passada — o atual é {ano_cur}. "
                        "Nada foi trocado."), info
@@ -291,6 +347,9 @@ def validate_csv_upload(file_bytes: bytes, current_csv_path: str) -> tuple[bool,
                 return False, f"Sem novidade: mesmo conteúdo do atual ({cur_n} jogos).", info
         except Exception:
             pass  # atual ilegível não pode bloquear um upload válido
+        motivo = _historico_preservado(file_bytes, cur, mesmo_ano=True)
+        if motivo:
+            return False, motivo + " Nada foi trocado.", info
     return True, f"OK: {new_n} jogos, última partida {new_dmax}.", info
 
 
@@ -483,6 +542,19 @@ def _render_publish_watch(st: Any) -> None:
         pass
 
 
+def _senha_de_envio() -> str:
+    """Senha opcional do envio de CSV (Secrets/env GABINETE_UPLOAD_SENHA); vazia = sem senha."""
+    s = str(os.environ.get("GABINETE_UPLOAD_SENHA", "") or "").strip()
+    if not s:
+        try:
+            import streamlit as st
+
+            s = str(st.secrets.get("GABINETE_UPLOAD_SENHA", "") or "").strip()
+        except Exception:
+            s = ""
+    return s
+
+
 def render_csv_upload_panel(st: Any, csv_path: str) -> None:
     """📤 Enviar CSV novo — só no site (viewer + token). Valida e commita;
     o arquivo enviado vira O oficial até alguém (você ou o robô) trocar."""
@@ -501,7 +573,18 @@ def render_csv_upload_panel(st: Any, csv_path: str) -> None:
             "passa a usar ELE até a próxima troca (sua ou do robô)."
         )
         up = st.file_uploader("CSV do Oracle's Elixir", type=["csv"], key="viewer_csv_upload")
+        senha_ok = True
+        senha = _senha_de_envio()
+        if senha:
+            # o site e publico: com a senha nos Secrets (GABINETE_UPLOAD_SENHA) so quem sabe publica
+            import hmac
+
+            digitada = st.text_input("Senha de envio", type="password", key="viewer_csv_upload_senha")
+            senha_ok = bool(digitada) and hmac.compare_digest(str(digitada), senha)
         if up is not None and st.button("Validar e publicar", key="viewer_csv_upload_go"):
+            if not senha_ok:
+                st.error("Senha de envio errada — nada foi publicado.")
+                return
             data = up.getvalue()
             ok, msg, _info = validate_csv_upload(data, str(cur))
             if not ok:

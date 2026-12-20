@@ -224,6 +224,56 @@ class TestCsvUpload(unittest.TestCase):
             self.assertFalse(ok)
             self.assertIn("Sem novidade", msg)
 
+    # SEGURANCA (20/12/2026): o site e publico e o envio publica no repositorio
+    def _oe(self, jogos, res=None, extra=True):
+        import pandas as pd, io
+        linhas = []
+        for g in jogos:
+            for pid, side, team in ((100, "Blue", "T1"), (200, "Red", "GEN")):
+                r = {"gameid": g, "date": "2026-07-16 10:00:00", "participantid": pid, "side": side,
+                     "teamname": team, "result": (res or {}).get((g, pid), 1 if pid == 100 else 0)}
+                if extra:
+                    r["kills"] = 10
+                linhas.append(r)
+        b = io.StringIO(); pd.DataFrame(linhas).to_csv(b, index=False); return b.getvalue().encode()
+
+    def _com_atual(self, atual, enviado):
+        import tempfile, os
+        from app_core.viewer_mode_core import validate_csv_upload
+        with tempfile.TemporaryDirectory() as td:
+            cur = os.path.join(td, "cur.csv")
+            with open(cur, "wb") as f:
+                f.write(atual)
+            return validate_csv_upload(enviado, cur)
+
+    def test_seguranca_acrescentar_jogos_reais_passa(self):
+        ok, msg, _ = self._com_atual(self._oe(["a", "b"]), self._oe(["a", "b", "c"]))
+        self.assertTrue(ok, msg)
+
+    def test_seguranca_arquivo_so_com_gameid_e_date_e_recusado(self):
+        ok, msg, _ = self._com_atual(self._oe(["a", "b"]), self._csv_bytes(50, "2026-12-30"))
+        self.assertFalse(ok)
+        self.assertIn("colunas", msg)
+
+    def test_seguranca_jogo_antigo_sumido_e_recusado(self):
+        ok, msg, _ = self._com_atual(self._oe(["a", "b"]), self._oe(["a", "c", "d"]))
+        self.assertFalse(ok)
+        self.assertIn("sumiram", msg)
+
+    def test_seguranca_resultados_antigos_trocados_sao_recusados(self):
+        jogos = [f"g{i}" for i in range(10)]
+        virado = {(g, 100): 0 for g in jogos} | {(g, 200): 1 for g in jogos}
+        ok, msg, _ = self._com_atual(self._oe(jogos), self._oe(jogos + ["novo"], res=virado))
+        self.assertFalse(ok)
+        self.assertIn("resultados", msg)
+
+    def test_seguranca_senha_opcional_vem_dos_secrets(self):
+        import os
+        from unittest import mock
+        from app_core import viewer_mode_core as vm
+        with mock.patch.dict(os.environ, {"GABINETE_UPLOAD_SENHA": "abc"}):
+            self.assertEqual(vm._senha_de_envio(), "abc")
+
     def test_garbage_rejected(self):
         from app_core.viewer_mode_core import validate_csv_upload
 
