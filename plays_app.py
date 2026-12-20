@@ -1822,16 +1822,24 @@ if nav_page == "Tecnico":
 # -----------------------------
 # Etapa 1 — escolher Season + Times
 # -----------------------------
-_season_ctx = core_resolve_season_context(seasons, selected_label=str(st.session_state.get("season_label", "") or ""))
+# 20/12/2026: a pagina Tecnico nao desenha este seletor, e o Streamlit apaga o valor dele; ao voltar, o
+# navegador mostrava a PRIMEIRA temporada (S14) em vez da escolhida. A escolha fica guardada numa chave
+# que nao e de widget e volta pelo index (testado no navegador: Tecnico -> Plays mantem S16).
+_season_escolhida = str(
+    st.session_state.get("season_label") or st.session_state.get("_season_label_salva") or ""
+)
+_season_ctx = core_resolve_season_context(seasons, selected_label=_season_escolhida)
 _season_options = list(_season_ctx.get("options") or ["S15"])
-_season_default = _season_options[int(_season_ctx.get("selected_idx", 0) or 0)] if _season_options else "S15"
-if str(st.session_state.get("season_label", "") or "") not in _season_options:
-    st.session_state["season_label"] = _season_default
+_season_idx = int(_season_ctx.get("selected_idx", 0) or 0)
+if "season_label" in st.session_state and st.session_state["season_label"] not in _season_options:
+    del st.session_state["season_label"]
 season_label = st.selectbox(
     "Temporada",
     _season_options,
+    index=min(max(_season_idx, 0), max(len(_season_options) - 1, 0)),
     key="season_label",
 )
+st.session_state["_season_label_salva"] = str(season_label or "")
 _season_ctx = core_resolve_season_context(seasons, selected_label=str(season_label or ""))
 season_info = dict(_season_ctx.get("season_info") or {})
 season_year = int(_season_ctx.get("season_year", 2025) or 2025)

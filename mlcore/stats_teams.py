@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import threading
+from collections import OrderedDict
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Dict, Literal, Optional
@@ -97,8 +99,39 @@ def _safe_to_datetime(series: pd.Series) -> pd.Series:
     return dt
 
 
+# 20/12/2026 (otimizacao medida): a primeira carga do app lia o MESMO CSV de 47 MB quatro vezes (lista de
+# times, liga por time, ultimo jogo, faixa de confianca): 4,6 s de 9,9 s. Cache em memoria por (arquivo,
+# tamanho, data de modificacao) -- arquivo novo ou alterado le de novo -- e devolve COPIA, para nenhum
+# chamador alterar o que os outros recebem.
+_CACHE_LINHAS: "OrderedDict[tuple, pd.DataFrame]" = OrderedDict()
+_TRAVA_LINHAS = threading.Lock()
+_MAX_CACHE_LINHAS = 4
+
+
 def load_team_rows(csv_path: str | Path) -> pd.DataFrame:
-    """Load only TEAM rows (participantid 100/200) and only needed columns."""
+    """Load only TEAM rows (participantid 100/200) and only needed columns (cacheado; devolve copia)."""
+    try:
+        _st = Path(str(csv_path)).stat()
+        chave = (str(Path(str(csv_path)).resolve()), int(_st.st_size), int(_st.st_mtime_ns))
+    except (OSError, ValueError):
+        chave = None
+    if chave is not None:
+        with _TRAVA_LINHAS:
+            pronto = _CACHE_LINHAS.get(chave)
+        if pronto is not None:
+            return pronto.copy()
+    df = _load_team_rows_do_disco(csv_path)
+    if chave is not None:
+        with _TRAVA_LINHAS:
+            _CACHE_LINHAS[chave] = df
+            _CACHE_LINHAS.move_to_end(chave)
+            while len(_CACHE_LINHAS) > _MAX_CACHE_LINHAS:
+                _CACHE_LINHAS.popitem(last=False)
+        return df.copy()
+    return df
+
+
+def _load_team_rows_do_disco(csv_path: str | Path) -> pd.DataFrame:
     csv_path = str(csv_path)
 
     # Discover available columns (cheap) then read only what exists.
