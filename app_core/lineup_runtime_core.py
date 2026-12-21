@@ -187,9 +187,15 @@ def build_lineup_name_choices(
         return _build_lineup_name_choices_sem_cache(
             df_pr=df_pr, team_ui=team_ui, pos_canon=pos_canon,
             norm_pos_fn=norm_pos_fn, include_all_teams=include_all_teams)
-    if _CACHE_OPCOES["quadro"] is not df_pr or _CACHE_OPCOES["norm"] is not norm_pos_fn:
-        _CACHE_OPCOES["quadro"] = df_pr          # segura a referência
-        _CACHE_OPCOES["norm"] = norm_pos_fn
+    # 21/12/2026: a tabela e a funcao de posicao chegam NOVAS a cada clique (st.cache_data devolve copia e o
+    # plays_app recria a funcao), entao a chave por identidade limpava o cache sempre (1,5 s por clique).
+    # Agora: CONTEUDO da tabela (impressao) e NOME da funcao.
+    from app_core.cruzamento_estatistica_core import impressao_dos_dados
+    quadro = impressao_dos_dados(df_pr, ("gameid", "team", "player", "pos", "pos_ml", "date"))
+    norm = (getattr(norm_pos_fn, "__module__", ""), getattr(norm_pos_fn, "__qualname__", repr(norm_pos_fn)))
+    if _CACHE_OPCOES["quadro"] != quadro or _CACHE_OPCOES["norm"] != norm:
+        _CACHE_OPCOES["quadro"] = quadro
+        _CACHE_OPCOES["norm"] = norm
         _CACHE_OPCOES["resultados"] = {}
     chave = (str(team_ui), tuple(str(p) for p in pos_canon), bool(include_all_teams))
     res = _CACHE_OPCOES["resultados"].get(chave)

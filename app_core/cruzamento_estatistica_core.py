@@ -60,21 +60,22 @@ _CACHE_TEND: Dict[Any, pd.DataFrame] = {}
 _IMPRESSOES: Dict[int, Any] = {}
 
 
-def impressao_dos_dados(df: pd.DataFrame) -> Any:
+def impressao_dos_dados(df: pd.DataFrame, colunas: Any = None) -> Any:
     """Chave de cache pelo CONTEUDO da tabela de jogos (21/12/2026). A chave antiga era id(df), mas o
     st.cache_data devolve uma copia nova a cada clique: o calculo pesado (2-4 s) nunca era reaproveitado
     e cada clique no LoL custava ~9 s. Mesma tabela no mesmo clique: a impressao sai da memoria."""
     import weakref
-    i = id(df)
+    cols_pedidas = tuple(colunas) if colunas else ("gameid", "team", "date", "kills_for", "kills_against")
+    i = (id(df), cols_pedidas)
     m = _IMPRESSOES.get(i)
     if m is not None and m[0]() is df:
         return m[1]
     try:
-        cols = [c for c in ("gameid", "team", "date", "kills_for", "kills_against") if c in df.columns]
+        cols = [c for c in cols_pedidas if c in df.columns]
         h = int(pd.util.hash_pandas_object(df[cols], index=False).sum()) if cols else 0
         imp = (len(df), tuple(map(str, df.columns)), h)
     except Exception:  # noqa: BLE001 -- sem impressao, cai no id (o comportamento antigo)
-        return (i, len(df))
+        return (id(df), len(df))
     try:
         if len(_IMPRESSOES) > 32:
             _IMPRESSOES.clear()

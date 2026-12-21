@@ -55,3 +55,29 @@ class TestImpressao(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestEscalacaoPorConteudo(unittest.TestCase):
+    def test_copia_da_tabela_reaproveita_e_tabela_nova_recalcula(self):
+        from app_core import lineup_runtime_core as lr
+        pos = ["top", "jng", "mid", "bot", "sup"]
+        rows = []
+        for i in range(30):
+            for t in ("A", "B"):
+                for p in pos:
+                    rows.append({"gameid": f"g{i}", "team": t, "player": f"{t}_{p}{'2' if i > 25 and p == 'mid' else ''}",
+                                 "pos": p, "date": f"2026-03-{1 + i % 28:02d}"})
+        d = pd.DataFrame(rows)
+        norm = lambda x: str(x)
+        lr._CACHE_OPCOES.update({"quadro": None, "norm": None, "resultados": {}})
+        r1 = lr.build_lineup_name_choices(df_pr=d, team_ui="A", pos_canon=pos, norm_pos_fn=norm)
+        self.assertEqual(len(lr._CACHE_OPCOES["resultados"]), 1)
+        r2 = lr.build_lineup_name_choices(df_pr=d.copy(), team_ui="A", pos_canon=pos, norm_pos_fn=norm)
+        self.assertEqual(r1, r2)
+        self.assertEqual(len(lr._CACHE_OPCOES["resultados"]), 1)      # reaproveitou, nao limpou
+        d2 = d[d["player"] != "A_mid2"]                                 # tabela diferente
+        r3 = lr.build_lineup_name_choices(df_pr=d2, team_ui="A", pos_canon=pos, norm_pos_fn=norm)
+        self.assertEqual(r3[0]["mid"], ["A_mid"])
+        self.assertEqual(r1[0]["mid"], ["A_mid", "A_mid2"])
+        self.assertEqual(r3, lr._build_lineup_name_choices_sem_cache(df_pr=d2, team_ui="A", pos_canon=pos,
+                                                                       norm_pos_fn=norm))
