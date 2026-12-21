@@ -137,7 +137,8 @@ def com_tendencia(team_games: pd.DataFrame, met: str) -> pd.DataFrame:
         return d
     if col in team_games.columns:
         return team_games
-    chave = (id(team_games), len(team_games), met)
+    from app_core.cruzamento_estatistica_core import impressao_dos_dados
+    chave = (impressao_dos_dados(team_games), met)
     if chave in _CACHE_TEND:
         return _CACHE_TEND[chave]
     try:
@@ -295,7 +296,8 @@ def _com_tend_time(team_games: pd.DataFrame) -> pd.DataFrame:
     medio do adversario), ambos ANTES do jogo."""
     if "t_ced" in team_games.columns:
         return team_games
-    chave = (id(team_games), len(team_games))
+    from app_core.cruzamento_estatistica_core import impressao_dos_dados
+    chave = impressao_dos_dados(team_games)
     if chave in _CACHE_TIME:
         return _CACHE_TIME[chave]
     d = team_games.copy()
