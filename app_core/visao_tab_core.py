@@ -257,7 +257,7 @@ def render_visao_tab(*, st: Any, ctx: Mapping[str, Any]) -> None:
     # Card de odds único: exibimos apenas o painel principal abaixo,
     # já com todas as calibrações/fusões aplicadas.
     _msi_caption = core_build_microseg_caption(core_get_ml_microseg_info(st.session_state))
-    if str(_msi_caption).strip():
+    if str(_msi_caption).strip() and not _contexto_novo:
         _box_contexto.caption(str(_msi_caption))
 
     _lg_hint = core_resolve_shared_league_hint(
@@ -356,23 +356,28 @@ def render_visao_tab(*, st: Any, ctx: Mapping[str, Any]) -> None:
                       "porque": ""}
 
     with _box_metricas:
-        ccf1, ccf2, ccf3 = st.columns(3)
-        with ccf1:
-            st.metric("Confianca ML", value=str(_conf_card.get("grade", "—")))
-        with ccf2:
-            st.metric("Score", value=str(_conf_card.get("score_text", "—")))
-        with ccf3:
-            st.metric("Base", value=str(_conf_card.get("source", "nao medida")))
-        # O cartao explica a si mesmo. Nota sem motivo vira superstricao.
-        if _conf_card.get("disponivel"):
-            _idade = _conf_card.get("idade_dias")
-            _sufixo = (" · medida ha {:.0f} dia(s)".format(_idade)
-                       if isinstance(_idade, (int, float)) else "")
-            if str(_conf_card.get("porque") or "").strip():
-                st.caption(str(_conf_card["porque"]) + _sufixo)
+        # 22/12/2026: confronto novo -> esta passada e refeita logo abaixo (st.rerun no fim); o cartao daqui
+        # ainda seria o do estado apagado e piscava "B 65/100" antes do certo. So aparece o cartao certo.
+        if _contexto_novo:
+            st.caption("Calculando a confiança deste confronto…")
         else:
-            st.caption("Confianca nao medida: {}. {}".format(
-                _conf_card.get("motivo", ""), _conf_card.get("porque", "")))
+            ccf1, ccf2, ccf3 = st.columns(3)
+            with ccf1:
+                st.metric("Confianca ML", value=str(_conf_card.get("grade", "—")))
+            with ccf2:
+                st.metric("Score", value=str(_conf_card.get("score_text", "—")))
+            with ccf3:
+                st.metric("Base", value=str(_conf_card.get("source", "nao medida")))
+            # O cartao explica a si mesmo. Nota sem motivo vira superstricao.
+            if _conf_card.get("disponivel"):
+                _idade = _conf_card.get("idade_dias")
+                _sufixo = (" · medida ha {:.0f} dia(s)".format(_idade)
+                           if isinstance(_idade, (int, float)) else "")
+                if str(_conf_card.get("porque") or "").strip():
+                    st.caption(str(_conf_card["porque"]) + _sufixo)
+            else:
+                st.caption("Confianca nao medida: {}. {}".format(
+                    _conf_card.get("motivo", ""), _conf_card.get("porque", "")))
     # Diagnósticos técnicos (Semáforo / Baseline / Camadas A/B/C / dica de
     # manutenção) removidos a pedido do usuário — ruído para o uso diário.
     # Os 3 cards acima voltaram ao topo a pedido do usuário (2026-06-10).
