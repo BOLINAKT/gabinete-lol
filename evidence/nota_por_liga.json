@@ -1,0 +1,144 @@
+{
+ "gerado_em": "2026-12-20T21:35:01",
+ "season": 2026,
+ "fonte": "honesta: so jogos que o modelo nunca viu, ja calibrados (tools/nota_honesta.py, 4 dobras)",
+ "nota_geral": 7.08,
+ "min_n": 80,
+ "ligas": [
+  {
+   "liga": "CBLOL",
+   "tier": "T2",
+   "n": 102,
+   "nota": 7.7,
+   "logloss": 0.6071,
+   "acuracia": 0.686,
+   "ece": 0.112
+  },
+  {
+   "liga": "EM",
+   "tier": "ERL",
+   "n": 240,
+   "nota": 7.23,
+   "logloss": 0.6223,
+   "acuracia": 0.646,
+   "ece": 0.065
+  },
+  {
+   "liga": "HC",
+   "tier": "MINOR",
+   "n": 102,
+   "nota": 1.51,
+   "logloss": 0.8041,
+   "acuracia": 0.461,
+   "ece": 0.171
+  },
+  {
+   "liga": "HM",
+   "tier": "ERL",
+   "n": 86,
+   "nota": 10.0,
+   "logloss": 0.51,
+   "acuracia": 0.802,
+   "ece": 0.133
+  },
+  {
+   "liga": "LAS",
+   "tier": "MINOR",
+   "n": 347,
+   "nota": 9.51,
+   "logloss": 0.5496,
+   "acuracia": 0.732,
+   "ece": 0.04
+  },
+  {
+   "liga": "LCK",
+   "tier": "T1",
+   "n": 153,
+   "nota": 4.77,
+   "logloss": 0.7004,
+   "acuracia": 0.516,
+   "ece": 0.052
+  },
+  {
+   "liga": "LCKC",
+   "tier": "MINOR",
+   "n": 153,
+   "nota": 5.8,
+   "logloss": 0.6677,
+   "acuracia": 0.595,
+   "ece": 0.048
+  },
+  {
+   "liga": "LCP",
+   "tier": "T1",
+   "n": 80,
+   "nota": 7.75,
+   "logloss": 0.6057,
+   "acuracia": 0.637,
+   "ece": 0.115
+  },
+  {
+   "liga": "LCS",
+   "tier": "T2",
+   "n": 103,
+   "nota": 8.31,
+   "logloss": 0.5877,
+   "acuracia": 0.748,
+   "ece": 0.117
+  },
+  {
+   "liga": "LEC",
+   "tier": "T1",
+   "n": 134,
+   "nota": 7.65,
+   "logloss": 0.6087,
+   "acuracia": 0.634,
+   "ece": 0.08
+  },
+  {
+   "liga": "LPL",
+   "tier": "T1",
+   "n": 203,
+   "nota": 6.35,
+   "logloss": 0.65,
+   "acuracia": 0.596,
+   "ece": 0.046
+  },
+  {
+   "liga": "NACL",
+   "tier": "MINOR",
+   "n": 95,
+   "nota": 5.87,
+   "logloss": 0.6654,
+   "acuracia": 0.547,
+   "ece": 0.066
+  },
+  {
+   "liga": "NLC",
+   "tier": "ERL",
+   "n": 90,
+   "nota": 6.75,
+   "logloss": 0.6376,
+   "acuracia": 0.644,
+   "ece": 0.105
+  },
+  {
+   "liga": "WLDs",
+   "tier": "T1",
+   "n": 110,
+   "nota": 6.52,
+   "logloss": 0.6446,
+   "acuracia": 0.582,
+   "ece": 0.14
+  },
+  {
+   "liga": "WSCI",
+   "tier": "MINOR",
+   "n": 85,
+   "nota": 8.29,
+   "logloss": 0.5883,
+   "acuracia": 0.706,
+   "ece": 0.086
+  }
+ ]
+}

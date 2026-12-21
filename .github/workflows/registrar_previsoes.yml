@@ -1,0 +1,64 @@
+# Robo do REGISTRO DE PREVISOES: grava o % que a TELA mostra antes de cada jogo da agenda.
+#
+# POR QUE (20/12/2026)
+# Ate hoje a calibracao do vencedor so era medida num replay que para antes das ultimas camadas do
+# preco. O numero que voce le na tela nunca foi conferido contra o resultado. Com este registro, em
+# poucas semanas da para responder "quando a tela diz 70%, acontece 70%?" com o numero de verdade.
+# O CS faz isso desde 26/10/2026. Arquivo do robo identico no LoL e no Dota.
+#
+# O QUE FAZ
+# Roda o proprio app sem tela (tools/registrar_previsoes.py), abre cada jogo que comeca nas proximas
+# 12 h e grava uma linha em previsoes_lol.jsonl / previsoes_dota.jsonl. So esse arquivo e commitado.
+#
+# CADENCIA
+# De 3 em 3 horas, em minutos que nao batem com os outros robos.
+name: Registro de previsoes (o % da tela antes do jogo)
+
+on:
+  schedule:
+    - cron: "23 0,3,6,9,12,15,18,21 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: registrar-previsoes
+  cancel-in-progress: false
+
+jobs:
+  registrar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Instalar dependencias
+        run: pip install --quiet -r requirements.txt
+
+      - name: Registrar o preco da tela
+        run: python tools/registrar_previsoes.py --horas 12 --max 40
+
+      - name: Commitar o registro
+        run: |
+          git config user.name "Robo Gabinete"
+          git config user.email "robo@gabinete.local"
+          ARQ=$(ls previsoes_lol.jsonl previsoes_dota.jsonl 2>/dev/null || true)
+          if [ -z "$ARQ" ]; then echo "nenhum jogo na janela"; exit 0; fi
+          git add $ARQ
+          if git diff --cached --quiet; then
+            echo "nada novo"
+          else
+            git commit -m "Robo: previsoes da tela registradas"
+            for i in 1 2 3; do
+              if git push; then exit 0; fi
+              echo "push recusado (concorrencia) -- rebase e retry $i/3"
+              git stash --include-untracked || true
+              git pull --rebase || exit 1
+            done
+            git push
+          fi
