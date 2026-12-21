@@ -1,0 +1,57 @@
+# -*- coding: utf-8 -*-
+"""21/12/2026: as contas pesadas da Analise de Linha guardavam o resultado por id(tabela); o Streamlit
+entrega uma COPIA nova da tabela a cada clique, entao nada era reaproveitado (~9 s por clique no LoL).
+Agora a chave e o CONTEUDO: copia igual reaproveita; tabela diferente recalcula (nunca resultado velho)."""
+import unittest
+
+import pandas as pd
+
+from app_core import cruzamento_estatistica_core as ce
+from app_core import sinais_linha_core as sl
+
+
+def _tg(n=40):
+    rows = []
+    for i in range(n):
+        for t, o in (("A", "B"), ("B", "A")):
+            rows.append({"gameid": f"g{i}", "date": f"2026-03-{1 + i % 28:02d} {i % 24:02d}:00", "league": "LCK",
+                         "split": "Spring", "team": t, "opponent": o, "kills_for": 10 + (i * 7 + len(t)) % 9,
+                         "kills_against": 12 + (i * 5) % 7, "game_time_min": 30 + i % 6})
+    return pd.DataFrame(rows)
+
+
+class TestImpressao(unittest.TestCase):
+    def test_copia_igual_mesma_impressao_e_mudanca_muda(self):
+        d = _tg()
+        self.assertEqual(ce.impressao_dos_dados(d), ce.impressao_dos_dados(d.copy()))
+        d2 = d.copy()
+        d2.loc[3, "kills_for"] = 99
+        self.assertNotEqual(ce.impressao_dos_dados(d), ce.impressao_dos_dados(d2))
+        self.assertNotEqual(ce.impressao_dos_dados(d), ce.impressao_dos_dados(d.iloc[:-2]))
+
+    def test_com_tendencia_reaproveita_copia_e_nao_serve_resultado_velho(self):
+        d = _tg()
+        for met in ("time", "kills"):
+            r1 = sl.com_tendencia(d, met)
+            r2 = sl.com_tendencia(d.copy(), met)
+            pd.testing.assert_frame_equal(r1, r2)
+            d2 = d.copy()
+            d2["kills_for"] = d2["kills_for"] + 3
+            d2["game_time_min"] = d2["game_time_min"] + 3
+            r3 = sl.com_tendencia(d2, met)
+            self.assertIsNot(r3, r1)
+
+    def test_tendencia_do_tempo_igual_ao_calculo_do_zero(self):
+        d = _tg()
+        sl._CACHE_TIME.clear()
+        fresco = sl._com_tend_time(d)
+        de_novo = sl._com_tend_time(d.copy())          # vem da memoria
+        pd.testing.assert_frame_equal(fresco, de_novo)
+        d2 = d.copy()
+        d2["kills_against"] = d2["kills_against"] * 2
+        self.assertFalse(sl._com_tend_time(d2)["t_ced"].equals(fresco["t_ced"]) and
+                         sl._com_tend_time(d2)["t_sal"].equals(fresco["t_sal"]))
+
+
+if __name__ == "__main__":
+    unittest.main()

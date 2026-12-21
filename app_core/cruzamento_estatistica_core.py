@@ -57,6 +57,31 @@ def _num(x: Any) -> Optional[float]:
 
 
 _CACHE_TEND: Dict[Any, pd.DataFrame] = {}
+_IMPRESSOES: Dict[int, Any] = {}
+
+
+def impressao_dos_dados(df: pd.DataFrame) -> Any:
+    """Chave de cache pelo CONTEUDO da tabela de jogos (21/12/2026). A chave antiga era id(df), mas o
+    st.cache_data devolve uma copia nova a cada clique: o calculo pesado (2-4 s) nunca era reaproveitado
+    e cada clique no LoL custava ~9 s. Mesma tabela no mesmo clique: a impressao sai da memoria."""
+    import weakref
+    i = id(df)
+    m = _IMPRESSOES.get(i)
+    if m is not None and m[0]() is df:
+        return m[1]
+    try:
+        cols = [c for c in ("gameid", "team", "date", "kills_for", "kills_against") if c in df.columns]
+        h = int(pd.util.hash_pandas_object(df[cols], index=False).sum()) if cols else 0
+        imp = (len(df), tuple(map(str, df.columns)), h)
+    except Exception:  # noqa: BLE001 -- sem impressao, cai no id (o comportamento antigo)
+        return (i, len(df))
+    try:
+        if len(_IMPRESSOES) > 32:
+            _IMPRESSOES.clear()
+        _IMPRESSOES[i] = (weakref.ref(df), imp)
+    except TypeError:
+        pass
+    return imp
 
 
 def com_tendencia_dos_adversarios(team_games: pd.DataFrame) -> pd.DataFrame:
@@ -67,7 +92,7 @@ def com_tendencia_dos_adversarios(team_games: pd.DataFrame) -> pd.DataFrame:
         return team_games
     if (Path(__file__).resolve().parents[1] / "dota_paths.py").exists():
         return team_games          # medido so no LoL; no Dota a contagem segue crua
-    chave = (id(team_games), len(team_games))
+    chave = impressao_dos_dados(team_games)
     if chave in _CACHE_TEND:
         return _CACHE_TEND[chave]
     try:
