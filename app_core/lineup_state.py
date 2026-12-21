@@ -85,7 +85,9 @@ def lineup_key(season_label: str, team_a: str, team_b: str) -> str:
     a = (team_a or "").strip()
     b = (team_b or "").strip()
     s = (season_label or "").strip()
-    pair = "|".join(sorted([a, b]))
+    # NA ORDEM (20/12/2026): a escalacao e guardada por LADO (A/B). Com o par em ordem alfabetica,
+    # abrir B x A devolvia os jogadores do A no lado do B.
+    pair = "|".join([a, b])
     return f"{s}::{pair}" if s else pair
 
 
@@ -117,7 +119,31 @@ def set_lineup_loaded_key(session_state: Dict[str, Any], key: str) -> str:
     return value
 
 
+def _limpar_escalacao(session_state: Dict[str, Any]) -> None:
+    """Zera os dois lados e tambem os campos da tela (ui_*), que guardam o proprio valor e
+    reescreveriam a escalacao nova com a velha."""
+    for side in ("A", "B"):
+        for prefixo, rotas in (("lineup", POS_CANON), ("lineup_ml", POS_CANON_ML)):
+            for pos in rotas:
+                k = f"{prefixo}_{side}_{safe_key(pos)}"
+                session_state[k] = ""
+                session_state.pop(f"ui_{k}", None)
+
+
+def esquecer_escalacao(session_state: Dict[str, Any], key: str) -> None:
+    """Volta ao automatico: apaga a correcao manual deste confronto."""
+    lineup_store(session_state).pop(key, None)
+    _limpar_escalacao(session_state)
+    session_state.pop("_lineup_autofilled_key", None)
+
+
 def load_lineup_for_matchup(session_state: Dict[str, Any], key: str) -> None:
+    """Escalacao do confronto `key`: a salva ou, sem ela, VAZIA (o automatico preenche em seguida).
+
+    20/12/2026: sem escalacao salva, ficavam os jogadores do confronto ANTERIOR da sessao, e o
+    automatico so completa campo vazio: Invictus x WE aberto depois de T1 x Gen.G era calculado
+    com os jogadores da T1 e da Gen.G (62,1% em vez de 64,9%)."""
+    _limpar_escalacao(session_state)
     store = (lineup_store(session_state).get(key) or {})
 
     ensure_lineup_runtime_state(session_state)
