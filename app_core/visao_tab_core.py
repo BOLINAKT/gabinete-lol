@@ -327,9 +327,12 @@ def render_visao_tab(*, st: Any, ctx: Mapping[str, Any]) -> None:
             # dicionario em 15/09/2026 e a Visao Geral inteira caiu com
             # "'dict' object is not callable" — 300 linhas abaixo, onde o
             # `_esc` de verdade era usado.
+            # 20/12/2026: `locals().get("_lgA")` dava SEMPRE vazio aqui (as variaveis vivem no arquivo
+            # principal, nao nesta funcao), e todo confronto entre ligas saia "nao medida". A liga de
+            # cada time agora vem pelo ctx. So o cartao muda; o preco nao le daqui.
             _escolha_liga = _entre_ligas(
-                _nota_da_liga(_raiz_notas, str(locals().get("_lgA", "") or "")),
-                _nota_da_liga(_raiz_notas, str(locals().get("_lgB", "") or "")))
+                _nota_da_liga(_raiz_notas, str(ctx.get("_lgA") or "")),
+                _nota_da_liga(_raiz_notas, str(ctx.get("_lgB") or "")))
             _linha_conf = _escolha_liga["linha"]
             _entre = bool(_escolha_liga["entre_ligas"])
             _liga_txt = "+".join([x for x in _escolha_liga["ligas"] if x]) or ""
