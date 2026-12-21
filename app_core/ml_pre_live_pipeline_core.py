@@ -716,7 +716,14 @@ def _stage_nota_jogadores_lol(
         return p_map, p_series
     try:
         entre = bool(league_pair_ctx.get("interregional") or league_pair_ctx.get("explicit_interregional"))
-        nj = p_com_jogadores(str(teamA), str(teamB), float(p_map), entre_regioes=entre)
+        # 22/12/2026: a escalacao da TELA (lineup_ml_A_*/B_*, a mesma do editor da Visao) define a forca
+        def _elenco(lado: str) -> list:
+            try:
+                return [str(v) for k, v in ssw.items() if str(k).startswith(f"lineup_ml_{lado}_") and str(v or "").strip()]
+            except (AttributeError, TypeError):
+                return []
+        nj = p_com_jogadores(str(teamA), str(teamB), float(p_map), entre_regioes=entre,
+                             elenco_a=_elenco("A"), elenco_b=_elenco("B"))
         antes = float(p_map)
         if nj.get("aplicado") and math.isfinite(float(nj.get("p_final", float("nan")))):
             p_map = float(nj["p_final"])
