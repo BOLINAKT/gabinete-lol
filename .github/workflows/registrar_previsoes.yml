@@ -11,12 +11,19 @@
 # 12 h e grava uma linha em previsoes_lol.jsonl / previsoes_dota.jsonl. So esse arquivo e commitado.
 #
 # CADENCIA
-# De 3 em 3 horas, em minutos que nao batem com os outros robos.
+# De 3 em 3 horas, e tambem quando o Placar ou a Polymarket terminam. O GitHub descarta boa parte
+# dos horarios agendados (21/12: nenhuma das primeiras janelas rodou); o disparo por fim de outro
+# robo nao depende do relogio. Repetir nao atrapalha: vale a ultima leitura antes de cada jogo.
 name: Registro de previsoes (o % da tela antes do jogo)
 
 on:
   schedule:
     - cron: "23 0,3,6,9,12,15,18,21 * * *"
+  workflow_run:
+    workflows: ["Placar das apostas", "Polymarket (preco de mercado)"]
+    types: [completed]
+  push:
+    paths: [".github/workflows/registrar_previsoes.yml", "tools/registrar_previsoes.py"]
   workflow_dispatch: {}
 
 permissions:
