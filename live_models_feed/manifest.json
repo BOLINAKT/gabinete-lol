@@ -1,23 +1,23 @@
 {
   "version": "live_models_manifest_v1",
-  "last_trained_at": "2026-12-15T03:06:33+00:00",
+  "last_trained_at": "2026-12-21T16:24:32+00:00",
   "csv_signatures": [
     {
       "path": "/home/runner/work/gabinete-lol/gabinete-lol/CSV_HISTORICO/2024_LoL_esports_match_data_from_OraclesElixir.csv",
-      "size": 78791971,
-      "mtime_ns": 1797301632308633017,
+      "size": 78800455,
+      "mtime_ns": 1797868636587075610,
       "n_games": 10199
     },
     {
       "path": "/home/runner/work/gabinete-lol/gabinete-lol/CSV_HISTORICO/2025_LoL_esports_match_data_from_OraclesElixir.csv",
-      "size": 78889037,
-      "mtime_ns": 1797301632611634610,
+      "size": 78895187,
+      "mtime_ns": 1797868636855076047,
       "n_games": 10053
     },
     {
       "path": "/home/runner/work/gabinete-lol/gabinete-lol/CSV_DIARIO/2026_LoL_esports_match_data_from_OraclesElixir.csv",
-      "size": 79720460,
-      "mtime_ns": 1797301632007631435,
+      "size": 79720394,
+      "mtime_ns": 1797868636321075176,
       "n_games": 9951
     }
   ],

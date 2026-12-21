@@ -1,6 +1,6 @@
 {
   "market": "first_dragon",
-  "best_iteration": 45,
+  "best_iteration": 50,
   "base_rate_blue": 0.38565250572373444,
   "feature_cols": [
     "z_pre",
@@ -14,7 +14,7 @@
     "n_train": 19655,
     "n_val": 2380,
     "base_rate_blue": 0.38565250572373444,
-    "best_iteration": 45,
+    "best_iteration": 50,
     "feature_names": [
       "z_pre",
       "league_tier",
@@ -23,11 +23,11 @@
       "playoffs"
     ],
     "feature_importance": {
-      "z_pre": 1468.705135351047,
-      "league_tier": 173.02468429505825,
-      "league_strength": 697.7298174388707,
-      "bo": 224.2270599603653,
-      "playoffs": 67.35366988182068
+      "z_pre": 1558.4832625985146,
+      "league_tier": 182.13779711723328,
+      "league_strength": 781.7856079638004,
+      "bo": 205.98310643434525,
+      "playoffs": 61.63021957874298
     }
   }
 }
