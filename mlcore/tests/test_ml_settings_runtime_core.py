@@ -36,12 +36,11 @@ class TestSharedMlDefaults(unittest.TestCase):
         shared = shared_ml_defaults()
         self.assertFalse(shared.get("ml_uncertainty_enabled"))
 
-    def test_postfusion_cal_enabled_by_default(self):
-        # Validated by Phase 1 gate (tools/run_phase1_validation.py) on 2827-sample
-        # holdout: delta_logloss = +0.218pp [+0.034, +0.381], p=0.008, delta_ECE = +0.677pp.
-        # Gate decision: ACCEPT.
+    def test_postfusion_cal_desligado_por_padrao(self):
+        # 21/12/2026: no numero final da tela (3.432 mapas, modelo e base de cada dia)
+        # desligar melhora: -0,0032 [-0,0060; -0,0001]. Ver ml_settings_runtime_core.
         shared = shared_ml_defaults()
-        self.assertTrue(shared.get("ml_postfusion_cal_enabled"))
+        self.assertIs(shared.get("ml_postfusion_cal_enabled"), False)
 
     def test_live_state_model_enabled_by_default(self):
         # Validated by Phase 6 gate (tools/run_phase6_live_gate.py) on 5000+ samples per snapshot:
