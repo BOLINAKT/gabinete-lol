@@ -617,10 +617,8 @@ def render_visao_tab(*, st: Any, ctx: Mapping[str, Any]) -> None:
                           _save_lineup_for_matchup(_lk)
 
                       if st.button("Voltar à escalação automática", key="lineup_reset_btn"):
-                          for _lado in ("A", "B"):
-                              for _pos in _POS_CANON_ML:
-                                  st.session_state.pop(f"ui_lineup_ml_{_lado}_{_safe_key(_pos)}", None)
-                          st.session_state.pop("_lineup_autofilled_key", None)
+                          from app_core.lineup_state import esquecer_escalacao
+                          esquecer_escalacao(st.session_state, _lk)
                           _rerun = getattr(st, "rerun", None) or getattr(st, "experimental_rerun", None)
                           if callable(_rerun):
                               _rerun()

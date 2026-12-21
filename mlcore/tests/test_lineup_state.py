@@ -144,10 +144,10 @@ class TestLineupKey(unittest.TestCase):
         self.assertIn("T1", key)
         self.assertIn("GEN", key)
 
-    def test_sorted_teams(self):
+    def test_ordem_dos_times_importa(self):
         key_ab = lineup_key("", "A", "B")
         key_ba = lineup_key("", "B", "A")
-        self.assertEqual(key_ab, key_ba)
+        self.assertNotEqual(key_ab, key_ba)  # guardada por lado A/B (20/12/2026)
 
     def test_empty_season_no_double_colon(self):
         key = lineup_key("", "T1", "GEN")

@@ -79,10 +79,10 @@ class TestParsePct(unittest.TestCase):
 
 class TestLineupKey(unittest.TestCase):
 
-    def test_teams_sorted(self):
+    def test_ordem_dos_times_importa(self):
         key1 = lineup_key("2026 Spring", "T1", "GEN")
         key2 = lineup_key("2026 Spring", "GEN", "T1")
-        self.assertEqual(key1, key2)
+        self.assertNotEqual(key1, key2)  # guardada por lado A/B (20/12/2026)
 
     def test_includes_season(self):
         key = lineup_key("2026 Spring", "T1", "GEN")
