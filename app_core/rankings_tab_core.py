@@ -14,6 +14,11 @@ from app_core.ui_design_core import team_badge_html
 from mlcore.team_artifact_normalize import _norm_team_key
 
 
+def tem_niveis(tabela: pd.DataFrame) -> bool:
+    """Pura. A tabela tem times de mais de um nivel (T1, T2, ERL...)? Com um so, o filtro nao separa nada."""
+    return "tier" in tabela.columns and tabela["tier"].astype(str).nunique() > 1
+
+
 def _render_rank_grid(
     st: Any,
     df: pd.DataFrame,
@@ -333,10 +338,15 @@ def render_rankings_tab(
         # padrao pela sessao: com default= junto o Streamlit mostra um aviso amarelo na tela
         if "rank_tier_filter" not in st.session_state:
             st.session_state["rank_tier_filter"] = ["T1", "T2"]
+        # T1/T2 e classificacao de ligas do LoL. No Dota todo time cai em MINOR: o filtro esvaziava a aba.
+        try:
+            _tem_tiers = tem_niveis(mlcore_rank_table_v2_fn(artifact_path, as_of=as_of_date, top_n=600))
+        except Exception:
+            _tem_tiers = True
         _tiers_sel = st.multiselect(
             "Mostrar tiers", options=["T1", "T2", "ERL", "MINOR", "OTHER"], key="rank_tier_filter",
             help="Academies e ligas menores ficam fora por padrão (MINOR/ERL).",
-        )
+        ) if _tem_tiers else []
     with _fc2:
         _min_games = st.number_input(
             "Mín. de jogos", min_value=0, max_value=300, value=30, step=10,
@@ -413,7 +423,7 @@ def render_rankings_tab(
             _render_rank_grid(
                 st, df_v2, format_num_fn=format_num_fn,
                 metric_col="total_strength", metric_label="Força",
-                show_tier=True, top_n=int(top_n),
+                show_tier=_tem_tiers, top_n=int(top_n),
                 movement=_movement, games_by_team=_games_by_team,
             )
             with st.expander("Ver colunas técnicas (breakdown do ML v2)", expanded=False):
