@@ -54,8 +54,15 @@ def shared_ml_defaults() -> Dict[str, Any]:
         # holdout (2026 Apr-May, chronological split):
         #   delta_logloss = +0.218pp, CI 95% [+0.034, +0.381], p=0.008
         #   delta_ECE = +0.677pp (calibration also improves)
-        # DECISION: ACCEPT — flag enabled by default.
-        "ml_postfusion_cal_enabled": True,
+        # DESLIGADO em 21/12/2026. O que a bandeira ligava de fato era o calibrador com
+        # grupo (formato + fase), e ele piorava o numero FINAL da tela. Medido abrindo o
+        # app com o modelo e a base de cada dia, 3.432 mapas de 16/07 a 21/11:
+        #   desligado - ligado = -0,0032 de logloss, IC 95% [-0,0060; -0,0001]
+        #   MD5: ligado dizia 57,7%, desligado 59,8%, aconteceu 63,7%
+        #   MD1: ligado dizia 68,9% e acontecia 65,5%; desligado 64,8% e 65,8%
+        # O termo constante dele tambem fazia o preco mudar com a ordem dos times.
+        # O reajuste trimestral segue gravando o bloco, sem efeito com isto False.
+        "ml_postfusion_cal_enabled": False,
         # Live state-to-win models (Phase 6): LightGBM trained on snapshots @10/15/20/25.
         # Validated through gate (tools/run_phase6_live_gate.py) on 5000+ samples per snapshot:
         #   @10min: delta_logloss = +9.87pp,  p=0.0000

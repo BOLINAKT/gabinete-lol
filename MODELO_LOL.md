@@ -262,8 +262,8 @@ calibrador com grupo corrige.
 | 16 | **Microssegmento da fusão** | idem | **10** | **CUSTA 0,00072** | LIGADO — **tirar** |
 | 17 | **Platt da fusão** | idem | **10** | **CUSTA 0,00435** | LIGADO — **tirar. É o pior de todos** |
 | 18 | Calibração hierárquica | `ml_microseg_hierarchical` | 3 | — | LIGADA, nunca isolada |
-| 19 | **Calibrador com grupo (formato+fase)** | `tools/ajustar_calibrador_grupo.py` | **10** | **paga 0,02296**, IC [+0,01800, +0,02778]; z vai de −9,09 para −2,94 | **CONSTRUÍDO E DESLIGADO** — ninguém o chama |
-| 20 | Calibração pós-fusão (o conjunto) | `ml_postfusion_cal_enabled` | 8 | +0,00218 em 2.827 jogos (abr-mai) | **Aceito por medida que a de 27/08 contradiz** |
+| 19 | **Calibrador com grupo (formato+fase)** | `tools/ajustar_calibrador_grupo.py` | **10** | **paga 0,02296**, IC [+0,01800, +0,02778]; z vai de −9,09 para −2,94 | **DESLIGADO em 21/12/2026** — ver a linha 20 |
+| 20 | Calibração pós-fusão (o conjunto) | `ml_postfusion_cal_enabled` | 8 | +0,00218 em 2.827 jogos (abr-mai) | **DESLIGADA em 21/12/2026** (junto com a 19): no número final da tela, 3.432 mapas, desligar dá −0,0032 [−0,0060; −0,0001] |
 
 ### D. Governadores e guardas
 

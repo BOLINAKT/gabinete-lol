@@ -6,9 +6,8 @@ that calibrating both BEFORE and AFTER fusion yields:
   - +0.97pp logloss vs calibrating only before fusion (current default behavior)
   - ECE reduced by 48% (0.085 -> 0.044 on 1313-sample holdout)
 
-Bandeira: session_state["ml_postfusion_cal_enabled"]. O texto antigo aqui dizia
-"default False", o que estava VENCIDO: o default de runtime e True
-(app_core/ml_settings_runtime_core.py, com teste garantindo).
+Bandeira: session_state["ml_postfusion_cal_enabled"]. DESLIGADA por padrao desde
+21/12/2026 (app_core/ml_settings_runtime_core.py, com a medida e teste garantindo).
 
 MAS A BANDEIRA LIGADA NAO SIGNIFICA A ETAPA ATIVA (achado de 04/09/2026).
 O texto anterior afirmava "a etapa ESTA ativa em producao" e isso e FALSO.
