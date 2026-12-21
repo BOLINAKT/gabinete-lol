@@ -313,8 +313,20 @@ def _render_roster_lab(
             key="lab_pool_all",
             help="Ligado, cada posição lista o pool inteiro da liga; os do próprio time vêm primeiro.",
         )
+        # 22/12/2026 (pedido dele: "as abas tem que se conversar"): o laboratorio parte da MESMA
+        # escalacao da odd do ML (lineup_ml_*, editor da Visao) e pode devolve-la para la.
+        from app_core.lineup_state import safe_key as _sk, save_lineup_for_matchup
+        nome_por_chave, chave_por_nome = _mapa_nome_chave(dfb)
+        ml_lado = {team_a: "A", team_b: "B"}
+        ml_atual = {tm: {pos: str(st.session_state.get(f"lineup_ml_{lado}_{_sk(pos)}", "") or "")
+                         for pos in _LAB_POS} for tm, lado in ml_lado.items()}
+        _fp = repr((team_a, team_b, sorted((t, sorted(v.items())) for t, v in ml_atual.items())))
+        sincroniza = st.session_state.get("_lab_ml_fp") != _fp
+        st.session_state["_lab_ml_fp"] = _fp
+
         cols = st.columns(2)
         escolhas: dict[str, list[str]] = {}
+        por_rota: dict[str, dict[str, str]] = {}
         trocas = 0
         for col, tm in zip(cols, (team_a, team_b)):
             with col:
@@ -324,13 +336,20 @@ def _render_roster_lab(
                     norm_pos_fn=norm_pos_fn, include_all_teams=bool(libera),
                 )
                 sel: list[str] = []
+                por_rota[tm] = {}
                 for pos in _LAB_POS:
                     lista = list(ops.get(pos) or [])
+                    _ml = ml_atual.get(tm, {}).get(pos, "")
+                    nome_ml = nome_por_chave.get(_ml, _ml) if _ml else ""
+                    if nome_ml and nome_ml not in lista:
+                        lista = lista + [nome_ml]     # jogador de outro time posto na Visao
                     if not lista:
                         continue
                     key = f"lab_{tm}_{pos}"
+                    if sincroniza and nome_ml:
+                        st.session_state[key] = nome_ml   # mesma escalacao da odd do ML
                     if st.session_state.get(key) not in lista:
-                        st.session_state[key] = lista[0]  # pré-preenche com o titular
+                        st.session_state[key] = nome_ml or lista[0]  # pré-preenche com o titular
                     escolhido = st.selectbox(
                         pos, lista, key=key,
                         format_func=lambda n, _t=time_de: (
@@ -338,6 +357,7 @@ def _render_roster_lab(
                         ),
                     )
                     sel.append(escolhido)
+                    por_rota[tm][pos] = escolhido
                     if escolhido != lista[0]:
                         trocas += 1
                 escolhas[tm] = sel
@@ -346,6 +366,24 @@ def _render_roster_lab(
         if not sel_a or not sel_b:
             st.info("Sem jogadores suficientes no recorte para simular.")
             return
+
+        nova_ml = {tm: {pos: chave_por_nome.get(n, n) for pos, n in por_rota.get(tm, {}).items()}
+                   for tm in ml_lado}
+        difere = any(nova_ml[tm].get(pos, "") != ml_atual[tm].get(pos, "")
+                     for tm in ml_lado for pos in nova_ml[tm])
+        if st.button("Usar esta escalação na odd do ML (Visão e demais abas)", key="lab_aplicar_ml",
+                     disabled=not difere):
+            for tm, lado in ml_lado.items():
+                for pos, chave in nova_ml[tm].items():
+                    k = f"lineup_ml_{lado}_{_sk(pos)}"
+                    st.session_state[k] = str(chave)
+                    st.session_state.pop(f"ui_{k}", None)
+            _lk = str(st.session_state.get("lineup_loaded_key") or "")
+            if _lk:
+                save_lineup_for_matchup(st.session_state, _lk)
+            st.rerun()
+        st.caption("A odd do ML na Visão só se move quando **2 ou mais** jogadores saem do último elenco "
+                   "do time: medido em 30 mil mapas, 1 troca não melhora a previsão (empate) e 2+ melhora.")
 
         tr_a_sim, df_sa = _team_rating(by_player=by_player, players=sel_a, format_num_fn=format_num_fn)
         tr_b_sim, df_sb = _team_rating(by_player=by_player, players=sel_b, format_num_fn=format_num_fn)
@@ -419,6 +457,22 @@ def _render_roster_lab(
                 "a incerteza quando o roster muda de verdade. Leia este número como "
                 "**teto otimista** da escalação nova, não como previsão pronta."
             )
+
+
+def _mapa_nome_chave(dfb: pd.DataFrame) -> tuple[dict[str, str], dict[str, str]]:
+    """({player_key: nome}, {nome: player_key}) do recorte; o mais recente vence. A odd do ML guarda
+    o ID do jogador (player_key); o laboratorio mostra nomes."""
+    if dfb is None or dfb.empty or "player" not in dfb.columns or "player_key" not in dfb.columns:
+        return {}, {}
+    d = dfb[["player", "player_key"] + (["date"] if "date" in dfb.columns else [])].copy()
+    if "date" in d.columns:
+        d = d.sort_values("date", ascending=False, kind="stable")
+    d["player"] = d["player"].astype(str).str.strip()
+    d["player_key"] = d["player_key"].astype(str).str.strip()
+    d = d[(d["player"] != "") & (d["player_key"] != "")]
+    nome_por_chave = dict(d.drop_duplicates("player_key")[["player_key", "player"]].values.tolist())
+    chave_por_nome = dict(d.drop_duplicates("player")[["player", "player_key"]].values.tolist())
+    return nome_por_chave, chave_por_nome
 
 
 _PROP_STATS = (("kills", "Kills"), ("deaths", "Deaths"), ("assists", "Assists"))

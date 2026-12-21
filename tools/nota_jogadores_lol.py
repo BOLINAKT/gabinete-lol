@@ -117,13 +117,23 @@ def rodar(jogos, k: float = K_TIME, kj: float = KJ):
 
 def montar(jogos) -> dict:
     r, pr, ult, hist, nomes, visto = rodar(jogos)
+    # 22/12/2026: a nota de CADA jogador (e o ultimo elenco de cada time), para o app usar a escalacao da tela
+    # (medido: com 2+ jogadores novos, a escalacao real bate o ultimo elenco em +0,035 de log-loss, IC acima de 0).
+    # So quem jogou no ultimo ano da base (o resto nao muda o app e incharia o arquivo).
+    ultimo_j = {}
+    for dt, _g, _a, _b, _y, ea, eb, *_ in jogos:
+        for j in list(ea) + list(eb):
+            ultimo_j[j] = dt
+    corte = (max(ultimo_j.values()) - pd.Timedelta(days=365)) if ultimo_j else None
+    jogadores = {str(j): round(float(pr[j]), 1) for j, d in ultimo_j.items() if j in pr and d >= corte}
     times = {}
     for t in visto:
         e = ult.get(t, [])
         forca = sum(pr.get(j, r[t]) for j in e) / len(e) if len(e) >= 3 else r[t]
         liga = Counter(hist[t]).most_common(1)[0][0] if hist[t] else None
         ent = {"forca": round(forca, 2), "elo_time": round(r[t], 2), "liga_de_origem": liga,
-               "elenco": len(e), "visto_em": visto[t][0].strftime("%Y-%m-%d"), "nome_atual": visto[t][1]}
+               "elenco": len(e), "visto_em": visto[t][0].strftime("%Y-%m-%d"), "nome_atual": visto[t][1],
+               "ultimo_elenco": [str(j) for j in e]}
         # todos os nomes do mesmo teamid -> a mesma entrada; o nome ATUAL vence conflito
         for n in nomes[t]:
             if n not in times or times[n]["visto_em"] <= ent["visto_em"]:
@@ -133,7 +143,7 @@ def montar(jogos) -> dict:
                            "ligas_internacionais": list(LIGAS_INTERNACIONAIS)},
             "como_usar": "so se liga_de_origem igual e jogo nao entre regioes; p_jogador = "
                          "1/(1+10^(-(forca_A-forca_B)/400)); logit = c*((1-w)*logit(p)+w*logit(p_jogador))",
-            "times": times}
+            "times": times, "jogadores": jogadores}
 
 
 def main() -> int:
