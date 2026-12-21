@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import difflib
+import functools
 import html
 import json
 import re
@@ -29,11 +30,15 @@ def _chave_antiga(value: str) -> str:
     return re.sub(r"[^a-z0-9]+", "", text)
 
 
+@functools.lru_cache(maxsize=65536)
 def normalize_schedule_team_key(value: str) -> str:
     """Chave de comparacao de nome de time: sem acento, sem espaco, minuscula.
 
     23/10/2026: "LØS" (CSV) e "LOS" (agenda) davam "ls" e "los" -- o Ø era
-    apagado -- e o Mundial pedia para casar o time na mao, toda vez."""
+    apagado -- e o Mundial pedia para casar o time na mao, toda vez.
+
+    20/12/2026: guardada em memoria (lru_cache). A gaveta de jogos compara cada nome da agenda com
+    todos os times da base: 1 milhao de chamadas e 8 s A CADA CLIQUE no Dota."""
     text = (value or "").strip().lower()
     text = "".join(_LETRAS_SEM_DECOMPOSICAO.get(c, c) for c in text)
     text = unicodedata.normalize("NFKD", text)
