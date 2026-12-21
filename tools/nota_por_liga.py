@@ -56,6 +56,18 @@ def _ece(d: pd.DataFrame) -> float:
     return float(tot)
 
 
+def linhas_honestas(hon: dict, liga_de: dict) -> tuple[list, int]:
+    """Pura: (linhas {league, tier, p, y}, quantos jogos do replay ficaram sem liga)."""
+    linhas, fora = [], 0
+    for gid, p, y in hon.get("por_jogo") or []:
+        lg = liga_de.get(str(gid))
+        if lg is None:
+            fora += 1
+            continue
+        linhas.append({"league": lg, "tier": str(tier_for_league(lg)), "p": float(p), "y": int(y)})
+    return linhas, fora
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--min-n", type=int, default=80, help="amostra mínima por liga")
@@ -65,6 +77,10 @@ def main() -> int:
                     help="CSV no schema OracleElixir-like (repetível). Sem isso, usa os do LoL. "
                          "Serve para medir OUTRO modelo — ex.: o do Dota, que é clone do mesmo mlcore.")
     ap.add_argument("--out", default=None, help="caminho do JSON de saída")
+    ap.add_argument("--de-honesta", default=None,
+                    help="JSON de tools/nota_honesta.py: mede com o % de jogos que o modelo NUNCA viu "
+                         "(20/12/2026; e o que a tela deve usar). Sem isso, mede o modelo final nos jogos "
+                         "em que ele treinou -- otimista, so diagnostico.")
     args = ap.parse_args()
 
     art_path = Path(args.artifact)
@@ -92,16 +108,29 @@ def main() -> int:
     g = g[pd.to_numeric(g["year"], errors="coerce") == season]
 
     rows = []
-    for r in g.itertuples(index=False):
-        try:
-            y = int(r.blue_win)
-        except (TypeError, ValueError):
-            continue
-        lg = str(getattr(r, "league", "") or "OTHER")
-        t = str(tier_for_league(lg))
-        p = float(model.p_blue(str(r.blue), str(r.red), blue_league=lg, red_league=lg,
-                               blue_tier=t, red_tier=t))
-        rows.append({"league": lg, "tier": t, "p": p, "y": y})
+    fonte = "modelo final nos jogos da temporada (inclui jogos do treino: otimista)"
+    if args.de_honesta:
+        # 20/12/2026: medido no replay honesto, 12 de 20 ligas mudavam de rotulo ("honesta"/"ok"/
+        # "DESCONFIE") quando a conta usa so jogos que o modelo nunca viu -- ex.: PRM aparecia "ok"
+        # (logloss 0,616 no treino) e no jogo novo dava 0,827, pior que moeda. A tela passa a
+        # mostrar o numero honesto.
+        hon = json.loads(Path(args.de_honesta).read_text(encoding="utf-8"))
+        liga_de = {str(r.gameid): str(getattr(r, "league", "") or "OTHER") for r in g.itertuples(index=False)}
+        rows, fora = linhas_honestas(hon, liga_de)
+        print(f"replay honesto: {len(rows)} jogos com liga; {fora} fora (nao estao na temporada medida)")
+        fonte = ("honesta: so jogos que o modelo nunca viu, ja calibrados (tools/nota_honesta.py, {} dobras)"
+                 .format(len(hon.get("dobras") or [])))
+    else:
+        for r in g.itertuples(index=False):
+            try:
+                y = int(r.blue_win)
+            except (TypeError, ValueError):
+                continue
+            lg = str(getattr(r, "league", "") or "OTHER")
+            t = str(tier_for_league(lg))
+            p = float(model.p_blue(str(r.blue), str(r.red), blue_league=lg, red_league=lg,
+                                   blue_tier=t, red_tier=t))
+            rows.append({"league": lg, "tier": t, "p": p, "y": y})
     df = pd.DataFrame(rows)
     if df.empty:
         print("sem jogos na season")
@@ -135,7 +164,7 @@ def main() -> int:
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(
         json.dumps({"gerado_em": __import__("datetime").datetime.now().isoformat(timespec="seconds"),
-        "season": season, "nota_geral": round(float(_grade_from_logloss(geral_ll)), 2),
+        "season": season, "fonte": fonte, "nota_geral": round(float(_grade_from_logloss(geral_ll)), 2),
                     "min_n": int(args.min_n), "ligas": out}, ensure_ascii=False, indent=1),
         encoding="utf-8")
     print(f"\n[salvo] {out_path}")

@@ -70,6 +70,14 @@ jobs:
           # sem --com-hybrid desde 20/12/2026: a mistura saiu do preco do LoL (app_core/lol_camadas_core.py)
           python tools/nota_honesta.py --marca base_agree --dobras "$N" --cadencia diaria --com-form
 
+      # A NOTA POR LIGA DA TELA (20/12/2026): o aviso do confronto e o cartao de Confianca agora
+      # usam o % de jogos que o modelo NUNCA viu (o replay acima), nao o modelo final medido nos
+      # jogos em que treinou -- esse dava rotulo otimista em 12 de 20 ligas. Se a nota honesta
+      # falhar, o arquivo velho fica e a tela avisa que a medicao envelheceu.
+      - name: Nota por liga com o % honesto (aviso do confronto e cartao de Confianca)
+        continue-on-error: true
+        run: python tools/nota_por_liga.py --de-honesta scratchpad/nota_honesta/nota_honesta_base_agree_diaria_form_platt.json
+
       # O REAJUSTE SEMANAL DO TOTAL DE KILLS (25/09/2026): refeito com os
       # ultimos 60 dias ANTES das reguas, para elas ja medirem a conta nova.
       # O motor ignora o arquivo se ele tiver mais de 21 dias.
@@ -99,7 +107,7 @@ jobs:
         run: |
           git config user.name "Robo Gabinete"
           git config user.email "robo@gabinete.local"
-          git add kills_recalibrado.json evidence/regua_pinnacle_total_kills.json evidence/regua_pinnacle_handicap_kills.json evidence/regua_pinnacle_vencedor.json evidence/regua_pinnacle_polymarket.json || true
+          git add kills_recalibrado.json evidence/nota_por_liga.json evidence/regua_pinnacle_total_kills.json evidence/regua_pinnacle_handicap_kills.json evidence/regua_pinnacle_vencedor.json evidence/regua_pinnacle_polymarket.json || true
           if git diff --cached --quiet; then
             echo "nada mudou - nada a commitar"
           else

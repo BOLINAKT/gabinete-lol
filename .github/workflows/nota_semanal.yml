@@ -93,7 +93,9 @@ jobs:
       - name: Re-medir a nota por liga (o aviso do confronto)
         continue-on-error: true
         timeout-minutes: 25
-        run: python tools/nota_por_liga.py
+        # 20/12/2026: a versao da TELA (evidence/nota_por_liga.json) vem do robo das reguas, com o %
+        # honesto. Esta, do modelo final nos jogos do treino, fica so para comparar.
+        run: python tools/nota_por_liga.py --out evidence/nota_por_liga_no_treino.json
 
       # ALARME DE QUALIDADE (22/10/2026). tools/ml_quality_check.py nasceu do
       # incidente de 06/2026 (nota despencou 4 dias sem aviso), mas so rodava
@@ -111,7 +113,7 @@ jobs:
         run: |
           git config user.name "Robo Gabinete"
           git config user.email "robo@gabinete.local"
-          git add -f ops/monitoring/ml_quality_baseline.json evidence/product_scorecard.json evidence/nota_por_liga.json evidence/totals_scorecard.json evidence/regua_28.json evidence/frescor.json evidence/livro_caixa.json
+          git add -f ops/monitoring/ml_quality_baseline.json evidence/product_scorecard.json evidence/nota_por_liga_no_treino.json evidence/totals_scorecard.json evidence/regua_28.json evidence/frescor.json evidence/livro_caixa.json
           if git diff --cached --quiet; then
             echo "nota do produto sem mudanca — sem commit"
           else
