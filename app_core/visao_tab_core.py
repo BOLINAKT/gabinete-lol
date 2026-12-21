@@ -524,6 +524,14 @@ def render_visao_tab(*, st: Any, ctx: Mapping[str, Any]) -> None:
         # mesmo que "nao pode acontecer", e a nuvem tem dados e versoes que
         # a maquina daqui nao tem. Entao ele passa a falhar sozinho, calado
         # e visivel, em vez de levar o resto junto.
+        # 22/12/2026: time sem jogo na temporada nova parte do elenco ANUNCIADO; a tela diz isso
+        _an = st.session_state.get("_elenco_anunciado") or {}
+        if isinstance(_an, dict) and _an.get("key") == _lk and _an.get("times"):
+            for _t, _i in _an["times"].items():
+                st.caption(f"Escalação {_i.get('temporada', '')} anunciada de **{_t}** "
+                           f"({', '.join(n for n in _i.get('nomes', []) if n)}): o time ainda não jogou na "
+                           "temporada nova. A odd só muda pela nota dos jogadores quando 2+ titulares "
+                           "saem do último elenco.")
         try:
           with st.expander("Ajustar escalação", expanded=False):
               st.caption(

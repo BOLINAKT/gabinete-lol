@@ -36,6 +36,23 @@ def autofill_lineup_state(
     lb = latest_lineup_for_team_fn(df_pr, team_b, filters, league_fixed_value, pos_col="pos", player_col="player", pos_list=pos_canon)
     la_ml = latest_lineup_for_team_fn(df_pr, team_a, filters, league_fixed_value, pos_col="pos_ml", player_col="player_key", pos_list=pos_canon_ml)
     lb_ml = latest_lineup_for_team_fn(df_pr, team_b, filters, league_fixed_value, pos_col="pos_ml", player_col="player_key", pos_list=pos_canon_ml)
+    # 22/12/2026: time que ainda nao jogou na temporada nova parte do elenco ANUNCIADO (nao do ultimo jogo)
+    anunciados: dict[str, Any] = {}
+    try:
+        from app_core.elencos_anunciados_core import elenco_anunciado
+        for lado, tm in (("A", team_a), ("B", team_b)):
+            an = elenco_anunciado(tm, df_pr)
+            if not an:
+                continue
+            anunciados[str(tm)] = {"liga": an["liga"], "temporada": an["temporada"], "fonte": an["fonte"],
+                                   "nomes": [an["nome"].get(p, "") for p in ("Top", "Jungle", "Mid", "ADC", "Support")]}
+            if lado == "A":
+                la, la_ml = dict(an["nome"]), dict(an["ml"])
+            else:
+                lb, lb_ml = dict(an["nome"]), dict(an["ml"])
+    except Exception:  # noqa: BLE001 - sem o arquivo, fica a escalacao do ultimo jogo (como antes)
+        anunciados = {}
+    session_state["_elenco_anunciado"] = {"key": lineup_key, "times": anunciados}
     for pos in pos_canon:
         key_a = f"lineup_A_{safe_key_fn(pos)}"
         key_b = f"lineup_B_{safe_key_fn(pos)}"
