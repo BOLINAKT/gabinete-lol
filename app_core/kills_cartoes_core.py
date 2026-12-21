@@ -231,6 +231,10 @@ _ESTILO = """<style>
 </style>"""
 
 
+def _marcar(estado: Any, chave: str) -> None:
+    estado[chave] = True
+
+
 def _priors_cache(st: Any, df_pl: pd.DataFrame):
     from app_core import player_props_confronto_core as ppc
     ch = ("_kc_priors", len(df_pl), str(df_pl["date"].max()) if "date" in df_pl.columns else "")
@@ -271,18 +275,21 @@ def render(st: Any, *, df_pl: pd.DataFrame, time_a: str, time_b: str, p_time_a: 
             with c1:
                 pl = st.selectbox("Jogador", list(rot), format_func=rot.get, key=f"{chave}_pl")
             ant = manual.get(pl) or (linha_justa(lam_de[pl], r_nb), 0.0, 0.0)
+            # 21/12/2026 (ele: "mudei a linha do Naak Nako e continua igual"): mexer SO na linha ja leva o
+            # cartao para ela (antes so trocava depois de digitar uma odd).
+            tocou = f"{chave}_Ltocou_{pl}"
             with c2:
                 L = st.number_input("Linha (mapa)", min_value=0.5, max_value=59.5, step=1.0, value=float(ant[0]),
-                                    key=f"{chave}_L_{pl}")
+                                    key=f"{chave}_L_{pl}", on_change=_marcar, args=(st.session_state, tocou))
             with c3:
                 oo = st.number_input("Odd over", min_value=0.0, value=float(ant[1]), step=0.01, key=f"{chave}_oo_{pl}")
             with c4:
                 ou = st.number_input("Odd under", min_value=0.0, value=float(ant[2]), step=0.01, key=f"{chave}_ou_{pl}")
-            if oo > 1 or ou > 1:
+            if oo > 1 or ou > 1 or st.session_state.get(tocou):
                 manual[pl] = (L, oo, ou)
             else:
                 manual.pop(pl, None)
-            st.caption("Digite a odd e o cartão do jogador muda para a linha da Stake (borda dourada).")
+            st.caption("Mude a linha ou digite a odd: o cartão do jogador passa para a linha da Stake (borda dourada).")
     with c_du, st.container(key=f"kduelo_{chave}"):
         st.markdown('<div class="ktit" style="color:#2daac4">Duelo · quem mata mais</div>', unsafe_allow_html=True)
         if ja and jb:
