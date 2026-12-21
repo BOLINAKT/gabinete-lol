@@ -84,9 +84,9 @@ def compute_statscamps_autofill(
 ) -> dict:
     """Pure helper: decide Liga/Ano/Split pre-fill from the two selected teams.
 
-    Rule: only pre-fill when BOTH teams' most-recent game is in the SAME league.
-    Returns {"league","year","split"} (year/split as strings) when the two
-    teams share a league; otherwise {} (caller leaves filters blank).
+    Rule (21/12/2026): the most recent league BOTH teams played; if they never shared
+    one, team A's current league. Before, different leagues left the tab empty.
+    Returns {"league","year","split"} (year/split as strings) or {} without data.
 
     Deterministic — no wall-clock, no side effects. Tolerant to mojibake in
     team names via _sc_team_match_key.
@@ -118,8 +118,14 @@ def compute_statscamps_autofill(
         return {}
     lg_a = str(row_a.get("league", "") or "")
     lg_b = str(row_b.get("league", "") or "")
-    if not lg_a or lg_a != lg_b:
-        return {}  # different leagues → leave blank
+    if lg_a != lg_b:
+        liga = team_games["league"].astype(str)
+        comuns = (set(liga[keys == ka]) & set(liga[keys == kb])) - {"", "nan"}
+        if comuns:
+            m = team_games[keys.isin({ka, kb}) & liga.isin(comuns)]
+            lg_a = str(m.loc[pd.to_datetime(m["date"], errors="coerce").idxmax(), "league"])
+    if not lg_a:
+        return {}
 
     # Same league: pick the most recent game of either team in that league.
     sub = team_games[keys.isin({ka, kb}) & (team_games["league"].astype(str) == lg_a)].copy()
@@ -265,7 +271,7 @@ def render_statscamps_tab(
     render_tab_section(
         st,
         title="Recorte e thresholds",
-        subtitle="Pré-preenchido pelos dois times do confronto quando jogam a mesma liga. Ajuste se quiser outro recorte.",
+        subtitle="Já vem no último campeonato que os dois times jogaram. Ajuste se quiser outro recorte.",
     )
 
     _, _, leagues = collect_year_split_league_options(team_games)

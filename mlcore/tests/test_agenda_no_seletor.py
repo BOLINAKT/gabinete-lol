@@ -143,37 +143,23 @@ class TestListaEstragadaNaoDerruba(unittest.TestCase):
         self.assertEqual(juntar_para_escolher(None, None), [])
 
 
-class TestATelaUSAOJuntador(unittest.TestCase):
-    """O seletor nao pode voltar a ler so a lista salva."""
+class TestUmLugarSoParaEscolherJogo(unittest.TestCase):
+    """21/12/2026: o painel "Selecionar jogo salvo" e a lista "Jogos encontrados" faziam a mesma
+    coisa. Ficou a lista, que ja le a mesma agenda e mostra jogo ainda sem odd."""
 
-    def test_o_seletor_chama_o_juntador(self):
+    def test_jogo_da_agenda_sem_odd_nenhuma_aparece_na_lista(self):
+        from app_core.gaveta_jogos_core import jogos_da_gaveta
+        ag = {"jogos": [{"teamA_raw": "Team Vitality", "teamB_raw": "GIANTX", "league": "LEC",
+                         "bo": 1, "inicio_utc": "2027-01-15T16:00:00Z"}]}
+        r = jogos_da_gaveta({}, {}, ag)
+        self.assertEqual([(g["casa"], g["fora"], g["fontes"]) for g in r],
+                         [("Team Vitality", "GIANTX", ["Agenda"])])
+
+    def test_o_painel_repetido_nao_volta(self):
         import inspect
 
         from app_core import matchup_selection_core as m
-        src = inspect.getsource(m.render_matchup_selection)
-        self.assertIn("_jogos_do_seletor", src)
-        self.assertNotIn("games = get_schedule_games(session_state)", src)
-
-    def test_o_carregador_le_a_agenda_coletada(self):
-        import inspect
-
-        from app_core import matchup_selection_core as m
-        src = inspect.getsource(m._jogos_do_seletor)
-        self.assertIn("carregar_agenda_coletada", src)
-        self.assertIn("juntar_para_escolher", src)
-
-    def test_se_a_leitura_FALHAR_a_lista_dele_continua(self):
-        """O seletor nunca pode ficar pior do que ja era."""
-        from app_core import matchup_selection_core as m
-
-        class _EstadoQueSoTemOsSalvos(dict):
-            pass
-
-        est = _EstadoQueSoTemOsSalvos()
-        est["games_list"] = [_salvo()]
-        saida, coleta = m._jogos_do_seletor(est)
-        self.assertTrue(any(j.get("teamA") == "Barcząca Esports" for j in saida))
-        self.assertIsInstance(coleta, dict)
+        self.assertNotIn("Selecionar jogo salvo", inspect.getsource(m.render_matchup_selection))
 
 
 class TestSemRede(unittest.TestCase):
@@ -341,43 +327,6 @@ class TestOsAntigosSAEMDaLista(unittest.TestCase):
 
     ESCONDIDO, NUNCA APAGADO: sao jogos DELE, podem ter linha digitada junto.
     """
-
-    def test_a_tela_esconde_o_que_ja_passou(self):
-        import inspect
-
-        from app_core import matchup_selection_core as m
-        src = inspect.getsource(m.render_matchup_selection)
-        self.assertIn("_ja_passou", src)
-        self.assertIn("main_saved_game_ver_passados", src)
-
-    def test_a_tela_DIZ_quantos_escondeu(self):
-        """Sumir em silencio trocaria um incomodo por uma duvida."""
-        import inspect
-
-        from app_core import matchup_selection_core as m
-        src = inspect.getsource(m.render_matchup_selection)
-        self.assertIn("ja aconteceram", src)
-
-    def test_o_interruptor_traz_de_volta(self):
-        import inspect
-
-        from app_core import matchup_selection_core as m
-        src = inspect.getsource(m.render_matchup_selection)
-        self.assertIn("st.checkbox", src)
-
-    def test_o_indice_guardado_e_limpo_quando_a_lista_encolhe(self):
-        """Sem isto o Streamlit estoura.
-
-        A lista encolhe quando os antigos somem; um indice salvo de antes
-        apontaria para fora dela, e o Streamlit levanta erro quando o valor
-        guardado nao esta mais entre as opcoes.
-        """
-        import inspect
-
-        from app_core import matchup_selection_core as m
-        src = inspect.getsource(m.render_matchup_selection)
-        self.assertIn("main_saved_game_idx", src)
-        self.assertIn(">= len(labels)", src)
 
     def test_ja_passou_separa_certo_os_dois_casos(self):
         from datetime import datetime, timezone

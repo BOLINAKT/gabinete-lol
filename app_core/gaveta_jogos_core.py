@@ -11,7 +11,8 @@ O DESENHO:
   - DIAS como abas (Hoje, Amanha, ...), pelo horario de Brasilia;
   - dentro do dia, um botao por JOGO achado (Pinnacle e/ou Polymarket), em
     ordem de horario -- as "abas do navegador";
-  - um botao fixo "Escolher times", para montar o confronto na mao.
+  - montar o confronto na mao e nas caixas Time 1 / Time 2 da tela (o "+ Escolher
+    times" daqui saiu em 21/12/2026: fazia a mesma coisa).
 Clicar num jogo ABRE o confronto (o mesmo caminho do "Analisar confronto" da
 agenda): o modelo completo so e calculado para o confronto aberto, entao a
 gaveta troca o confronto e o app recalcula. Leva alguns segundos por clique.
@@ -23,7 +24,6 @@ from __future__ import annotations
 from datetime import date, datetime, timedelta, timezone
 from typing import Any, Callable, Dict, List, Mapping, Optional
 
-ESCOLHER = "__escolher__"
 _DIAS_SEMANA = ("seg", "ter", "qua", "qui", "sex", "sab", "dom")
 
 
@@ -172,7 +172,8 @@ def _agenda() -> Dict[str, Any]:
     try:
         if (raiz / "dota_paths.py").exists():
             d = json.loads((raiz / "agenda_dota.json").read_text(encoding="utf-8")) or {}
-            return {"jogos": [{"teamA_raw": j.get("time_a"), "teamB_raw": j.get("time_b"),
+            return {"gerado_em": d.get("coletado_em"),
+                    "jogos": [{"teamA_raw": j.get("time_a"), "teamB_raw": j.get("time_b"),
                                "inicio_utc": str(j.get("inicio_utc") or "").replace(" ", "T").replace("+00", "Z"),
                                "league": j.get("pagina", "").replace("/", " ") or j.get("torneio"), "bo": j.get("bo")}
                               for j in d.get("partidas") or []]}
@@ -206,8 +207,6 @@ CSS_GAVETA = """
 .st-key-gaveta_dias label:has(input:checked) p, .st-key-gaveta_jogos label:has(input:checked) p { color: #2daac4; }
 .st-key-gaveta_dias { border-bottom: 1px solid rgba(255,255,255,0.10); padding-bottom: 8px; margin-bottom: 4px; }
 .st-key-gaveta_jogos_sem_aberto label:first-of-type { display: none; }
-.st-key-gaveta_jogos label:last-of-type, .st-key-gaveta_jogos_sem_aberto label:last-of-type {
-  border-style: dashed; }
 </style>
 """
 
@@ -238,17 +237,62 @@ def abrir_confronto(session_state: Any, time_a: str, time_b: str, bo: Any) -> No
     set_pending_auto_analyze(session_state, {"lines": {}})
 
 
+def abrir_jogo_da_lista(session_state: Any, g: Mapping[str, Any], a: str, b: str, times: List[str]) -> None:
+    """Clique num jogo. Os dois nomes casaram: abre analisado. Se nao, faz o que so o painel antigo
+    ("Selecionar jogo salvo") fazia: tenta o outro lado pela liga do que casou e, no que faltar, a tela
+    pergunta qual time e e guarda o apelido (matchup_selection_core). 21/12/2026."""
+    from app_core.flow_runtime_core import set_pending_load
+    from app_core.matchup_selection_core import set_pending_unresolved
+    set_pending_unresolved(session_state, [])
+    session_state["_casados_sozinhos"] = []
+    if a and b:
+        abrir_confronto(session_state, a, b, g.get("bo"))
+        return
+    auto: List[Any] = []
+    try:
+        from app_core.casar_time_core import completar_par
+        a, b, auto = completar_par(g["casa"], a, g["fora"], b, list(times),
+                                   session_state.get("_ligas_por_time") or {},
+                                   session_state.get("_ultimo_jogo_por_time") or {})
+    except Exception:  # noqa: BLE001 -- sem o palpite, a tela pergunta
+        auto = []
+    session_state["_casados_sozinhos"] = list(auto)
+    set_pending_unresolved(session_state, [(r, n) for r, n, t in (("Time 1", g["casa"], a), ("Time 2", g["fora"], b))
+                                           if not t])
+    session_state["_agenda_liga_do_jogo"] = str(g.get("liga") or "").strip()
+    try:
+        bo = int(g.get("bo") or 1)
+    except (TypeError, ValueError):
+        bo = 1
+    pedido: Dict[str, Any] = {"_reset_flow": True, "bo": bo if bo in (1, 3, 5) else 1}
+    if a:
+        pedido["teamA"] = a
+    if b:
+        pedido["teamB"] = b
+    set_pending_load(session_state, pedido)
+
+
+def aviso_agenda_velha(agenda: Mapping[str, Any], limite_h: float = 24.0) -> str:
+    """Calendario parado oferece os jogos de ontem sem dizer nada: o aviso mora onde os jogos aparecem.
+    (Vivia no "Selecionar jogo salvo", que saiu em 21/12/2026.) Sem data de coleta nao afirma nada."""
+    from app_core.agenda_coletada_core import _idade_em_horas
+    h = _idade_em_horas(agenda.get("gerado_em"))
+    if h is None or h <= limite_h:
+        return ""
+    return ("A coleta do calendario tem {:.0f} horas: alguma corrida do robo falhou e pode faltar "
+            "jogo novo aqui.").format(h)
+
+
 def render_gaveta(st: Any, *, odds: Mapping[str, Any], poly: Mapping[str, Any],
                   confronto: Mapping[str, Any], resolver: Optional[Callable[[str], str]],
                   times: List[str]) -> Optional[Mapping[str, Any]]:
-    """Desenha dias + jogos + "Escolher times". Devolve o jogo da gaveta que
-    esta aberto (ou None)."""
+    """Desenha dias + jogos. Devolve o jogo da gaveta que esta aberto (ou None)."""
     ss = st.session_state
     resolver = _com_memoria(resolver)
     st.markdown(CSS_GAVETA, unsafe_allow_html=True)
     dias = por_dia(jogos_da_gaveta(odds, poly, _agenda(), resolver))
     if not dias:
-        st.caption("Nenhum jogo nas coletas da Pinnacle nem da Polymarket.")
+        st.caption("Nenhum jogo na agenda nem nas casas agora.")
     rotulos_dias = list(dias)
     aberto_dia, aberto_jogo = None, None
     for d, gs in dias.items():
@@ -268,9 +312,10 @@ def render_gaveta(st: Any, *, odds: Mapping[str, Any], poly: Mapping[str, Any],
     else:
         jogos = []
 
-    opcoes = [str(g["id"]) for g in jogos] + [ESCOLHER]
+    if not jogos:
+        return aberto_jogo
+    opcoes = [str(g["id"]) for g in jogos]
     nomes = {str(g["id"]): rotulo_do_jogo(g) for g in jogos}
-    nomes[ESCOLHER] = "+  Escolher times"
     por_id = {str(g["id"]): g for g in jogos}
     atual = str(aberto_jogo["id"]) if aberto_jogo and str(aberto_jogo["id"]) in opcoes else None
     chave = "gaveta_jogo_" + str(dia if rotulos_dias else "") + "_g" + str(ss.get("_gaveta_geracao") or 0)
@@ -288,11 +333,7 @@ def render_gaveta(st: Any, *, odds: Mapping[str, Any], poly: Mapping[str, Any],
             return
         a = resolver(g["casa"]) if resolver else g["casa"]
         b = resolver(g["fora"]) if resolver else g["fora"]
-        if a and b and a in times and b in times:
-            abrir_confronto(ss, a, b, g.get("bo"))
-        else:
-            ss["_gaveta_aviso"] = ("Nao consegui casar {} x {} com o CSV. Abra pelo \"+ Escolher "
-                                   "times\" ou ensine o apelido na agenda.").format(g["casa"], g["fora"])
+        abrir_jogo_da_lista(ss, g, a if a in times else "", b if b in times else "", times)
 
     _sem = "__nenhum__"
     _opcoes_r = ([] if atual else [_sem]) + opcoes
@@ -301,25 +342,9 @@ def render_gaveta(st: Any, *, odds: Mapping[str, Any], poly: Mapping[str, Any],
         escolha = st.radio("Jogos", _opcoes_r, index=_opcoes_r.index(atual) if atual else 0,
                            format_func=lambda k: nomes.get(k, k), key=chave, horizontal=True,
                            on_change=_ao_trocar, label_visibility="collapsed")
-    aviso = ss.pop("_gaveta_aviso", None)
-    if aviso:
-        st.warning(aviso)
-
-    if escolha == ESCOLHER:
-        c1, c2, c3, c4 = st.columns([3, 3, 1, 2])
-        ta = c1.selectbox("Time 1", [""] + list(times), key="gaveta_time_a")
-        tb = c2.selectbox("Time 2", [""] + list(times), key="gaveta_time_b")
-        bo = c3.selectbox("BO", [1, 3, 5], key="gaveta_bo")
-        c4.write("")
-        if c4.button("Abrir confronto", type="primary", disabled=not (ta and tb and ta != tb),
-                     key="gaveta_abrir"):
-            abrir_confronto(ss, ta, tb, bo)
-            st.rerun()
-        return None
-
     escolhido = por_id.get(str(escolha))
     # sem "Abrindo..." quando o nome nao casou: a tela dizia as duas coisas (27/10/2026)
-    if escolhido and not aviso and not e_o_confronto_aberto(escolhido, confronto, resolver):
+    if escolhido and not ss.get("_agenda_times_nao_resolvidos") and not e_o_confronto_aberto(escolhido, confronto, resolver):
         st.info("Abrindo {} x {}...".format(escolhido["casa"], escolhido["fora"]))
     return aberto_jogo
 
@@ -351,10 +376,11 @@ def render_gaveta_inicial(st: Any, *, raiz: Any, times: List[str]) -> None:
     from app_core.odds_coletadas_core import carregar_odds_coletadas
     odds = carregar_odds_coletadas(Path(raiz))
     poly = carregar_polymarket(Path(raiz))
-    if odds.get("motivo") and not (poly.get("partidas") or []):
-        return
     st.markdown("#### Jogos encontrados")
     st.caption("Clique num jogo para abrir o confronto, ou escolha os times acima.")
+    velha = aviso_agenda_velha(_agenda())
+    if velha:
+        st.warning(velha)
     render_gaveta(st, odds={} if odds.get("motivo") else odds, poly=poly, confronto={},
                   resolver=resolver_padrao(times, raiz), times=list(times or []))
 
@@ -378,7 +404,5 @@ def render_gaveta_topo(st: Any, *, raiz: Any, times: List[str], confronto: Mappi
     from app_core.odds_coletadas_core import carregar_odds_coletadas
     odds = carregar_odds_coletadas(Path(raiz))
     poly = carregar_polymarket(Path(raiz))
-    if odds.get("motivo") and not (poly.get("partidas") or []):
-        return
     render_gaveta(st, odds={} if odds.get("motivo") else odds, poly=poly, confronto=confronto,
                   resolver=resolver_padrao(times, raiz), times=list(times or []))

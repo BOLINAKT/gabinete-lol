@@ -42,9 +42,9 @@ class TestAutofill(unittest.TestCase):
         # mais recente entre os dois na liga = Gen.G Summer (2026-07-10)
         self.assertEqual(out.get("split"), "Summer")
 
-    def test_different_leagues_returns_blank(self):
+    def test_ligas_diferentes_usa_a_do_time_1(self):
         out = compute_statscamps_autofill(_games(), "Gen.G", "LGD")
-        self.assertEqual(out, {})
+        self.assertEqual(out["league"], "LCK")
 
     def test_unknown_team_blank(self):
         self.assertEqual(compute_statscamps_autofill(_games(), "Gen.G", "Cloud9"), {})

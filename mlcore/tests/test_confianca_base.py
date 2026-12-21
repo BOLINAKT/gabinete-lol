@@ -48,7 +48,11 @@ class TestCompletude(unittest.TestCase):
         stt = {"resultado": "success", "ultimo_sucesso": "2026-11-24T10:00:00+00:00"}
         n, t = C.veredito("lol", ULT, stt, AGORA, completude=cpl)
         self.assertEqual(n, "atencao")
-        self.assertIn("faltam 1 série", t)
+        self.assertIn("1 série(s) terminada(s) esperando a coleta", t)
+        fechada = {**cpl["faltando"][0], "motivo": "liga amadora -- FORA DO MODELO por regra"}
+        t2 = C.veredito("lol", ULT, stt, AGORA, completude={"faltando": [fechada]})[1]
+        self.assertNotIn("esperando a coleta", t2)
+        self.assertIn("1 fora da base com motivo", t2)
         self.assertEqual(C.veredito("lol", ULT, stt, AGORA, completude={"faltando": []})[0], "ok")
 
 

@@ -86,13 +86,13 @@ class TestNavPagesSmoke(unittest.TestCase):
         status, payload = _run_page("Tecnico")
         self.assertEqual(status, "OK", f"página Tecnico quebrou: {payload}")
 
-    def test_live_bet_nav_is_merged_into_radar(self) -> None:
-        """Live-Bet foi fundida no Radar (2026-07): navegação antiga cai lá.
-        Trava a semântica que torna o branch Live-Bet do plays_app inerte."""
+    def test_paginas_antigas_caem_no_super_live(self) -> None:
+        """Live-Bet foi fundida no Radar (07/2026) e o Radar saiu do menu (21/12/2026)."""
         from app_core.navigation_state_core import resolve_nav_page, set_nav_pending
-        state: dict = {}
-        set_nav_pending(state, "Live-Bet")
-        self.assertEqual(resolve_nav_page(state), "Radar")
+        for antiga in ("Live-Bet", "Radar"):
+            state: dict = {}
+            set_nav_pending(state, antiga)
+            self.assertEqual(resolve_nav_page(state), "SUPER-LIVE")
 
 
 if __name__ == "__main__":

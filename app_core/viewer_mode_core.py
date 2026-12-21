@@ -95,19 +95,6 @@ def render_viewer_badge(st: Any, csv_path: str) -> None:
     # do topo ("Base ... até", em horário de Brasília) com outro fuso, e as duas
     # linhas discordavam em 3 h. Fica só a versão do código, logo abaixo.
 
-    # QUAL VERSAO DO CODIGO ESTA RODANDO (15/09/2026).
-    # Tres vezes seguidas ele disse "nao mudou nada" sobre conserto ja
-    # publicado — e nas tres o codigo estava no GitHub e o app rodava versao
-    # antiga. O problema nao era o conserto: era nao dar para VER. Ele olhando
-    # a tela, eu olhando o repositorio, sem nada em comum para comparar.
-    try:
-        from pathlib import Path as _P
-
-        from app_core.versao_do_codigo_core import render_versao as _render_versao
-        _render_versao(st, _P(__file__).resolve().parents[1])
-    except Exception:
-        pass
-
     render_update_now_button(st)
 
 
@@ -567,6 +554,19 @@ def render_csv_upload_panel(st: Any, csv_path: str) -> None:
     if not cur.name:
         return
     with st.expander("📤 Enviar CSV novo"):
+        # QUAL VERSAO DO CODIGO ESTA RODANDO (15/09/2026).
+        # Tres vezes seguidas ele disse "nao mudou nada" sobre conserto ja
+        # publicado — e nas tres o codigo estava no GitHub e o app rodava versao
+        # antiga. O problema nao era o conserto: era nao dar para VER. Ele olhando
+        # a tela, eu olhando o repositorio, sem nada em comum para comparar.
+        try:
+            from pathlib import Path as _P
+
+            from app_core.versao_do_codigo_core import render_versao as _render_versao
+            _render_versao(st, _P(__file__).resolve().parents[1])
+        except Exception:
+            pass
+
         st.caption(
             "Baixa o CSV no site do Oracle's Elixir e solta aqui. O arquivo é "
             "validado (nunca aceita um pior que o atual) e publicado — o site "

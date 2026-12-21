@@ -124,23 +124,22 @@ class TestAIdadeVemJunto(_ComPasta):
         self.assertIsNone(carregar_agenda_coletada(self.raiz)["idade_horas"])
 
     def test_a_tela_avisa_quando_a_coleta_esta_velha(self):
-        """O aviso MUDOU DE LUGAR em 16/09/2026, e quase se perdeu.
+        """Sem o aviso, uma coleta travada oferece os jogos de ontem com toda a confianca.
 
-        Ele vivia no painel de importar jogos. Quando esse painel encolheu (a
-        pedido dele: "isso aqui nao precisa mais, ate porque voce ja pega"), o
-        aviso sumiu junto -- e foi ESTE TESTE que acusou. Sem ele, uma coleta
-        travada ofereceria os jogos de ontem com toda a confianca do mundo, e
-        o sintoma apareceria como "esse jogo nao existe".
-
-        O aviso passou para o SELETOR DE CONFRONTO, que e onde os jogos
-        coletados aparecem agora.
+        MUDOU DE LUGAR DUAS VEZES e este teste acusou nas duas: 16/09/2026 (do painel de
+        importar para o seletor) e 21/12/2026 (do seletor para a lista "Jogos encontrados").
         """
         import inspect
+        from datetime import datetime, timedelta, timezone
 
-        from app_core import matchup_selection_core as m
-        src = inspect.getsource(m.render_matchup_selection)
-        self.assertIn("idade_horas", src)
-        self.assertIn("coleta do calendario tem", src.lower())
+        from app_core import gaveta_jogos_core as g
+
+        def _ha(horas):
+            return {"gerado_em": (datetime.now(timezone.utc) - timedelta(hours=horas)).isoformat()}
+        self.assertIn("50 horas", g.aviso_agenda_velha(_ha(50)))
+        self.assertEqual(g.aviso_agenda_velha(_ha(3)), "")
+        self.assertEqual(g.aviso_agenda_velha({}), "")
+        self.assertIn("aviso_agenda_velha", inspect.getsource(g.render_gaveta_inicial))
 
 
 class TestOBODeCadaJogoVence(unittest.TestCase):

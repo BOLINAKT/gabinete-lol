@@ -47,8 +47,8 @@ class NavigationStateCoreTests(unittest.TestCase):
         self.assertEqual(resolve_nav_page(state), "Plays")
         self.assertEqual(get_nav_main(state), "Plays")
         state["_nav_pending"] = "Radar"
-        self.assertEqual(resolve_nav_page(state), "Radar")
-        self.assertEqual(get_nav_main(state), "Radar")
+        self.assertEqual(resolve_nav_page(state), "SUPER-LIVE")  # Radar saiu do menu em 21/12/2026
+        self.assertEqual(get_nav_main(state), "SUPER-LIVE")
         state["nav_main"] = "Calibracoes"
         self.assertEqual(resolve_nav_page(state), "Tecnico")
 

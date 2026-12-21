@@ -23,7 +23,6 @@ import unittest
 
 from app_core.matchup_selection_core import (
     _CHAVE_NAO_RESOLVIDOS,
-    _resolver_time_salvo,
     set_pending_unresolved,
 )
 try:
@@ -32,6 +31,13 @@ except ImportError:  # rodado de dentro da pasta de testes
     from _repo import so_no_lol
 
 TIMES = ["Barcząca Esports by Yumisu", "French Flair", "Gen.G", "T1"]
+
+
+def _resolver_time_salvo(_estado, nome, times):
+    """O resolvedor da lista de jogos (nome exato, normalizado ou apelido ensinado)."""
+    from app_core.schedule_import_core import resolve_schedule_team
+    achado, ok = resolve_schedule_team(str(nome or ""), times, {})
+    return achado if ok else ""
 
 
 class TestOCasoDele(unittest.TestCase):
@@ -102,13 +108,24 @@ class TestOQueNaoCasouFicaDITO(unittest.TestCase):
 class TestATelaUsaOResolvedor(unittest.TestCase):
     """A comparacao exata nao pode voltar."""
 
-    def test_nao_ha_mais_comparacao_exata_com_a_lista(self):
-        import inspect
+    def _clicar(self, a, b, bo=5):
+        from app_core.gaveta_jogos_core import abrir_jogo_da_lista
+        est = {}
+        jogo = {"casa": "Barcząca Esports", "fora": "French Flair", "liga": "HM", "bo": bo}
+        abrir_jogo_da_lista(est, jogo, a, b, TIMES)
+        return est
 
-        from app_core import matchup_selection_core as m
-        src = inspect.getsource(m.render_matchup_selection)
-        self.assertNotIn('if str(game.get("teamA", "")) in teams:', src)
-        self.assertIn("_resolver_time_salvo", src)
+    def test_clicar_com_um_nome_sem_casar_preenche_o_outro_e_DIZ_qual_faltou(self):
+        est = self._clicar("", "French Flair")
+        self.assertEqual(est[_CHAVE_NAO_RESOLVIDOS], [("Time 1", "Barcząca Esports")])
+        self.assertEqual(est["_agenda_liga_do_jogo"], "HM")
+        fila = next(v for v in est.values() if isinstance(v, dict) and "teamB" in v)
+        self.assertEqual((fila.get("teamA"), fila["teamB"], fila["bo"]), (None, "French Flair", 5))
+
+    def test_clicar_com_os_dois_nomes_abre_analisado_e_limpa_o_aviso(self):
+        est = self._clicar(TIMES[0], "French Flair")
+        self.assertEqual(est[_CHAVE_NAO_RESOLVIDOS], [])
+        self.assertTrue(any("auto_analyze" in k for k in est))
 
     def test_a_tela_avisa_e_oferece_o_conserto(self):
         import inspect

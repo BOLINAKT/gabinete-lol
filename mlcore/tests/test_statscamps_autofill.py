@@ -23,13 +23,22 @@ class TestStatscampsAutofill(unittest.TestCase):
         out = compute_statscamps_autofill(df, "T1", "GenG")
         self.assertEqual(out, {"league": "LCK", "year": "2026", "split": "Rounds 1-2"})
 
-    def test_different_leagues_returns_empty(self):
+    def test_ligas_diferentes_sem_nenhuma_em_comum_usa_a_do_time_1(self):
+        """21/12/2026: antes vinha vazio e a aba StatsCamps abria sem nada."""
         df = pd.DataFrame([
             _g("T1", "X", "LCK", 2026, "Rounds 1-2", "2026-05-20"),
             _g("G2", "Y", "LEC", 2026, "Spring", "2026-05-21"),
         ])
-        out = compute_statscamps_autofill(df, "T1", "G2")
-        self.assertEqual(out, {})
+        self.assertEqual(compute_statscamps_autofill(df, "T1", "G2")["league"], "LCK")
+
+    def test_ligas_diferentes_com_uma_em_comum_usa_a_comum(self):
+        df = pd.DataFrame([
+            _g("T1", "Z", "MSI", 2026, "", "2026-05-10"),
+            _g("G2", "W", "MSI", 2026, "", "2026-05-11"),
+            _g("T1", "X", "LCK", 2026, "Rounds 1-2", "2026-05-20"),
+            _g("G2", "Y", "LEC", 2026, "Spring", "2026-05-21"),
+        ])
+        self.assertEqual(compute_statscamps_autofill(df, "T1", "G2")["league"], "MSI")
 
     def test_uses_most_recent_game_for_year_split(self):
         df = pd.DataFrame([

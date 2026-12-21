@@ -159,17 +159,27 @@ def _ha(agora: datetime, d: Optional[datetime]) -> str:
     return f"há {h:.0f} h" if h < 48 else f"há {h / 24:.1f} dias"
 
 
+def esperando_coleta(f: Dict[str, Any]) -> bool:
+    """Pura. Serie que o robo ainda pode trazer. O resto (liga amadora fora por regra, W.O. sem placar, sem
+    fonte gratuita) nao vai chegar: somar tudo em "faltam 109" (21/12/2026) assustava sem dizer nada."""
+    m = str(f.get("motivo") or "")
+    fechado = ("FORA DO MODELO", "sem fonte gratuita", "sem jogo para coletar", "por isso fica fora")
+    return not any(x in m for x in fechado)
+
+
 def veredito(esporte: str, ultimo: Optional[Dict[str, Any]], status: Optional[Dict[str, Any]],
              agora: Optional[datetime] = None, completude: Optional[Dict[str, Any]] = None) -> Tuple[str, str]:
     """Pura: (nivel 'ok'|'atencao'|'erro', texto da faixa). Serie terminada fora da base sobe para atencao."""
     nivel, texto = _veredito_coleta(esporte, ultimo, status, agora)
     falt = list((completude or {}).get("faltando") or [])
-    if falt:
-        ex = falt[-1]
-        texto += (f" · **faltam {len(falt)} série(s) que já terminaram** (fonte oficial, últimos "
-                  f"{(completude or {}).get('janela_dias', 21)} dias), ex.: {ex.get('a')} x {ex.get('b')} "
-                  f"({ex.get('liga')}, {str(ex.get('inicio'))[8:10]}/{str(ex.get('inicio'))[5:7]}) — veja os detalhes.")
+    esp = [f for f in falt if esperando_coleta(f)]
+    if esp:
+        ex = esp[-1]
+        texto += (f" · **{len(esp)} série(s) terminada(s) esperando a coleta**, ex.: {ex.get('a')} x {ex.get('b')} "
+                  f"({ex.get('liga')}, {str(ex.get('inicio'))[8:10]}/{str(ex.get('inicio'))[5:7]}).")
         nivel = "erro" if nivel == "erro" else "atencao"
+    if len(falt) > len(esp):
+        texto += f" · {len(falt) - len(esp)} fora da base com motivo (nos detalhes)."
     return nivel, texto
 
 
@@ -204,13 +214,15 @@ def render_faixa(st: Any, raiz: Path, esporte: str) -> None:
         return
     {"ok": st.success, "atencao": st.warning, "erro": st.error}[nivel](texto)
     falt = list((cpl or {}).get("faltando") or [])
-    if falt:
-        with st.expander(f"Séries que já terminaram e não estão na base ({len(falt)})"):
+    tem_rodada = nivel != "ok" and stt and (stt.get("diagnostico") or stt.get("rodada"))
+    if not falt and not tem_rodada:
+        return
+    with st.expander("Detalhes da base" + (f" — {len(falt)} série(s) fora, com o motivo" if falt else "")):
+        if falt:
             st.dataframe([{"Data": str(f.get("inicio"))[:10], "Série": f"{f.get('a')} x {f.get('b')}",
                            "Placar": f.get("placar"), "Liga": f.get("liga"), "Motivo": f.get("motivo")}
                           for f in falt], hide_index=True, width="stretch")
-    if nivel != "ok" and stt and (stt.get("diagnostico") or stt.get("rodada")):
-        with st.expander("Detalhes da coleta"):
+        if tem_rodada:
             if stt.get("rodada"):
                 st.markdown(f"Rodada do robô: {stt['rodada']}")
             dg = stt.get("diagnostico") or {}

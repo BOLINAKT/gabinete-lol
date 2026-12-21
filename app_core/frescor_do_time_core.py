@@ -132,7 +132,8 @@ def texto_do_frescor(ultimo: Optional[date], hoje: Optional[date] = None) -> str
     elif dias < 30:
         desde = "ha %d dias" % dias
     elif dias < 365:
-        desde = "ha %d meses" % max(1, round(dias / 30.0))
+        meses = max(1, round(dias / 30.0))
+        desde = "ha 1 mes" if meses == 1 else "ha %d meses" % meses
     else:
         desde = "ha mais de um ano"
     return "dado mais recente: %s (%s)" % (quando, desde)

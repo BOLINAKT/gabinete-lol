@@ -148,12 +148,12 @@ class TestOTextoQueAparece(_ComPasta):
         self.assertIn("baixado", t)
         self.assertNotIn("desconhecida", t)
 
-    def test_o_selo_entra_no_topo_do_app(self):
+    def test_a_versao_aparece_no_painel_da_nuvem(self):
+        """Saiu do topo em 21/12/2026: mora em "Enviar CSV novo", que so a nuvem mostra."""
         import inspect
 
         from app_core import viewer_mode_core as vm
-        src = inspect.getsource(vm.render_viewer_badge)
-        self.assertIn("versao_do_codigo_core", src)
+        self.assertIn("versao_do_codigo_core", inspect.getsource(vm))
 
 
 class TestNoRepositorioDeVerdade(unittest.TestCase):

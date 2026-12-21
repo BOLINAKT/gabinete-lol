@@ -330,9 +330,11 @@ def render_rankings_tab(
     # principais. Default = só times principais, que é o que ele olha.
     _fc1, _fc2 = st.columns([2.2, 1.0])
     with _fc1:
+        # padrao pela sessao: com default= junto o Streamlit mostra um aviso amarelo na tela
+        if "rank_tier_filter" not in st.session_state:
+            st.session_state["rank_tier_filter"] = ["T1", "T2"]
         _tiers_sel = st.multiselect(
-            "Mostrar tiers", options=["T1", "T2", "ERL", "MINOR", "OTHER"],
-            default=["T1", "T2"], key="rank_tier_filter",
+            "Mostrar tiers", options=["T1", "T2", "ERL", "MINOR", "OTHER"], key="rank_tier_filter",
             help="Academies e ligas menores ficam fora por padrão (MINOR/ERL).",
         )
     with _fc2:
