@@ -138,19 +138,27 @@ def render(st: Any, raiz: Path, esporte: str, times: Sequence[str]) -> None:
 
 
 def suspeitos_de_troca(h: Dict[str, List[Tuple[pd.Timestamp, FrozenSet[str]]]], minimo: int = 4,
-                       folga_dias: int = 21, recente_dias: int = 180) -> List[Dict[str, Any]]:
+                       folga_dias: int = 21, recente_dias: int = 180,
+                       so: Optional[Sequence[str]] = None) -> List[Dict[str, Any]]:
     """Pura (26/11/2026; ele: "algo que pegue quando o id mudar?"). Pares (velho, novo) com NOMES diferentes em
     que o novo comeca (ate `folga_dias` de sobreposicao) quando o velho para, e o primeiro elenco do novo tem
     `minimo`+ jogadores do ultimo elenco do velho = provavel o mesmo time com ID/nome novo, historico partido.
-    5/5 a base ja une sozinha (eval_whr_dota.roster_identity_map); aqui sobram os 4/5, que pedem conferencia."""
+    5/5 a base ja une sozinha (eval_whr_dota.roster_identity_map); aqui sobram os 4/5, que pedem conferencia.
+    `so`: olha apenas pares com um destes times (20/12/2026: a tela comparava todos com todos, ~5 s a cada
+    clique no Dota, para mostrar so os dois do confronto)."""
     if not h:
         return []
     fim_base = max(v[-1][0] for v in h.values() if v)
     ult = {t: v[-1] for t, v in h.items() if v and v[-1][0] >= fim_base - timedelta(days=recente_dias)}
     pri = {t: v[0] for t, v in h.items() if v}
+    alvo = None if so is None else {t for t in so if t}
     out = []
     for velho, (dt_v, el_v) in ult.items():
-        for novo, (dt_n, el_n) in pri.items():
+        if alvo is None or velho in alvo:
+            novos = list(pri.items())
+        else:
+            novos = [(t, pri[t]) for t in alvo if t in pri]
+        for novo, (dt_n, el_n) in novos:
             if novo == velho or dt_n < dt_v - timedelta(days=folga_dias) or dt_n > dt_v + timedelta(days=120):
                 continue
             if h[novo][-1][0] <= dt_v:      # o "novo" tambem tem de seguir jogando depois do velho parar
@@ -163,7 +171,7 @@ def suspeitos_de_troca(h: Dict[str, List[Tuple[pd.Timestamp, FrozenSet[str]]]], 
 
 def texto_troca(raiz: Path, esporte: str, times: Sequence[str]) -> List[str]:
     """Avisos para os times escolhidos que aparecem num par suspeito."""
-    pares = suspeitos_de_troca(historico(raiz, esporte))
+    pares = suspeitos_de_troca(historico(raiz, esporte), so=times)
     out = []
     for p in pares:
         if p["novo"] in times or p["velho"] in times:

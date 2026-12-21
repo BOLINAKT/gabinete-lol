@@ -80,6 +80,20 @@ def _par_resolvido(resolver: Optional[Callable[[str], str]], a1: Any, b1: Any, a
     return {r[0], r[1]} == {r[2], r[3]}
 
 
+def _com_memoria(resolver: Optional[Callable[[str], str]]) -> Optional[Callable[[str], str]]:
+    """O mesmo resolvedor, sem refazer nome repetido no mesmo desenho da tela (20/12/2026: a gaveta
+    perguntava ~900 vezes por ~150 nomes, 12 s por confronto aberto no Dota)."""
+    if resolver is None:
+        return None
+    vistos: Dict[str, str] = {}
+
+    def _r(nome: str) -> str:
+        if nome not in vistos:
+            vistos[nome] = resolver(nome)
+        return vistos[nome]
+    return _r
+
+
 def jogos_da_gaveta(odds: Mapping[str, Any], poly: Mapping[str, Any],
                     agenda: Optional[Mapping[str, Any]] = None,
                     resolver: Optional[Callable[[str], str]] = None) -> List[Dict[str, Any]]:
@@ -230,6 +244,7 @@ def render_gaveta(st: Any, *, odds: Mapping[str, Any], poly: Mapping[str, Any],
     """Desenha dias + jogos + "Escolher times". Devolve o jogo da gaveta que
     esta aberto (ou None)."""
     ss = st.session_state
+    resolver = _com_memoria(resolver)
     st.markdown(CSS_GAVETA, unsafe_allow_html=True)
     dias = por_dia(jogos_da_gaveta(odds, poly, _agenda(), resolver))
     if not dias:
