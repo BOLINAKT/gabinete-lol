@@ -113,6 +113,8 @@ def prob_mais(lam: float, linha: float, r: float = TAMANHO_NB) -> float:
     for k in range(1, k_max + 1):
         termo *= (k - 1 + r) / k * (1 - p)
         acc += termo
+        if k > lam and termo < 1e-18:    # 21/12/2026: linha absurda (99999999) travava a aba; o resto da cauda e ~0
+            break
     return float(min(1.0, max(0.0, 1.0 - acc)))
 
 
