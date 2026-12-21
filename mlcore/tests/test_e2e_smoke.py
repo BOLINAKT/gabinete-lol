@@ -119,7 +119,8 @@ class TestE2ESmokeLoL(unittest.TestCase):
             self.skipTest(payload)
         self.assertEqual(status, "OK", f"fluxo LoL quebrou: {payload}")
         tabs = payload.split(";")
-        self.assertGreaterEqual(len(tabs), 7, f"poucas tabs: {tabs}")
+        # 22/12/2026: abas sob demanda (Streamlit 1.55+): sub-abas da aba fechada nao existem; o Dota tem 6 principais
+        self.assertGreaterEqual(len(tabs), 6, f"poucas tabs: {tabs}")
         self.assertIn("Visão Geral", tabs)
         after = {n: _sig(n) for n in before}
         self.assertEqual(before, after,
@@ -138,7 +139,8 @@ class TestE2ESmokeLoLViewer(unittest.TestCase):
             self.skipTest(payload)
         self.assertEqual(status, "OK", f"fluxo viewer quebrou: {payload}")
         tabs = payload.split(";")
-        self.assertGreaterEqual(len(tabs), 7, f"poucas tabs: {tabs}")
+        # 22/12/2026: abas sob demanda (Streamlit 1.55+): sub-abas da aba fechada nao existem; o Dota tem 6 principais
+        self.assertGreaterEqual(len(tabs), 6, f"poucas tabs: {tabs}")
         self.assertIn("Visão Geral", tabs)
 
 

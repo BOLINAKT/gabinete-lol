@@ -59,7 +59,7 @@ _ENTRADAS_DO_APP = ("plays_app.py", "gabinete_dota_app.py")
 def resolve_app_file(app_path: str | Path) -> Path:
     p = Path(app_path)
     if p.exists():
-        return p
+        return p.resolve()   # 22/12/2026: Streamlit 1.55+ resolve relativo ao arquivo que chama
     raiz = Path(__file__).resolve().parents[1]
     for nome in (p.name, *_ENTRADAS_DO_APP):
         alvo = raiz / nome

@@ -222,7 +222,11 @@ def render_visao_tab(*, st: Any, ctx: Mapping[str, Any]) -> None:
         str(map_mode_ui or ""), str(totals_mode or ""), str(ml_mode or ""),
         str(weight_mode or ""), int(half_life_days) if half_life_days is not None else -1,
     )
-    if st.session_state.get("_ml_trace_last_ctx_fp") != _ml_trace_ctx_fp:
+    # 22/12/2026: o cartao de Confianca/Score e a legenda da calibracao sao montados ANTES do modelo rodar
+    # nesta rodada; num confronto novo eles liam o estado recem-apagado (T1 x Gen.G abria "B 65/100" e virava
+    # "A 88/100" no primeiro clique). Confronto novo -> uma recarga no fim, ja com o estado deste confronto.
+    _contexto_novo = st.session_state.get("_ml_trace_last_ctx_fp") != _ml_trace_ctx_fp
+    if _contexto_novo:
         # Different context: clear all session-level pipeline state so each
         # downstream layer recomputes from scratch. Keep the keys list in
         # sync with _FLOW_RUNTIME_TRANSIENT_KEYS in flow_runtime_core.py.
@@ -600,12 +604,19 @@ def render_visao_tab(*, st: Any, ctx: Mapping[str, Any]) -> None:
                               if _atual and _atual not in _opts:
                                   _opts = [_atual] + _opts
                               _opts = [""] + _opts
+                              # 22/12/2026: com a recarga do confronto novo, passar `index` com a chave ja guardada
+                              # dava o aviso amarelo "created with a default value but also had its value set".
+                              # Valor guardado e valido: o widget usa o dele; senao, parte do atual.
+                              _kui = f"ui_{_k}"
+                              if _kui in st.session_state and st.session_state[_kui] not in _opts:
+                                  st.session_state.pop(_kui, None)
+                              _idx = {} if _kui in st.session_state else {
+                                  "index": (_opts.index(_atual) if _atual in _opts else 0)}
                               with _cs[_i]:
                                   _novo = st.selectbox(
                                       _pos, options=_opts,
-                                      index=(_opts.index(_atual) if _atual in _opts else 0),
                                       format_func=_mostrar,
-                                      key=f"ui_{_k}",
+                                      key=_kui, **_idx,
                                   )
                               if str(_novo or "") != _atual:
                                   st.session_state[_k] = str(_novo or "")
@@ -1407,3 +1418,8 @@ def render_visao_tab(*, st: Any, ctx: Mapping[str, Any]) -> None:
                    lineup_a=_la, lineup_b=_lb, chave=f"kc_{_safe_key(str(teamA))}_{_safe_key(str(teamB))}")
     except Exception as _kc_exc:  # noqa: BLE001
         st.warning(f"Kills de jogadores indisponíveis ({type(_kc_exc).__name__}: {_kc_exc}).")
+
+    # no maximo UMA recarga por contexto, mesmo que alguem apague a impressao acima (sem laco infinito)
+    if _contexto_novo and st.session_state.get("_visao_recarregou") != _ml_trace_ctx_fp:
+        st.session_state["_visao_recarregou"] = _ml_trace_ctx_fp
+        st.rerun()
