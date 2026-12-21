@@ -143,7 +143,7 @@
     }
   ],
   "artifact_file": "ml_artifact.json",
-  "generated_at": "2026-12-21T01:19:06",
+  "generated_at": "2026-12-21T19:38:41",
   "method": "avg_forward_reverse_calibrated",
   "snapshots": {
     "36d24831cfb57a9bb768e9c5c85afb2b3bcef61b30e71ea6f6481048903b98ff": {
@@ -21609,7 +21609,7 @@
     "7688d83234641cd0455a883cebf6b3fb7010807f795bbf1d9e362843dc1b5531": {
       "artifact_file": "ml_artifact.json",
       "artifact_sha256": "7688d83234641cd0455a883cebf6b3fb7010807f795bbf1d9e362843dc1b5531",
-      "generated_at": "2026-12-21T01:19:06",
+      "generated_at": "2026-12-21T19:38:41",
       "method": "avg_forward_reverse_calibrated",
       "matchups": [
         {
