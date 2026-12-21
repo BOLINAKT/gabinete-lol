@@ -1,0 +1,231 @@
+{
+ "temporada": 2027,
+ "vale_ate": "2027-01-01",
+ "explica": "Elencos titulares ANUNCIADOS para a temporada nova. Usados so enquanto o time ainda nao jogou na temporada nova (ultimo jogo antes de vale_ate); depois manda a escalacao real da base.",
+ "fonte": "https://riftdaily.com/lck-2027-rosters/ (conferido 21/12/2026; anuncios oficiais dos times)",
+ "atualizado": "2026-12-21",
+ "ligas": {
+  "LCK": {
+   "T1": {
+    "Top": {
+     "nome": "Zeus",
+     "id": "oe:player:98dd15c330fb5abb4508347265a7f76"
+    },
+    "Jungle": {
+     "nome": "Oner",
+     "id": "oe:player:f8b68f268106124fc4bc1c946adc9b0"
+    },
+    "Mid": {
+     "nome": "Faker",
+     "id": "oe:player:e1edfc5cea461399a63cb813cf795cc"
+    },
+    "Bot": {
+     "nome": "Peyz",
+     "id": "oe:player:5bbc2b92348d930ebd500cb9ce71bb7"
+    },
+    "Support": {
+     "nome": "Keria",
+     "id": "oe:player:db79ce6ad35451c938fbe2995dabd37"
+    }
+   },
+   "Gen.G": {
+    "Top": {
+     "nome": "Siwoo",
+     "id": "oe:player:da9f969a7ab3819b9e528072aa4d5e6"
+    },
+    "Jungle": {
+     "nome": "Sharvel",
+     "id": "oe:player:18a70ca6e551b080cf886828cc18394"
+    },
+    "Mid": {
+     "nome": "Chovy",
+     "id": "oe:player:fb6e61b8acb05df17b7e5ad4ae7c800"
+    },
+    "Bot": {
+     "nome": "Ruler",
+     "id": "oe:player:eada4723af6f51cf2391d85b5fde49b"
+    },
+    "Support": {
+     "nome": "Cloud",
+     "id": "oe:player:c8fe7c65a2ae0ab6ff62674ade6847d"
+    }
+   },
+   "Hanwha Life Esports": {
+    "Top": {
+     "nome": "Kiin",
+     "id": "oe:player:03daae1844b9ad257324c3eedf41e28"
+    },
+    "Jungle": {
+     "nome": "Canyon",
+     "id": "oe:player:92544d7a994bd6841cccd9f6e42e3de"
+    },
+    "Mid": {
+     "nome": "Zeka",
+     "id": "oe:player:f9cd2ef9afea5cda0eb3263a025cec1"
+    },
+    "Bot": {
+     "nome": "Gumayusi",
+     "id": "oe:player:c7319736816efe935787b4381c6f321"
+    },
+    "Support": {
+     "nome": "Career",
+     "id": "oe:player:99e732def3601275db892c84fb85a0c"
+    }
+   },
+   "Dplus Kia": {
+    "Top": {
+     "nome": "Doran",
+     "id": "oe:player:57acacc1f182893280e7400073a3dd1"
+    },
+    "Jungle": {
+     "nome": "Kanavi",
+     "id": "oe:player:41deab55354f57a94135989133f9968"
+    },
+    "Mid": {
+     "nome": "ShowMaker",
+     "id": "oe:player:5f8ff49cd56eae61d635966b183a451"
+    },
+    "Bot": {
+     "nome": "Smash",
+     "id": "oe:player:eaebb7118d7bd83eabac513053e1f6c"
+    },
+    "Support": {
+     "nome": "Delight",
+     "id": "oe:player:051ca2e31ba25123961b3df95fdef4c"
+    }
+   },
+   "KT Rolster": {
+    "Top": {
+     "nome": "PerfecT",
+     "id": "oe:player:29bef8f5895e5e4fef8ff0945e68567"
+    },
+    "Jungle": {
+     "nome": "Raptor",
+     "id": "oe:player:637ed20b1e41be1c51bd1a4cb211357"
+    },
+    "Mid": {
+     "nome": "Bdd",
+     "id": "oe:player:30361653a485a9609fb2d3aa073282c"
+    },
+    "Bot": {
+     "nome": "Taeyoon",
+     "id": "oe:player:4047b7fecd736a6924aa13b05f42897"
+    },
+    "Support": {
+     "nome": "Kellin",
+     "id": "oe:player:b0ec3df39d61f953e7af0afd8eb8c4a"
+    }
+   },
+   "Nongshim RedForce": {
+    "Top": {
+     "nome": "Kingen",
+     "id": "oe:player:618a87d272773f68239d8ce5555f39d"
+    },
+    "Jungle": {
+     "nome": "Pyosik",
+     "id": "oe:player:a2357eb17578485c2ba736db36cbc42"
+    },
+    "Mid": {
+     "nome": "Calix",
+     "id": "oe:player:c9441d0e78cf438ef0b372dc74010e3"
+    },
+    "Bot": {
+     "nome": "Deft",
+     "id": "oe:player:c588a2d07b69ca4ba61c96aebd3f793"
+    },
+    "Support": {
+     "nome": "Andil",
+     "id": "oe:player:5ef70ecd799a70ebbda239cd9a9f1e7"
+    }
+   },
+   "DN SOOPers": {
+    "Top": {
+     "nome": "DuDu",
+     "id": "oe:player:6e6a78244523ed9e54731d07d1f79f4"
+    },
+    "Jungle": {
+     "nome": "Cuzz",
+     "id": "oe:player:f9fe6d28d5b67bf9ac673b2cc8edf15"
+    },
+    "Mid": {
+     "nome": "Ucal",
+     "id": "oe:player:bd6a2e6aaeb993fd29f43790265297f"
+    },
+    "Bot": {
+     "nome": "deokdam",
+     "id": "oe:player:18bdb3898e7fecb3bb0be7ff075d509"
+    },
+    "Support": {
+     "nome": "Bluffing",
+     "id": "oe:player:51e528aaaafe5451e0a14c0da847dc4"
+    }
+   },
+   "BNK FEARX": {
+    "Top": {
+     "nome": "Thanatos",
+     "id": "oe:player:1efc4e5732e91520d03385900b903f9"
+    },
+    "Jungle": {
+     "nome": "Vincenzo",
+     "id": "oe:player:ab8a2f130a36f7aa619168c53d055d1"
+    },
+    "Mid": {
+     "nome": "VicLa",
+     "id": "oe:player:d709285b163a94af9d819e568c592ba"
+    },
+    "Bot": {
+     "nome": "Noah",
+     "id": "oe:player:95d286ec0a5d750d09e848a4e630c56"
+    },
+    "Support": {
+     "nome": "Quantum",
+     "id": "oe:player:c78788a736a0c7e5a77890144fd2986"
+    }
+   },
+   "HANJIN BRION": {
+    "Top": {
+     "nome": "Casting",
+     "id": "oe:player:86a59ad7ba2334ad7505f303d3f2ab6"
+    },
+    "Jungle": {
+     "nome": "GIDEON",
+     "id": "oe:player:60b1614a632775c97a37a57bda799f2"
+    },
+    "Mid": {
+     "nome": "Roamer",
+     "id": "oe:player:ea58943d300b14d684bb05b3975fe15"
+    },
+    "Bot": {
+     "nome": "Teddy",
+     "id": "oe:player:2b5fa564a1259b97bc238fbfa719b07"
+    },
+    "Support": {
+     "nome": "Namgung",
+     "id": "oe:player:97cae9bbdbfe09bafe83c5a7bda0727"
+    }
+   },
+   "Kiwoom DRX": {
+    "Top": {
+     "nome": "Haetae",
+     "id": "oe:player:9fefcdafef82ae8de67c1187546d622"
+    },
+    "Jungle": {
+     "nome": "Lucid",
+     "id": "oe:player:10b86429ce8048aba673d802632e358"
+    },
+    "Mid": {
+     "nome": "Scout",
+     "id": "oe:player:71e79ef80600d398d90cfebe3b0b758"
+    },
+    "Bot": {
+     "nome": "Viper",
+     "id": "oe:player:9573154ad8bc9459b4c0d940315054f"
+    },
+    "Support": {
+     "nome": "Duro",
+     "id": "oe:player:605821ebcf6a2e53f03ec6e8e463d1b"
+    }
+   }
+  }
+ }
+}
