@@ -1,16 +1,12 @@
 {
- "testes": 5744,
- "segundos": 188.033,
- "status": "FAILED",
- "falhas": 1,
- "erros": 2,
+ "testes": 5745,
+ "segundos": 224.614,
+ "status": "OK",
+ "falhas": 0,
+ "erros": 0,
  "pulados": 17,
- "ok": false,
- "gerado_em": "2026-12-21T04:26:47",
- "duracao_total_s": 191.6,
- "primeiras_falhas": [
-  "test_run_walkforward_ignores_sparse_frames_without_concat_warning (test_walkforward_report.WalkForwardHelpersTest.test_run_walkforward_ignores_sparse_frames_without_concat_warning)",
-  "test_run_walkforward_uses_active_model_when_artifacts_are_provided (test_walkforward_report.WalkForwardHelpersTest.test_run_walkforward_uses_active_model_when_artifacts_are_provided)",
-  "test_anomalia_de_n_fica_registrada_para_diagnostico (test_visao_geral_runtime_core.VisaoGeralRuntimeCoreTests.test_anomalia_de_n_fica_registrada_para_diagnostico)"
- ]
+ "ok": true,
+ "gerado_em": "2026-12-21T04:34:02",
+ "duracao_total_s": 229.4,
+ "primeiras_falhas": []
 }
