@@ -102,7 +102,7 @@ def render_nota_liga_badge(*, st: Any, root: Path, league: str, box: Any = None)
 
 
 def render_nota_liga_table(*, st: Any, root: Path, pd: Any) -> None:
-    """Tabela completa (aba Rankings): onde confiar no modelo."""
+    """Tabela completa (era da aba Rankings, fora desde 21/12/2026): onde confiar no modelo."""
     data = load_notas(root)
     ligas = data.get("ligas") or []
     if not ligas:

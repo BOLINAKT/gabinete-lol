@@ -11,7 +11,6 @@ from app_core.tab_dispatcher import (
     TAB_LINE_ANALYSIS,
     TAB_PARAMS,
     TAB_PLAYERS,
-    TAB_RANKINGS,
     TAB_SERIES,
     TAB_STATSCAMPS,
     TAB_VISAO,
@@ -22,14 +21,14 @@ from app_core.tab_dispatcher import (
 class TestTabConstants(unittest.TestCase):
 
     def test_all_constants_are_strings(self):
-        tabs = [TAB_PARAMS, TAB_VISAO, TAB_CONS, TAB_RANKINGS, TAB_JOGOS,
+        tabs = [TAB_PARAMS, TAB_VISAO, TAB_CONS, TAB_JOGOS,
                 TAB_SERIES, TAB_STATSCAMPS, TAB_CAMPEOES, TAB_PLAYERS,
                 TAB_IDENTIDADE, TAB_LINE_ANALYSIS]
         for t in tabs:
             self.assertIsInstance(t, str, msg=f"{t!r} is not a string")
 
     def test_all_constants_non_empty(self):
-        tabs = [TAB_PARAMS, TAB_VISAO, TAB_CONS, TAB_RANKINGS, TAB_JOGOS,
+        tabs = [TAB_PARAMS, TAB_VISAO, TAB_CONS, TAB_JOGOS,
                 TAB_SERIES, TAB_STATSCAMPS, TAB_CAMPEOES, TAB_PLAYERS,
                 TAB_IDENTIDADE, TAB_LINE_ANALYSIS]
         for t in tabs:
@@ -139,3 +138,13 @@ class TestDispatchSecondaryTabs(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestRankingsSaiu(unittest.TestCase):
+    """21/12/2026, pedido dele: a aba Rankings saiu dos modos do dia a dia."""
+
+    def test_rankings_fora_das_abas(self):
+        from app_core.navigation import TAB_ALL, TAB_GROUPS
+        self.assertNotIn("Rankings", TAB_ALL)
+        for abas in TAB_GROUPS.values():
+            self.assertNotIn("Rankings", abas)
