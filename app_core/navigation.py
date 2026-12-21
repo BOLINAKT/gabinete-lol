@@ -10,7 +10,6 @@ TAB_ALL: List[str] = [
     "Players",
     "Campeões",
     "StatsCamps",
-    "Rankings",
     "Análise de Linha",
     "Parâmetros",
     "Identidade",
@@ -18,7 +17,7 @@ TAB_ALL: List[str] = [
 ]
 
 TAB_GROUPS: Dict[str, List[str]] = {
-    # StatsCamps fica antes de Rankings em todos os modos do dia-a-dia.
+    # Rankings saiu em 21/12/2026 (ele nao usava); a tela segue em app_core/rankings_tab_core.py.
     "Fluxo Rápido": [
             "Visão Geral",
         "Modelo × Mercado",
@@ -27,7 +26,6 @@ TAB_GROUPS: Dict[str, List[str]] = {
         "Players",
         "Campeões",
         "StatsCamps",
-        "Rankings",
         "Melhores apostas",
     ],
     "Mercados": [
@@ -38,7 +36,6 @@ TAB_GROUPS: Dict[str, List[str]] = {
         "Players",
         "Campeões",
         "StatsCamps",
-        "Rankings",
         "Melhores apostas",
     ],
     "Análise": [
@@ -49,7 +46,6 @@ TAB_GROUPS: Dict[str, List[str]] = {
         "Campeões",
         "Players",
         "StatsCamps",
-        "Rankings",
         "Melhores apostas",
     ],
     "Completo": TAB_ALL,

@@ -15,7 +15,6 @@ from typing import Any, Callable
 TAB_PARAMS = "Parâmetros"
 TAB_VISAO = "Visão Geral"
 TAB_CONS = "Consistência das linhas"
-TAB_RANKINGS = "Rankings"
 TAB_JOGOS = "Jogos"
 TAB_SERIES = "Series"
 TAB_STATSCAMPS = "StatsCamps"
@@ -29,7 +28,6 @@ TAB_SINAIS = "Seus sinais"        # 28/10/2026: a primeira aba do jogo (so LoL)
 
 # Ordem canônica das tabs secundárias
 SECONDARY_TAB_ORDER: tuple[str, ...] = (
-    TAB_RANKINGS,
     TAB_JOGOS,
     TAB_SERIES,
     TAB_STATSCAMPS,
