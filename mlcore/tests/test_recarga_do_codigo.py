@@ -16,6 +16,11 @@ class TestRecargaDoCodigo(unittest.TestCase):
         self.assertLess(chamada, fonte.index("\nfrom app_core"))
         self.assertIn("_st.cache_resource.clear()", fonte)
 
+    def test_a_suite_da_esteira_desliga_a_recarga(self):
+        """21/12: a esteira usa unittest, a trava so via o pytest, e 4 testes caiam por modulo trocado."""
+        self.assertIn('"GABINETE_SEM_RECARGA"', (RAIZ / PRINCIPAL).read_text(encoding="utf-8"))
+        self.assertIn('GABINETE_SEM_RECARGA="1"', (RAIZ / "tools" / "suite_na_esteira.py").read_text(encoding="utf-8"))
+
 
 if __name__ == "__main__":
     unittest.main()

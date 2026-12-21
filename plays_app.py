@@ -32,7 +32,7 @@ def _recarregar_se_o_codigo_mudou() -> None:
 
     import os as _os
 
-    if _os.environ.get("PYTEST_CURRENT_TEST"):
+    if _os.environ.get("PYTEST_CURRENT_TEST") or _os.environ.get("GABINETE_SEM_RECARGA"):
         return  # nos testes o processo e compartilhado: tirar modulos quebraria o isolamento
     raiz = _P(__file__).resolve().parent
     try:
