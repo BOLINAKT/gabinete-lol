@@ -165,7 +165,7 @@ from app_core.lines_state import load_lines_for_matchup as _load_lines_for_match
 from app_core.navigation import TAB_ALL as _TAB_ALL, pick_tabs as _pick_tabs
 from app_core.navigation_state_core import (
     DEFAULT_UI_PAGE_MODE as NAV_DEFAULT_UI_PAGE_MODE,
-    TOP_NAV_OPTIONS as NAV_TOP_NAV_OPTIONS,
+    opcoes_de_pagina as nav_opcoes_de_pagina,
     get_ui_page_mode as core_get_ui_page_mode,
     resolve_nav_page as core_resolve_nav_page,
     set_flash_saved_profile_msg as core_set_flash_saved_profile_msg,
@@ -1605,7 +1605,7 @@ if bool(st.session_state.pop("_pending_save_settings_after_apply", False)):
 _boot_select_csvs(APP_ROOT)
 
 # Navegacao (centraliza calibracao/retreino em um lugar so)
-_nav_options = list(NAV_TOP_NAV_OPTIONS)
+_nav_options = list(nav_opcoes_de_pagina(_is_viewer_mode_cfg()))
 _nav_main_cur = core_resolve_nav_page(st.session_state)
 if str(st.session_state.get("nav_main", "") or "") not in _nav_options:
     st.session_state["nav_main"] = _nav_main_cur if _nav_main_cur in _nav_options else _nav_options[0]
@@ -2011,22 +2011,6 @@ if nav_page == "Live-Bet":
     )
 
 
-if nav_page == "Radar":
-    core_render_radar_page(
-        csv_sig=csv_sig,
-        artifact_path=artifact_path,
-        load_team_games_fn=_load_team_games,
-        load_player_rows_fn=_load_player_rows,
-        format_num_fn=_format_num,
-        min_to_mmss_fn=_min_to_mmss,
-    )
-
-
-if nav_page == "Meta":
-    core_render_meta_tab(st=st, ctx={"csv_sig": csv_sig})
-    st.stop()
-
-
 # SUPER-LIVE (16/11/2026): quem esta na vantagem no mapa -- pre-jogo, pos-draft e ao vivo,
 # puxando o jogo da lolesports (digitacao como reserva). Ver app_core/super_live_tab_core.py.
 if nav_page == "SUPER-LIVE":
@@ -2057,13 +2041,6 @@ core_bind_schedule_store_path(st.session_state, _schedule_store_path)
 core_get_schedule_games(st.session_state)
 core_ensure_schedule_alias_state(st.session_state)
 core_set_schedule_unknown_aliases(st.session_state, core_has_schedule_unknown_aliases(st.session_state))
-
-core_render_schedule_agenda_expander(
-    st.session_state,
-    app_root=APP_ROOT,
-    teams=teams,
-)
-
 
 teamA, teamB, bo = core_render_matchup_selection(
     st.session_state,
@@ -2712,15 +2689,16 @@ if (
 # -----------------------------
 # Main result tabs (formato dos prints)
 # -----------------------------
-with st.sidebar:
-    st.markdown("### Navega\u00e7\u00e3o")
+# Barra lateral "Modo de paginas": so no PC (21/12/2026). No site os cinco modos abriam quase as mesmas
+# abas, e a barra existia so para isso.
+if not _is_viewer_mode_cfg():
     _page_modes = ["Fluxo R\u00e1pido", "Mercados", "An\u00e1lise", "Completo", "Dev"]
     _page_mode_cur = _fix_mojibake_text(core_get_ui_page_mode(st.session_state, NAV_DEFAULT_UI_PAGE_MODE) or NAV_DEFAULT_UI_PAGE_MODE)
     if _page_mode_cur not in _page_modes:
         _page_mode_cur = NAV_DEFAULT_UI_PAGE_MODE
     if str(st.session_state.get("ui_page_mode", "") or "") not in _page_modes:
         st.session_state["ui_page_mode"] = _page_mode_cur
-    _page_mode_selected = st.radio(
+    _page_mode_selected = st.sidebar.radio(
         "Modo de p\u00e1ginas",
         options=_page_modes,
         key="ui_page_mode",
@@ -2737,18 +2715,15 @@ if flow_stage == "results":
         core_set_analysis_signature(st.session_state, _sig_now)
         _sig_last = int(_sig_now)
     _needs_reanalyze = int(_sig_last if _sig_last is not None else _sig_now) != int(_sig_now)
-    ga1, ga2 = st.columns([4, 1])
-    with ga1:
-        if _needs_reanalyze:
+    if _needs_reanalyze:   # 21/12/2026: com a analise em dia, o aviso e o botao nao diziam nem faziam nada
+        ga1, ga2 = st.columns([4, 1])
+        with ga1:
             st.warning("Par\u00e2metros/linhas mudaram. Clique em **Analisar confronto** para atualizar as odds.")
-        else:
-            st.caption("An\u00e1lise em dia para os par\u00e2metros atuais.")
-    with ga2:
-        if st.button("Analisar confronto", type="primary", width='stretch', key="analyze_gate_btn"):
-            core_set_analysis_signature(st.session_state, _sig_now)
-            core_set_consistency_analysis_signature(st.session_state, _consistency_analysis_signature())
-            _request_streamlit_rerun()
-    if _needs_reanalyze:
+        with ga2:
+            if st.button("Analisar confronto", type="primary", width='stretch', key="analyze_gate_btn"):
+                core_set_analysis_signature(st.session_state, _sig_now)
+                core_set_consistency_analysis_signature(st.session_state, _consistency_analysis_signature())
+                _request_streamlit_rerun()
         st.stop()
 
 _page_mode_now = _fix_mojibake_text(core_get_ui_page_mode(st.session_state, NAV_DEFAULT_UI_PAGE_MODE) or NAV_DEFAULT_UI_PAGE_MODE)

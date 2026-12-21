@@ -1,6 +1,6 @@
 {
   "minute": 20,
-  "best_iteration": 118,
+  "best_iteration": 111,
   "feature_cols": [
     "z_pre",
     "gold_diff",
@@ -17,7 +17,7 @@
     "minute": 20,
     "n_train": 35994,
     "n_val": 4632,
-    "best_iteration": 118,
+    "best_iteration": 111,
     "feature_names": [
       "z_pre",
       "gold_diff",
@@ -31,16 +31,16 @@
       "playoffs"
     ],
     "feature_importance": {
-      "z_pre": 17216.052369058132,
-      "gold_diff": 213394.03661978245,
+      "z_pre": 16716.28247642517,
+      "gold_diff": 212784.43642282486,
       "xp_diff": 0.0,
-      "cs_diff": 18967.431379199028,
-      "kills_diff": 21792.12604033947,
-      "deaths_diff": 14067.772010326385,
-      "assists_diff": 3090.9172681570053,
-      "league_tier": 1283.5840884447098,
-      "bo": 692.5005766153336,
-      "playoffs": 311.68235039711
+      "cs_diff": 18813.0890147686,
+      "kills_diff": 18306.37568283081,
+      "deaths_diff": 17606.710322618484,
+      "assists_diff": 2954.4945645332336,
+      "league_tier": 1227.455808877945,
+      "bo": 557.2227392196655,
+      "playoffs": 360.74617099761963
     }
   }
 }

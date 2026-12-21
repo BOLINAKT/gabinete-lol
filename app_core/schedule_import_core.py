@@ -200,6 +200,27 @@ def upsert_schedule_alias(
     return save_schedule_aliases(session_state, alias_path, aliases)
 
 
+_NOMES_UNIDOS = Path(__file__).resolve().parents[1] / "nomes_unidos_dota.json"
+
+
+@functools.lru_cache(maxsize=4)
+def _ler_nomes_unidos(_caminho: str, _mtime: float) -> dict:
+    try:
+        return dict(json.loads(Path(_caminho).read_text(encoding="utf-8")).get("nomes") or {})
+    except (OSError, ValueError, AttributeError):
+        return {}
+
+
+def nomes_unidos() -> dict:
+    """{chave do outro nome: nome na base} dos times que o robo uniu (mesmo elenco, dois IDs).
+    21/12/2026: "Monaspa" e "V" sao o mesmo time; o historico estava junto, mas a tela nao conhecia o
+    segundo nome. Gerado por tools/nomes_unidos_dota.py; no LoL o arquivo nao existe."""
+    try:
+        return _ler_nomes_unidos(str(_NOMES_UNIDOS), _NOMES_UNIDOS.stat().st_mtime)
+    except OSError:
+        return {}
+
+
 def resolve_schedule_team(raw: str, teams_all: Iterable[str], aliases: dict[str, str]) -> Tuple[str, bool]:
     team = (raw or "").strip()
     teams = [str(v) for v in teams_all if str(v or "").strip()]
@@ -217,6 +238,14 @@ def resolve_schedule_team(raw: str, teams_all: Iterable[str], aliases: dict[str,
     for known in teams:
         if normalize_schedule_team_key(known) == key:
             return known, True
+    unido = str(nomes_unidos().get(key) or "")
+    if unido in teams:
+        return unido, True
+    # A Liquipedia poe o torneio no nome: "Stray Team (1win Streamers League)" (21/12/2026).
+    sem_torneio = re.sub(r"\s*\([^)]*\)\s*$", "", team).strip()
+    if sem_torneio and sem_torneio != team:
+        achado, ok = resolve_schedule_team(sem_torneio, teams, aliases)
+        return (achado, True) if ok else (team, False)
     # PREFIXO "TEAM" (27/10/2026): a casa diz "Liquid", "Spirit", "Yandex"; o CSV,
     # "Team Liquid"... Casa so se houver UMA opcao -- na duvida, nao chuta.
     alt = key[4:] if key.startswith("team") else "team" + key

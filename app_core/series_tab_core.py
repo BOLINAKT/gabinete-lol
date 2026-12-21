@@ -341,7 +341,7 @@ def render_series_tab(*, st: Any, ctx: Mapping[str, Any]) -> None:
         odds = {}
 
     merc = mercados_da_serie(p_serie_a, int(bo), nome_a, nome_b)
-    st.caption(f"{nome_a} x {nome_b} · BO{bo} · ★ = justa abaixo de {DESTAQUE:.2f}".replace(".", ",")
+    st.caption(f"{nome_a} x {nome_b} · BO{bo} · ★ = justa abaixo de " + f"{DESTAQUE:.2f}".replace(".", ",")
                + (" · forma do dia ligada (os mapas da série andam juntos)" if kappa_do_bo(bo) is not None else ""))
     for secao in ("Vencedor da série", "Handicap de mapas", "Placar exato", "Total de mapas"):
         render_tab_section(st, title=secao, subtitle="")

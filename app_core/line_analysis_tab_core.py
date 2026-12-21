@@ -426,9 +426,7 @@ def _render_v3_vencedor_subpanel(
         unsafe_allow_html=True,
     )
 
-    # ML probabilities chip (Mapa / MD3 / MD5) — uses session_state values
-    _render_ml_chip_vencedor(st=st, team_a=team_a, team_b=team_b,
-                               p_map=p_map, p_series=p_series)
+    # As odds de Mapa/MD3/MD5 ficam só na Visão Geral e em Series (21/12/2026: apareciam três vezes).
 
     # Map filter
     map_opts = ["Todos", "M1", "M2", "M3", "M4", "M5"]

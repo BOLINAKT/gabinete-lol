@@ -439,6 +439,8 @@ def _patch_streamlit_text_rendering() -> None:
                 if opts:
                     if not _contains_opt(opts, cur):
                         st.session_state[key] = _safe_default_from_options(opts, idx)
+                        # o valor ja foi pela sessao; com index= junto o Streamlit mostra um aviso amarelo
+                        kwargs.pop("index", None)
                 else:
                     # Empty dynamic selector: clear stale values so Streamlit does not try to serialize
                     # a session value that is no longer present in options.

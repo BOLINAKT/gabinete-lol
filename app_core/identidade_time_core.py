@@ -79,12 +79,18 @@ def mudanca(jogos: Sequence[Tuple[pd.Timestamp, FrozenSet[str]]]) -> Optional[Di
     dt_u, el = jogos[-1]
     ini, fim = dt_u - timedelta(days=JANELA[0]), dt_u - timedelta(days=JANELA[1])
     antes = set().union(*[e for d, e in jogos if ini <= d <= fim]) if any(ini <= d <= fim for d, _ in jogos) else None
+    comparado = None
     if antes is None:
-        return {"ultimo": dt_u, "elenco": el, "novos": {}, "base_ok": False}
+        # 21/12/2026: time que ficou parado tem jogo mais velho que a janela; dizer "sem jogos antes" era mentira
+        velhos = [(d, e) for d, e in jogos if d < ini][-20:]
+        if velhos:
+            antes, comparado = set().union(*[e for _, e in velhos]), velhos[-1][0]
+    if antes is None:
+        return {"ultimo": dt_u, "elenco": el, "novos": {}, "base_ok": False, "desde": jogos[0][0]}
     novos = {}
     for j in el - antes:
         novos[j] = min(d for d, e in jogos if j in e and d > fim)
-    return {"ultimo": dt_u, "elenco": el, "novos": novos, "base_ok": True}
+    return {"ultimo": dt_u, "elenco": el, "novos": novos, "base_ok": True, "comparado": comparado}
 
 
 def confere(contas: Sequence[str], elenco: FrozenSet[str]) -> Tuple[int, str]:
@@ -115,10 +121,12 @@ def texto_elenco(raiz: Path, esporte: str, times: Sequence[str]) -> List[Tuple[s
             out.append(("atencao", f"**{tm}**: sem escalação na base — não dá para confirmar o time pelos jogadores."))
             continue
         if not m["base_ok"]:
-            out.append(("ok", f"**{tm}**: elenco do último jogo ({m['ultimo']:%d/%m}); sem jogos antes para comparar."))
+            out.append(("ok", f"**{tm}**: time novo na base (primeiro jogo em {m['desde']:%d/%m}): ainda não dá para comparar elenco."))
             continue
         if not m["novos"]:
-            out.append(("ok", f"**{tm}**: ✅ mesmo elenco dos últimos meses (5 jogadores)."))
+            out.append(("ok", f"**{tm}**: ✅ mesmo elenco dos últimos meses (5 jogadores)."
+                        if m.get("comparado") is None else
+                        f"**{tm}**: ✅ mesmo elenco de antes da parada (até {m['comparado']:%d/%m})."))
             continue
         qs = ", ".join(f"{nomes.get(j, j)} (desde {d:%d/%m})" for j, d in sorted(m["novos"].items(), key=lambda x: x[1]))
         n = len(m["novos"])

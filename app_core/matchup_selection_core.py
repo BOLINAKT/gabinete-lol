@@ -11,11 +11,6 @@ import streamlit as st
 # outros hosts (o Gabinete Dota inclui BO2; o LoL segue 1/3/5).
 BO_OPTIONS: List[int] = [1, 3, 5]
 
-from app_core.agenda_coletada_core import (
-    ORIGEM_COLETADO as _ORIGEM_COLETADO,
-    ja_passou as _ja_passou,
-    rotulo_do_jogo as _rotulo_do_jogo,
-)
 from app_core.flow_runtime_core import (
     apply_flow_line_values,
     consume_pending_auto_analyze,
@@ -25,23 +20,9 @@ from app_core.flow_runtime_core import (
     set_flow_stage,
     set_lines_loaded_key,
     set_matchup_key,
-    set_pending_auto_analyze,
     set_pending_load,
 )
-from app_core.schedule_state_core import (
-    get_schedule_games,
-    get_schedule_line_fields,
-    get_schedule_line_inputs,
-    init_schedule_line_inputs,
-    resolve_schedule_line_hc_team,
-    save_schedule_games,
-)
-from app_core.stats_config import line_input_hints, line_key_by_label
-
-# Exemplos dos inputs de linha da Agenda (variante "agenda"; diverge da tela
-# principal de propósito). Fonte única: STATS_MARKET_CONFIG.input_hint_agenda —
-# mercado novo herda o placeholder sozinho.
-_LINE_INPUT_LABELS: Dict[str, str] = line_input_hints("agenda")
+from app_core.schedule_state_core import get_schedule_line_fields
 
 
 def _safe_rerun() -> None:
@@ -73,66 +54,6 @@ def set_pending_unresolved(session_state: Any, faltou: list) -> None:
         pass
 
 
-def _resolver_time_salvo(session_state: Any, cru: str, times: Sequence[str]) -> str:
-    """Nome guardado na agenda -> nome do CSV, ou "" quando nao da.
-
-    Usa o MESMO resolvedor da aba Jogos, com os apelidos que ele ja ensinou.
-    Antes daqui a comparacao era `nome in times` — exata, letra por letra —, e
-    qualquer diferenca de sufixo deixava o campo vazio sem avisar.
-    """
-    alvo = str(cru or "").strip()
-    if not alvo:
-        return ""
-    if alvo in times:
-        return alvo
-    try:
-        from pathlib import Path
-
-        from app_core.schedule_import_core import (
-            load_schedule_aliases,
-            resolve_schedule_team,
-        )
-        # Mesma raiz e mesmo arquivo de apelidos que a aba Jogos usa.
-        raiz = Path(__file__).resolve().parents[1]
-        apelidos = load_schedule_aliases(session_state, raiz / "user_team_aliases.json")
-        achado, ok = resolve_schedule_team(alvo, list(times), apelidos)
-        return str(achado) if ok else ""
-    except Exception:
-        return ""
-
-
-def _jogos_do_seletor(session_state: dict[str, Any]) -> tuple[list[dict[str, Any]],
-                                                              dict[str, Any]]:
-    """Os jogos salvos DELE mais os que o robo coletou, numa lista so.
-
-    ELE RELATOU com print (16/09/2026): abriu o seletor e so viu tres jogos de
-    15/05 -- os antigos dele. Os 15 do calendario nao estavam la, porque eu
-    tinha ligado a coleta a uma IMPORTACAO em outra aba: ir na aba Jogos,
-    "Trazer os jogos coletados", conferir, "Adicionar a agenda". Tres cliques.
-
-    Mas o pedido era: "esse jogos (agenda) e onde eu quero que fiquem os jogos
-    que voce pegar do calendario, PARA QUE EU NAO PRECISE FICAR INDO ATRAS DE
-    JOGOS". Coleta que exige ir atras dela nao resolve isso.
-
-    Se a leitura do arquivo falhar, a lista dele continua igual: este seletor
-    nunca fica pior do que ja era.
-    """
-    salvos = get_schedule_games(session_state)
-    salvos = salvos if isinstance(salvos, list) else []
-    try:
-        from pathlib import Path
-
-        from app_core.agenda_coletada_core import (
-            carregar_agenda_coletada,
-            juntar_para_escolher,
-        )
-        raiz = Path(__file__).resolve().parents[1]
-        coleta = carregar_agenda_coletada(raiz)
-        return juntar_para_escolher(salvos, coleta.get("jogos") or []), coleta
-    except Exception:
-        return list(salvos), {}
-
-
 def render_matchup_selection(
     session_state: dict[str, Any],
     *,
@@ -144,251 +65,7 @@ def render_matchup_selection(
     load_lines_for_matchup_fn: Callable[[str], Any],
     reset_flow_fn: Callable[..., Any],
 ) -> tuple[str, str, int]:
-    st.subheader("Time 1 - Time 2")
     st.subheader("Confronto")
-
-    if flow_stage == "select":
-        games, _coleta = _jogos_do_seletor(session_state)
-        if isinstance(games, list) and games:
-            with st.expander("Selecionar jogo salvo (Agenda)", expanded=False):
-                # JOGO QUE JA ACONTECEU SAI DA LISTA (16/09/2026).
-                #
-                # Ele reclamou duas vezes. Na primeira eu ORDENEI e marquei os
-                # antigos com "JA PASSOU"; ele olhou e disse "aqui, ainda esta
-                # o mesmo". Estava certo: marcar nao resolve. Nao existe nada
-                # a fazer com um jogo de quatro meses atras numa tela de
-                # escolher confronto para apostar -- ele so ocupa espaco na
-                # frente dos jogos de amanha.
-                #
-                # ESCONDIDO, NUNCA APAGADO: sao jogos DELE, e podem ter linha
-                # digitada junto. O interruptor traz de volta, e a contagem
-                # diz que existem -- sumir em silencio seria trocar um
-                # incomodo por uma duvida.
-                _passados = [g for g in games if _ja_passou(g)]
-                _ver_passados = False
-                if _passados:
-                    _ver_passados = bool(st.checkbox(
-                        "Mostrar tambem os {} jogo(s) que ja aconteceram".format(
-                            len(_passados)),
-                        value=False,
-                        key="main_saved_game_ver_passados",
-                    ))
-                if not _ver_passados:
-                    games = [g for g in games if not _ja_passou(g)]
-
-                labels: list[str] = [_rotulo_do_jogo(g) for g in games]
-                _n_coletados = sum(
-                    1 for g in games
-                    if str(g.get("origem") or "") == _ORIGEM_COLETADO)
-                # A IDADE DA COLETA, aqui, porque e AQUI que os jogos
-                # aparecem agora. Ela vivia no painel de importacao; quando
-                # esse painel encolheu (16/09/2026, a pedido dele), o aviso
-                # sumiu junto -- e sem ele uma coleta travada oferece os jogos
-                # de ontem com toda a confianca do mundo. O sintoma apareceria
-                # como "esse jogo nao existe", que nao aponta para a causa.
-                _idade = _coleta.get("idade_horas")
-                if _n_coletados:
-                    _selo = ("coletados ha {:.0f}h".format(_idade)
-                             if isinstance(_idade, (int, float))
-                             else "sem data de coleta")
-                    st.caption(
-                        "{} jogo(s) vieram do calendario sozinhos ({}), "
-                        "marcados com **do calendario**. Nao precisa importar "
-                        "nada.".format(_n_coletados, _selo))
-                if isinstance(_idade, (int, float)) and _idade > 24.0:
-                    st.warning(
-                        "A coleta do calendario tem {:.0f} horas. O robo roda "
-                        "de 3 em 3 -- se esta velha, alguma corrida falhou, e "
-                        "pode faltar jogo novo aqui.".format(_idade))
-                elif _coleta.get("motivo"):
-                    st.caption("Calendario indisponivel: {}".format(_coleta["motivo"]))
-                if not labels:
-                    st.caption("Nenhum jogo por vir na lista.")
-
-                # A lista encolhe quando os antigos somem. Um indice guardado
-                # de antes apontaria para fora dela -- e o Streamlit estoura
-                # quando o valor salvo nao esta mais entre as opcoes.
-                _guardado = session_state.get("main_saved_game_idx")
-                try:
-                    if int(_guardado) >= len(labels):
-                        session_state["main_saved_game_idx"] = -1
-                except (TypeError, ValueError):
-                    pass
-
-                pick = st.selectbox(
-                    "Jogo salvo",
-                    options=[-1, *list(range(len(labels)))],
-                    key="main_saved_game_idx",
-                    format_func=lambda x: "Selecione ..." if int(x) == -1 else labels[int(x)],
-                )
-                bcols = st.columns([1, 2])
-                with bcols[0]:
-                    do_pick = st.button(
-                        "Usar este jogo",
-                        type="primary",
-                        width="stretch",
-                        disabled=(int(pick) == -1),
-                        key="main_saved_game_use",
-                    )
-                with bcols[1]:
-                    st.caption("Dica: se o nome do time não bater com o CSV, use a aba **Jogos** para resolver/editar o texto.")
-
-                if int(pick) >= 0:
-                    try:
-                        selected_game = games[int(pick)]
-                    except Exception:
-                        selected_game = None
-
-                    if isinstance(selected_game, dict):
-                        team_a_sel = str(selected_game.get("teamA", "") or "").strip()
-                        team_b_sel = str(selected_game.get("teamB", "") or "").strip()
-                        bo_sel = int(selected_game.get("bo", 3) or 3) if str(selected_game.get("bo", "")).strip() else 3
-
-                        lines_saved = selected_game.get("lines_saved")
-                        if not isinstance(lines_saved, dict):
-                            lines_saved = {}
-
-                        with st.expander("Linhas deste jogo (opcional) — salvar e/ou analisar", expanded=False):
-                            prefix = f"ag_lines_{int(pick)}_"
-                            fields = list(get_schedule_line_fields())
-                            init_schedule_line_inputs(session_state, prefix, lines_saved, fields=tuple(fields))
-
-                            st.markdown("**Mercados principais**")
-                            line_cols = st.columns(3)
-                            for idx, (market_label, line_key) in enumerate(line_key_by_label().items()):
-                                with line_cols[(idx // 2) % 3]:
-                                    st.text_input(
-                                        _LINE_INPUT_LABELS.get(line_key, market_label),
-                                        key=prefix + line_key,
-                                    )
-
-                            with st.expander("Extras (opcional)", expanded=False):
-                                st.text_input(f"Total Kills {team_a_sel or 'Time 1'} (ex: 16.5)", key=prefix + "teamA_kills_line_text")
-                                st.text_input(f"Total Kills {team_b_sel or 'Time 2'} (ex: 15.5)", key=prefix + "teamB_kills_line_text")
-
-                                st.caption("Handicap: interpreta como (métrica_for + handicap) > métrica_against (sem push; use .5).")
-                                if team_a_sel and team_b_sel:
-                                    _cur, hc_opts = resolve_schedule_line_hc_team(
-                                        session_state,
-                                        prefix,
-                                        team_a=team_a_sel,
-                                        team_b=team_b_sel,
-                                    )
-                                    st.selectbox(
-                                        "Handicap Kills — Time",
-                                        options=hc_opts,
-                                        key=prefix + "hc_kills_team",
-                                    )
-                                    hc_team, _ = resolve_schedule_line_hc_team(
-                                        session_state,
-                                        prefix,
-                                        team_a=team_a_sel,
-                                        team_b=team_b_sel,
-                                        write_back=False,
-                                    )
-                                else:
-                                    hc_team = team_a_sel or team_b_sel
-
-                                st.text_input(f"HC Kills ({hc_team or 'Time'}) (ex: -2.5)", key=prefix + "hc_kills_text")
-                                st.text_input(f"HC Torres ({team_a_sel or 'Time 1'}) (ex: -3.5)", key=prefix + "hc_towers_text")
-                                st.text_input(f"HC Dragões ({team_a_sel or 'Time 1'}) (ex: -1.5)", key=prefix + "hc_dragons_text")
-                                st.text_input("Linha Kills (para ML + Totais)", key=prefix + "combo_kills_text")
-                                st.text_input("Linha Tempo (para ML + Totais)", key=prefix + "combo_time_text")
-
-                            s1, s2 = st.columns(2)
-                            with s1:
-                                save_lines = st.button("Salvar linhas", width="stretch", key=f"ag_save_lines_{int(pick)}")
-                            with s2:
-                                analyze = st.button(
-                                    "Analisar confronto",
-                                    type="primary",
-                                    width="stretch",
-                                    key=f"ag_analyze_{int(pick)}",
-                                )
-
-                            if save_lines or analyze:
-                                line_values = get_schedule_line_inputs(session_state, prefix, fields=tuple(fields))
-                                try:
-                                    games[int(pick)]["lines_saved"] = line_values
-                                    save_schedule_games(session_state, games)
-                                except Exception:
-                                    pass
-
-                                if save_lines:
-                                    st.success("Linhas salvas para este jogo.")
-                                    _safe_rerun()
-
-                                if analyze:
-                                    set_pending_load(
-                                        session_state,
-                                        {
-                                            "_reset_flow": True,
-                                            "teamA": team_a_sel if team_a_sel in teams else "",
-                                            "teamB": team_b_sel if team_b_sel in teams else "",
-                                            "bo": bo_sel,
-                                        },
-                                    )
-                                    set_pending_auto_analyze(session_state, {"lines": line_values})
-                                    _safe_rerun()
-
-                if do_pick and int(pick) >= 0:
-                    try:
-                        game = games[int(pick)]
-                        prefix = f"ag_lines_{int(pick)}_"
-                        current_line_values = get_schedule_line_inputs(session_state, prefix, fields=tuple(get_schedule_line_fields()))
-                        if isinstance(game, dict):
-                            game["lines_saved"] = dict(current_line_values)
-                            save_schedule_games(session_state, games)
-                        payload = {"_reset_flow": True}
-                        # NOME EXATO NAO BASTA (defeito relatado por ele em
-                        # 15/09/2026). A agenda dele tinha "Barczaca Esports" e
-                        # o CSV tem "Barczaca Esports by Yumisu" — o campo
-                        # Time 1 ficava vazio, EM SILENCIO, e ele so via que
-                        # nada aconteceu.
-                        #
-                        # O resolvedor com apelidos aprendidos ja existia no
-                        # projeto (e a mesma coisa que a aba Jogos usa ao
-                        # importar); aqui ele nunca tinha sido chamado.
-                        _res_a = _resolver_time_salvo(session_state, str(game.get("teamA", "")), teams)
-                        _res_b = _resolver_time_salvo(session_state, str(game.get("teamB", "")), teams)
-                        # UM LADO CASOU E O OUTRO NAO (23/09/2026): tenta o
-                        # outro pela liga do que casou. Regra medida em 52
-                        # apelidos dele -- 36 certos, 16 deixados para ele,
-                        # nenhum errado. O que ela decidir aparece na tela
-                        # como decidido por ela; so vira apelido se ele
-                        # confirmar. Ver app_core/casar_time_core.py.
-                        _automaticos = []
-                        try:
-                            from app_core.casar_time_core import completar_par
-                            _res_a, _res_b, _automaticos = completar_par(
-                                game.get("teamA", ""), _res_a, game.get("teamB", ""), _res_b,
-                                list(teams), session_state.get("_ligas_por_time") or {},
-                                session_state.get("_ultimo_jogo_por_time") or {})
-                        except Exception:
-                            _automaticos = []
-                        session_state["_casados_sozinhos"] = list(_automaticos)
-                        if _res_a:
-                            payload["teamA"] = _res_a
-                        if _res_b:
-                            payload["teamB"] = _res_b
-                        # O que NAO resolveu fica dito, com o palpite. Campo
-                        # vazio sem explicacao e o pior desfecho: parece que o
-                        # botao nao funcionou.
-                        _faltou = [(rot, str(game.get(ch, "") or ""))
-                                   for rot, ch, r in (("Time 1", "teamA", _res_a),
-                                                      ("Time 2", "teamB", _res_b))
-                                   if not r and str(game.get(ch, "") or "").strip()]
-                        if _faltou:
-                            set_pending_unresolved(session_state, _faltou)
-                        session_state["_agenda_liga_do_jogo"] = str(game.get("league", "") or "").strip()
-                        if str(game.get("bo")) in {str(x) for x in BO_OPTIONS}:
-                            payload["bo"] = int(game.get("bo"))
-                        if isinstance(game, dict) and isinstance(game.get("lines_saved"), dict):
-                            payload["_flow_line_values"] = dict(game.get("lines_saved") or {})
-                        set_pending_load(session_state, payload)
-                        _safe_rerun()
-                    except Exception:
-                        pass
 
     locked = flow_stage in ("lines", "results")
     ensure_matchup_selection_state(session_state)
@@ -437,7 +114,9 @@ def render_matchup_selection(
         else:
             st.error("Apelido salvo SO nesta sessao -- o envio ao GitHub falhou: {}. "
                      "Confira os Secrets do app (GABINETE_GH_TOKEN, GABINETE_GH_REPO).".format(_envio.get("msg")))
-    _nao_casou = session_state.get(_CHAVE_NAO_RESOLVIDOS) or []
+    # campo que ele ja preencheu a mao nas caixas nao continua avisando "ficou vazio"
+    _nao_casou = [x for x in session_state.get(_CHAVE_NAO_RESOLVIDOS) or []
+                  if not session_state.get("teamA" if x[0] == "Time 1" else "teamB")]
     if _nao_casou:
         from pathlib import Path as _Path
 

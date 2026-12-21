@@ -77,7 +77,7 @@ def _render_matchup_pool_block(
             render_tab_section(
                 st,
                 title=f"Pool do confronto — {ta} × {tb}",
-                subtitle=f"O que cada time joga ({'temporada ' + str(year) if year else 'todo o CSV'}) × tier do patch atual (aba Meta). Leitura descritiva — não mexe em odd.",
+                subtitle=f"O que cada time joga ({'temporada ' + str(year) if year else 'todo o CSV'}) × tier do patch atual. Leitura descritiva — não mexe em odd.",
             )
             c1, c2 = st.columns(2)
             for col, tm in ((c1, ta), (c2, tb)):

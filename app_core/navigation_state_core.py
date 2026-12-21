@@ -6,10 +6,14 @@ from typing import Any, MutableMapping
 
 DEFAULT_NAV_MAIN = "Plays"
 DEFAULT_UI_PAGE_MODE = "Fluxo R\u00e1pido"
-# Live-Bet foi FUNDIDA na página Radar (2026-07-04, pedido do usuário):
-# entre-mapas e durante-o-mapa agora vivem lá. Navegações antigas pra
-# "Live-Bet" caem no Radar (ver resolve_nav_page).
-TOP_NAV_OPTIONS = ("Plays", "SUPER-LIVE", "Radar", "Meta", "Tecnico")
+# 21/12/2026 (ele: "será que isso é mesmo necessário?"): Radar e Meta saíram. O pós-draft e o ao vivo do
+# Radar são do SUPER-LIVE (medido), e o tier de campeão está na aba Campeões do confronto.
+TOP_NAV_OPTIONS = ("Plays", "SUPER-LIVE", "Tecnico")
+
+
+def opcoes_de_pagina(so_visualizacao: bool) -> tuple:
+    """No site (so visualizacao) quem treina e o robo: a pagina Tecnico so existe no PC."""
+    return tuple(o for o in TOP_NAV_OPTIONS if not (so_visualizacao and o == "Tecnico"))
 
 
 def get_nav_pending(session_state: MutableMapping[str, Any]) -> str:
@@ -95,9 +99,9 @@ def set_dismiss_update_banner(session_state: MutableMapping[str, Any], value: An
 def resolve_nav_page(session_state: MutableMapping[str, Any]) -> str:
     pending = consume_nav_pending(session_state)
     if pending:
-        if pending == "Live-Bet":
-            pending = "Radar"  # página fundida no Radar
-        if pending in {"Plays", "SUPER-LIVE", "Radar", "Meta", "Tecnico"}:
+        if pending in {"Live-Bet", "Radar"}:
+            pending = "SUPER-LIVE"  # e la que ficou o ao vivo
+        if pending in TOP_NAV_OPTIONS:
             set_nav_main(session_state, pending)
         else:
             set_nav_main(session_state, "Plays")
@@ -106,6 +110,6 @@ def resolve_nav_page(session_state: MutableMapping[str, Any]) -> str:
     _cur = str(get_nav_main(session_state, "Plays") or "").strip()
     if _cur == "Calibracoes":
         set_nav_main(session_state, "Tecnico")
-    elif _cur == "Live-Bet":
-        set_nav_main(session_state, "Radar")
+    elif _cur in {"Live-Bet", "Radar"}:
+        set_nav_main(session_state, "SUPER-LIVE")
     return normalize_nav_main(get_nav_main(session_state, "Plays"))

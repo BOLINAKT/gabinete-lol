@@ -74,7 +74,7 @@ def aplicar_no_confronto(st: Any, raiz: Any, time_a: str, time_b: str, p_map: fl
     r = ajustar(p_map, time_a, time_b, carregar(raiz))
     st.session_state["_forma_recente_info"] = r
     if r["motivo"]:
-        if r["motivo"] != "sem p do mapa":
+        if r["motivo"] != "sem p do mapa" and not str(r["motivo"]).startswith("desligada"):
             st.caption(f"Forma recente: {r['motivo']}; preço sem esse ajuste.")
         return p_map, p_series
     try:

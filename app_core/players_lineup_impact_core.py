@@ -146,7 +146,10 @@ def latest_lineup_names(
         return []
     if "date" in d.columns:
         d = d.sort_values("date")
-    d["pos_norm"] = d.get("pos", "").apply(norm_pos_fn)
+    # 21/12/2026: o normalizador do app devolve Top/Jungle/Mid/ADC/Support e a busca era por
+    # top/jng/mid/bot/sup: nunca casava, e a tela dizia "sem lineup" para todo time.
+    d["pos_norm"] = d.get("pos", "").apply(norm_pos_fn).astype(str).str.lower().replace(
+        {"jungle": "jng", "adc": "bot", "support": "sup"})
     out: list[str] = []
     for pos in ["top", "jng", "mid", "bot", "sup"]:
         sub = d[d["pos_norm"] == pos].copy()

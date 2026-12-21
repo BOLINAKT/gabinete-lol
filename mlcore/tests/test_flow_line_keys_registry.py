@@ -153,9 +153,9 @@ class TestFlowLineKeysRegistry(unittest.TestCase):
         from app_core.analysis_runtime_state_core import _LINE_KEYS
         self.assertEqual(tuple(_LINE_KEYS), _EXPECTED_ANALYSIS_LINE_KEYS)
 
-    def test_agenda_input_labels_cover_all_core_keys(self) -> None:
-        from app_core.matchup_selection_core import _LINE_INPUT_LABELS
-        self.assertEqual(_LINE_INPUT_LABELS, _EXPECTED_AGENDA_INPUT_LABELS)
+    def test_input_labels_cover_all_core_keys(self) -> None:
+        from app_core.stats_config import line_input_hints
+        self.assertEqual(set(line_input_hints("main")), set(_EXPECTED_AGENDA_INPUT_LABELS))
 
     def _capture_seed_args(self, fn, **kwargs):
         captured = []

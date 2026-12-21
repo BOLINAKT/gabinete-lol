@@ -30,7 +30,8 @@ class TestEventoInternacional(unittest.TestCase):
     def test_a_tela_usa_a_regra(self):
         fonte = inspect.getsource(sel)
         self.assertIn("eh_evento_internacional(_liga_agenda, _ligas)", fonte)
-        self.assertIn('session_state["_agenda_liga_do_jogo"]', fonte)
+        from app_core import gaveta_jogos_core as gav
+        self.assertIn('session_state["_agenda_liga_do_jogo"]', inspect.getsource(gav.abrir_jogo_da_lista))
 
 
 if __name__ == "__main__":

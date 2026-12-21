@@ -95,70 +95,6 @@ def _subhead(st: Any, title: str) -> None:
     )
 
 
-def _render_players_result_card(
-    st: Any, *, team_a: str, team_b: str, odd_a: float, odd_b: float, p_team_a: float,
-    p_players_raw: float, p_team_ref: float, w_players: float,
-    n_team_eff: float, n_players_eff: float, format_num_fn: Any, format_pct_fn: Any,
-) -> None:
-    """Headline output: two odd cards colored by win probability + a blend breakdown.
-
-    Replaces the old plain-markdown line + two raw dataframes so the main result
-    reads at a glance instead of as crude text.
-    """
-    pa = float(max(0.0, min(1.0, p_team_a))) * 100.0
-    pb = 100.0 - pa
-    col_a = TONE_HTML_COLOR.get({"elite": "good", "green": "good", "yellow": "warn", "red": "bad", "neutral": "neutral"}[tone_for_pct(pa)], "#fff")
-    col_b = TONE_HTML_COLOR.get({"elite": "good", "green": "good", "yellow": "warn", "red": "bad", "neutral": "neutral"}[tone_for_pct(pb)], "#fff")
-
-    def _odd_card(team: str, odd: float, pct: float, color: str) -> str:
-        return (
-            "<div style='flex:1;border:1px solid rgba(45,170,196,0.35);border-radius:10px;"
-            "padding:12px 14px;background:rgba(45,170,196,0.06);text-align:center;'>"
-            f"<div style='display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:6px;'>"
-            f"{team_badge_html(team, size=34)}"
-            f"<span style='font-weight:700;font-size:1.02em;'>{team}</span></div>"
-            f"<div style='font-size:2.0em;font-weight:800;color:{color};line-height:1;'>{format_num_fn(odd, 2)}</div>"
-            f"<div style='opacity:0.7;font-size:0.85em;margin-top:4px;'>{pct:.0f}% de vitória</div>"
-            "</div>"
-        )
-
-    cyan_section_header(st, "E se os players pesassem? (simulação — NÃO é a odd do modelo)")
-    st.caption(
-        "⚠️ Esta odd **não sai do modelo que você aposta**. Ela mistura a probabilidade "
-        "do time com um rating de player que é `logit(vitórias/jogos)` — ou seja, a taxa "
-        "de vitória do TIME colada em cada jogador (todo mundo do Gen.G dá o mesmo número). "
-        "Medido na season inteira, o peso ótimo da camada de players é **0,00**: o modelo "
-        "já absorveu esse sinal pelo time. Use os blocos abaixo como leitura descritiva "
-        "(quem joga, em que nível) — a odd de apostar é a da Visão Geral."
-    )
-    st.markdown(
-        "<div style='display:flex;gap:12px;margin:8px 0 6px;'>"
-        + _odd_card(str(team_a), odd_a, pa, col_a)
-        + _odd_card(str(team_b), odd_b, pb, col_b)
-        + "</div>",
-        unsafe_allow_html=True,
-    )
-
-    def _chip(label: str, value: str) -> str:
-        return (
-            "<span style='display:inline-block;background:rgba(45,170,196,0.10);border-radius:6px;"
-            "padding:3px 9px;margin:2px 4px 2px 0;font-size:0.86em;'>"
-            f"<span style='opacity:0.6;'>{label}</span> <b>{value}</b></span>"
-        )
-
-    st.markdown(
-        "<div style='margin:2px 0 4px;'>"
-        + _chip("Players", format_pct_fn(p_players_raw))
-        + _chip("Time (ML)", format_pct_fn(p_team_ref))
-        + _chip("Blend", format_pct_fn(p_team_a))
-        + _chip("Peso players", f"{format_num_fn(100.0 * w_players, 0)}%")
-        + _chip("n_time", format_num_fn(n_team_eff, 1))
-        + _chip("n_players", format_num_fn(n_players_eff, 1))
-        + "</div>",
-        unsafe_allow_html=True,
-    )
-
-
 def _team_rating(
     *,
     by_player: pd.DataFrame,
@@ -819,58 +755,12 @@ def render_players_tab(*, st: Any, ctx: Mapping[str, Any]) -> None:
     by_player["p_smooth"] = (by_player["wins"] + 2.0) / (by_player["games"] + 4.0)
     by_player["rating"] = np.log(by_player["p_smooth"] / (1.0 - by_player["p_smooth"]))
 
-    vocab = sorted([x for x in by_player["player"].fillna("").astype(str).unique().tolist() if x])
-    vocab_a = sorted([x for x in _team_rows(dfb, team_a)["player"].fillna("").astype(str).unique().tolist() if x])
-    vocab_b = sorted([x for x in _team_rows(dfb, team_b)["player"].fillna("").astype(str).unique().tolist() if x])
-    if not vocab_a:
-        vocab_a = vocab
-    if not vocab_b:
-        vocab_b = vocab
-
-    render_tab_section(st, title="Cole os players", subtitle="Cole os nomes por time ou use o autofill do lineup mais recente.")
-    st.caption("Um por linha. O matching é fuzzy (se errar um pouco o nome, ele sugere).")
-    a0, a1 = st.columns([1.4, 2.6])
-    with a0:
-        if st.button("Auto-preencher players dos times", key="pl_autofill_players"):
-            auto_a = latest_lineup_names_fn(df_in=dfb, team_name=team_a, norm_pos_fn=norm_pos_fn)
-            auto_b = latest_lineup_names_fn(df_in=dfb, team_name=team_b, norm_pos_fn=norm_pos_fn)
-            apply_players_autofill_state_fn(session_state, team_a_players=auto_a, team_b_players=auto_b)
-            try:
-                st.rerun()
-            except Exception:
-                st.experimental_rerun()
-    with a1:
-        st.caption("Preenche Top/JG/Mid/ADC/Sup com o lineup mais recente encontrado no recorte atual.")
-
-    ensure_players_text_state_fn(session_state)
-    players_a = parse_players_text_fn(session_state.get("pl_txtA_applied", ""))
-    players_b = parse_players_text_fn(session_state.get("pl_txtB_applied", ""))
-    resolved_a, notes_a = resolve_players_fn(
-        names=players_a,
-        vocab=vocab_a,
-        fuzzy_match_fn=lambda nm, vv, c: fuzzy_match_one_fn(nm, vv, cutoff=c),
-        cutoff=0.6,
-    )
-    resolved_b, notes_b = resolve_players_fn(
-        names=players_b,
-        vocab=vocab_b,
-        fuzzy_match_fn=lambda nm, vv, c: fuzzy_match_one_fn(nm, vv, cutoff=c),
-        cutoff=0.6,
-    )
-    resolved_a_view = resolved_a if resolved_a else players_a
-    resolved_b_view = resolved_b if resolved_b else players_b
-
-    if notes_a or notes_b:
-        with st.expander("Ver matching / sugestões", expanded=False):
-            if notes_a:
-                st.markdown("**Time A**")
-                st.write(notes_a)
-            if notes_b:
-                st.markdown("**Time B**")
-                st.write(notes_b)
-
-    tr_a, df_a = _team_rating(by_player=by_player, players=resolved_a, format_num_fn=format_num_fn)
-    tr_b, df_b = _team_rating(by_player=by_player, players=resolved_b, format_num_fn=format_num_fn)
+    # 21/12/2026: saíram a caixa "Cole os players" (a escalação já vem pronta) e a odd simulada
+    # "E se os players pesassem?" (peso medido: 0,00; era um segundo preço, errado, na mesma tela).
+    nomes_a = [p for _, p in _lineup_do_lab(st, team_a, dfb, norm_pos_fn)]
+    nomes_b = [p for _, p in _lineup_do_lab(st, team_b, dfb, norm_pos_fn)]
+    tr_a, df_a = _team_rating(by_player=by_player, players=nomes_a, format_num_fn=format_num_fn)
+    tr_b, df_b = _team_rating(by_player=by_player, players=nomes_b, format_num_fn=format_num_fn)
 
     p_players_raw = _sigmoid(tr_a - tr_b)
     p_team_ref = state_get_float_fn(session_state, "_p_map_used", float("nan"))
@@ -901,17 +791,6 @@ def render_players_tab(*, st: Any, ctx: Mapping[str, Any]) -> None:
         **_fuse_kwargs,
     )
     p_team_a = float(max(0.02, min(0.98, float(fused.get("p_fused", p_team_ref)))))
-    w_players = float(fused.get("w_players", float("nan")))
-    odd_a = odd_from_prob_fn(p_team_a)
-    odd_b = odd_from_prob_fn(1.0 - p_team_a)
-
-    _render_players_result_card(
-        st, team_a=team_a, team_b=team_b, odd_a=odd_a, odd_b=odd_b, p_team_a=p_team_a,
-        p_players_raw=p_players_raw, p_team_ref=p_team_ref, w_players=w_players,
-        n_team_eff=n_team_eff, n_players_eff=n_players_eff,
-        format_num_fn=format_num_fn, format_pct_fn=format_pct_fn,
-    )
-
     try:
         _render_roster_lab(
             st=st, team_a=team_a, team_b=team_b,
@@ -955,21 +834,6 @@ def render_players_tab(*, st: Any, ctx: Mapping[str, Any]) -> None:
             f"({type(_props_exc).__name__}: {_props_exc}). O resto da aba segue normal."
         )
 
-    with st.expander("Detalhe por jogador (ratings)", expanded=False):
-        cta, ctb = st.columns(2)
-        with cta:
-            st.markdown(f"**{team_a}**")
-            if df_a.empty:
-                st.info("Nenhum player reconhecido na base.")
-            else:
-                st.dataframe(df_a, width="stretch", hide_index=True)
-        with ctb:
-            st.markdown(f"**{team_b}**")
-            if df_b.empty:
-                st.info("Nenhum player reconhecido na base.")
-            else:
-                st.dataframe(df_b, width="stretch", hide_index=True)
-
     # ---- Linhas de player · ajuste por força do adversário (pedido dele 24/07) ----
     # Dor: "a linha bate mas só vs times fracos (stomp)". Mostra a média K/D/A
     # contra times do NÍVEL do adversário de hoje vs a média geral (inflada).
@@ -981,8 +845,8 @@ def render_players_tab(*, st: Any, ctx: Mapping[str, Any]) -> None:
     )
     st.caption("Números: **nível de hoje / geral**. Vermelho = geral inflada (cai contra o nível de hoje); verde = sobe.")
     _pc = st.columns(2)
-    for _c, _team, _opp, _players in ((_pc[0], team_a, team_b, resolved_a_view),
-                                      (_pc[1], team_b, team_a, resolved_b_view)):
+    for _c, _team, _opp, _players in ((_pc[0], team_a, team_b, nomes_a),
+                                      (_pc[1], team_b, team_a, nomes_b)):
         with _c:
             _rows = player_lines_opp_split(dfb, list(_players), _team, _opp)
             _lvl = _rows[0]["today_bucket"] if _rows else "?"
