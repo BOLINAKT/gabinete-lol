@@ -2747,7 +2747,14 @@ if _page_mode_now in ("Fluxo R\u00e1pido", "Mercados"):
 # Dedupe final por rótulo canônico (evita variantes quebradas/duplicadas no topo).
 _active_tabs = _canonicalize_tab_labels(_active_tabs, _TAB_ALL)
 
-tab_refs = {n: t for n, t in zip(_active_tabs, st.tabs(_active_tabs))}
+# 22/12/2026: ABAS SOB DEMANDA (Streamlit 1.55+). Antes cada clique recalculava as 13 abas (~5,4 s no T1 x Gen.G;
+# Jogadores 2,0 s e Analise de Linha 2,0 s). Agora so a aba aberta e a Visao Geral (que grava a chance do
+# confronto que as outras leem) sao calculadas. Streamlit antigo (sem `on_change`): todas, como antes.
+try:
+    _abas_main = st.tabs(_active_tabs, key="abas_principais", on_change="rerun")
+except TypeError:
+    _abas_main = st.tabs(_active_tabs)
+tab_refs = {n: t for n, t in zip(_active_tabs, _abas_main)}
 
 # ISOLAMENTO DE FALHA POR ABA — zerado uma vez, aqui, antes de qualquer aba.
 # Em 13/09/2026 o site inteiro caiu porque UMA aba recebeu um argumento que a
@@ -2768,7 +2775,7 @@ _desenhar_aba(st, tab_refs.get(_TAB_PARAMS), _TAB_PARAMS, lambda: _render_params
 _desenhar_aba(st, tab_refs.get(_TAB_VISAO), _TAB_VISAO, lambda: _render_visao_tab(
     st=st, ctx=_build_render_ctx(
         globals(), renderer_source=_inspect.getsource(_render_visao_tab),
-        renderer_name="render_visao_tab")))
+        renderer_name="render_visao_tab")), sempre=True)
 
 _desenhar_aba(st, tab_refs.get(_TAB_CONS), _TAB_CONS, lambda: _render_consistencia_tab(
     st=st, ctx=_build_render_ctx(

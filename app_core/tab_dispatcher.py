@@ -158,7 +158,7 @@ def _registrar_falha(st: Any, tab_name: str, erro: BaseException) -> None:
 
 
 def desenhar_aba(st: Any, tab_ref: Any, tab_name: str,
-                 render_fn: Callable[[], None] | None) -> bool:
+                 render_fn: Callable[[], None] | None, sempre: bool = False) -> bool:
     """Desenha UMA aba sem deixar a falha dela chegar no resto da pagina.
 
     Devolve True se desenhou inteira. Vale para as tabs principais tambem —
@@ -171,6 +171,10 @@ def desenhar_aba(st: Any, tab_ref: Any, tab_name: str,
     qualquer botao que recarrega a pagina.
     """
     if tab_ref is None or render_fn is None:
+        return False
+    # 22/12/2026: aba FECHADA (Streamlit 1.55+, st.tabs com on_change) nao e calculada; `sempre` e para a aba
+    # que grava estado que as outras leem (Visao Geral). Streamlit antigo: `open` nao existe -> desenha.
+    if getattr(tab_ref, "open", None) is False and not sempre:
         return False
     with tab_ref:
         try:

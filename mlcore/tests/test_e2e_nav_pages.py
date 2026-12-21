@@ -23,7 +23,7 @@ import sys
 page = sys.argv[1]
 from streamlit.testing.v1 import AppTest
 
-at = AppTest.from_file("plays_app.py", default_timeout=900)
+at = AppTest.from_file(str(__import__("pathlib").Path("plays_app.py").resolve()), default_timeout=900)
 at.run()
 entrar = [b for b in at.button if b.label == "Entrar no app"]
 if entrar:
