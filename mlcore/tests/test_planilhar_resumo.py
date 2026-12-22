@@ -116,6 +116,123 @@ class TestCampoCasa(unittest.TestCase):
             M.casas_das_planilhas = orig
 
 
+class _ScriptFalso:
+    """Imita o script da planilha (fila nas Propriedades + lancar) para os testes da fila."""
+    def __init__(self, velho=False, falha=()):
+        self.fila, self.lancadas, self.velho, self.falha, self.pedidos = {}, {}, velho, set(falha), []
+
+    def __call__(self, url, corpo, tempo=0):
+        a = corpo["acao"]
+        self.pedidos.append((url, a))
+        if self.velho or a == "lancar":
+            if url in self.falha:
+                return {"ok": False, "erro": "Exception: tempo"}
+            feitos = []
+            for l in corpo.get("linhas") or []:
+                ja = self.lancadas.setdefault(url, [])
+                rep = l in ja
+                if not rep:
+                    ja.append(l)
+                feitos.append({"ok": not rep, "repetida": rep, "aba": "01", "linha": 8})
+            return {"ok": True, "planilha": url, "feitos": feitos}
+        if a == "fila_por":
+            self.fila[corpo["item"]["id"]] = corpo["item"]
+        elif a == "fila_tirar":
+            for i in corpo["ids"]:
+                self.fila.pop(i, None)
+        return {"ok": True, "fila": len(self.fila), "itens": sorted(self.fila.values(), key=lambda i: i["quando"])}
+
+
+class TestFila(unittest.TestCase):
+    URLS = {"VIP": "v", "Pessoal": "p", "Free": "f"}
+
+    def _l(self, odd, esporte="LOL"):
+        return {"A": "2027-01-15", "B": esporte, "C": "LEC", "D": "Team Vitality", "E": "GiantX", "F": "Mapa 1",
+                "H": "Over Torre", "I": 11.5, "J": "", "O": "Pré", "T": odd, "Z": "Stake"}
+
+    def test_fila_mora_na_pessoal_e_nao_duplica(self):
+        sf = _ScriptFalso()
+        self.assertEqual(P.hospede_da_fila(self.URLS), "Pessoal")
+        self.assertEqual(P.hospede_da_fila({"Free": "f"}), "Free")
+        r1 = P.por_na_fila(self._l(1.83), ["VIP", "Free"], self.URLS, "s", agora="1", enviar_fn=sf)
+        r2 = P.por_na_fila(self._l(1.83), ["Free", "VIP"], self.URLS, "s", agora="2", enviar_fn=sf)
+        self.assertTrue(r1["ok"])
+        self.assertEqual(r1["item"]["id"], r2["item"]["id"])   # mesma aposta, mesmos destinos
+        self.assertEqual(len(sf.fila), 1)
+        self.assertEqual({u for u, _ in sf.pedidos}, {"p"})
+
+    def test_script_antigo_avisa_em_vez_de_fingir_ok(self):
+        sf = _ScriptFalso(velho=True)
+        r = P.por_na_fila(self._l(1.83), ["VIP"], self.URLS, "s", enviar_fn=sf)
+        self.assertFalse(r["ok"])
+        self.assertIn("Nova versão", r["erro"])
+        self.assertFalse(P.ler_fila(self.URLS, "s", enviar_fn=sf)["ok"])
+
+    def test_lancar_tudo_lol_e_dota_um_post_por_planilha(self):
+        sf = _ScriptFalso()
+        P.por_na_fila(self._l(1.83), ["VIP", "Free"], self.URLS, "s", agora="1", enviar_fn=sf)
+        P.por_na_fila(self._l(2.10, "DOTA2"), ["VIP"], self.URLS, "s", agora="2", enviar_fn=sf)
+        itens = P.ler_fila(self.URLS, "s", enviar_fn=sf)["itens"]
+        sf.pedidos.clear()
+        res = P.lancar_fila(itens, self.URLS, "s", enviar_fn=sf)
+        self.assertEqual(sorted(a for _, a in sf.pedidos), ["fila_tirar", "lancar", "lancar"])
+        self.assertEqual([l["T"] for l in sf.lancadas["v"]], [1.83, 2.10])
+        self.assertEqual([l["B"] for l in sf.lancadas["v"]], ["LOL", "DOTA2"])
+        self.assertEqual([l["T"] for l in sf.lancadas["f"]], [1.83])
+        self.assertEqual(sorted(res["tirados"]), sorted(i["id"] for i in itens))
+        self.assertEqual(sf.fila, {})
+
+    def test_falhou_numa_planilha_fica_na_fila(self):
+        sf = _ScriptFalso(falha={"f"})
+        P.por_na_fila(self._l(1.83), ["VIP", "Free"], self.URLS, "s", agora="1", enviar_fn=sf)
+        P.por_na_fila(self._l(1.90), ["VIP"], self.URLS, "s", agora="2", enviar_fn=sf)
+        itens = P.ler_fila(self.URLS, "s", enviar_fn=sf)["itens"]
+        res = P.lancar_fila(itens, self.URLS, "s", enviar_fn=sf)
+        self.assertEqual(res["erros"], {"Free": "Exception: tempo"})
+        self.assertEqual([i["linha"]["T"] for i in sf.fila.values()], [1.83])   # so a que falhou ficou
+        sf.falha.clear()   # de novo: o VIP ja tem (repetida, nao duplica), o Free entra
+        res2 = P.lancar_fila(P.ler_fila(self.URLS, "s", enviar_fn=sf)["itens"], self.URLS, "s", enviar_fn=sf)
+        self.assertEqual(len(res2["tirados"]), 1)
+        self.assertEqual(len(sf.lancadas["v"]), 2)
+        self.assertEqual(len(sf.lancadas["f"]), 1)
+        self.assertEqual(sf.fila, {})
+
+    def test_planilhar_vai_as_planilhas_ao_mesmo_tempo(self):
+        import threading
+        import time
+        ativos, pico = [0], [0]
+        trava = threading.Lock()
+        def _env(url, corpo, tempo=0):
+            with trava:
+                ativos[0] += 1
+                pico[0] = max(pico[0], ativos[0])
+            time.sleep(0.2)
+            with trava:
+                ativos[0] -= 1
+            return {"ok": True, "feitos": [{"ok": True, "aba": "01", "linha": 8}], "u": url}
+        r = P.planilhar(self._l(1.83), ["VIP", "Pessoal", "Free"], self.URLS, "s", enviar_fn=_env)
+        self.assertEqual(list(r), ["VIP", "Pessoal", "Free"])
+        self.assertEqual([x["u"] for x in r.values()], ["v", "p", "f"])
+        self.assertEqual(pico[0], 3)
+        self.assertEqual(P.planilhar(self._l(1.83), ["VIP"], {}, "s", enviar_fn=_env)["VIP"]["ok"], False)
+
+    def test_tipster_por_planilha(self):
+        sf = _ScriptFalso()
+        P.planilhar(self._l(1.83), ["VIP", "Pessoal", "Free"], self.URLS, "s", enviar_fn=sf)
+        self.assertEqual({u: [l["G"] for l in ls] for u, ls in sf.lancadas.items()},
+                         {"v": ["Plessim"], "p": [""], "f": ["Plessim"]})
+        sf2 = _ScriptFalso()
+        P.por_na_fila(self._l(1.90), ["VIP", "Pessoal"], self.URLS, "s", enviar_fn=sf2)
+        item = next(iter(sf2.fila.values()))
+        self.assertEqual(item["linha"].get("G", ""), "")   # na fila vai neutro; o Tipster entra no lancar
+        P.lancar_fila(P.ler_fila(self.URLS, "s", enviar_fn=sf2)["itens"], self.URLS, "s", enviar_fn=sf2)
+        self.assertEqual({u: [l["G"] for l in ls] for u, ls in sf2.lancadas.items()}, {"v": ["Plessim"], "p": [""]})
+
+    def test_resumo_do_item(self):
+        txt = P.resumo_do_item({"linha": self._l(1.83), "destinos": ["VIP", "Free"]})
+        self.assertEqual(txt, "LOL · 15/01 · Team Vitality x GiantX · Mapa 1 · Over Torre 11,5 · 1,83 · Stake → VIP, Free")
+
+
 class TestDataDoJogoDaLista(unittest.TestCase):
     def test_clique_na_lista_guarda_a_data(self):
         from datetime import datetime

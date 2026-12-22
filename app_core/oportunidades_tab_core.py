@@ -291,9 +291,15 @@ def _secao_melhores_apostas(st: Any, *, ctx: Mapping[str, Any], odds: Mapping[st
     if len(top) > LIMITE_DESTAQUES:
         with st.expander("Ver todas as {} apostas com valor".format(len(top))):
             st.dataframe(tabela_de_valor(top, com_jogo=True), hide_index=True, width="stretch")
-    try:
-        _secao_planilhar(st, top=top, raiz=Path(ctx.get("raiz") or "."), resolver=resolver)
-    except Exception as _e:  # pragma: no cover - planilhar nunca derruba a aba
+    def _planilhar() -> None:
+        try:
+            _secao_planilhar(st, top=top, raiz=Path(ctx.get("raiz") or "."), resolver=resolver)
+        except Exception as _e:  # pragma: no cover - planilhar nunca derruba a aba
+            st.caption(f"Planilhar indisponível agora ({type(_e).__name__}).")
+    try:   # fragmento: mexer no Planilhar nao recarrega a pagina inteira
+        from app_core import planilhar_core as _P
+        _P.rodar_so_esta_parte(st, _planilhar)
+    except Exception as _e:  # pragma: no cover
         st.caption(f"Planilhar indisponível agora ({type(_e).__name__}).")
 
 
@@ -353,7 +359,11 @@ def _secao_planilhar(st: Any, *, top: List[Mapping[str, Any]], raiz: Path,
             if repetidas:
                 st.session_state["_planilhar_repetida"] = {"linha": dict(linha_), "destinos": repetidas}
 
-        if st.button("Planilhar", key="planilhar_btn", disabled=not marcados or odd is None):
+        _bp, _bf = st.columns(2)
+        if P.botao_por_na_fila(st, _bf, linha=linha, destinos=marcados, urls=urls, key="planilhar_fila",
+                               senha_=P.senha(getattr(st, "secrets", {})), habilitado=bool(marcados) and odd is not None):
+            P.lembrar_casa(st, linha["Z"])
+        if _bp.button("Planilhar agora", key="planilhar_btn", disabled=not marcados or odd is None):
             st.session_state.pop("_planilhar_repetida", None)
             P.lembrar_casa(st, linha["Z"])
             _mostrar(P.planilhar(linha, marcados, urls, P.senha(getattr(st, "secrets", {}))), linha)
@@ -364,6 +374,8 @@ def _secao_planilhar(st: Any, *, top: List[Mapping[str, Any]], raiz: Path,
                 st.session_state.pop("_planilhar_repetida", None)
                 _mostrar(P.planilhar(pend["linha"], pend["destinos"], urls,
                                      P.senha(getattr(st, "secrets", {})), forcar=True), pend["linha"])
+        st.divider()
+        P.secao_fila(st, urls=urls, senha_=P.senha(getattr(st, "secrets", {})), k="planilhar")
 
 
 def ordem_dos_jogos(por_jogo: Mapping[Any, List[Mapping[str, Any]]]) -> List[Any]:

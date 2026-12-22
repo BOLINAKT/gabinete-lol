@@ -11,6 +11,7 @@ from pathlib import Path
 from app_core.streamlit_apptest_core import new_apptest_for_file, quiet_streamlit_bare_mode_warnings, run_apptest_quiet
 
 RECEBIDOS = []
+FILA = {}
 _ENTRADA = "gabinete_dota_app.py" if (Path(__file__).resolve().parents[2] / "dota_paths.py").exists() else "plays_app.py"
 
 
@@ -20,6 +21,15 @@ class _Falsa(BaseHTTPRequestHandler):
         RECEBIDOS.append(corpo)
         if corpo.get("acao") == "casas":   # a aba Casas da planilha falsa
             resp = {"ok": True, "casas": ["Stake", "Casa Da Planilha"]}
+        elif str(corpo.get("acao")).startswith("fila_"):   # fila nas Propriedades do script falso
+            if corpo["acao"] == "fila_por":
+                FILA[corpo["item"]["id"]] = corpo["item"]
+            if corpo["acao"] == "fila_tirar":
+                for i in corpo["ids"]:
+                    FILA.pop(i, None)
+            resp = {"ok": True, "fila": len(FILA), "itens": list(FILA.values())}
+        elif corpo.get("acao") == "lancar" and len(corpo.get("linhas") or []) > 1:
+            resp = {"ok": True, "feitos": [{"ok": True, "aba": "01", "linha": 8 + i} for i in range(len(corpo["linhas"]))]}
         else:
             resp = {"ok": True, "planilha": "Falsa", "feitos": [{"ok": True, "aba": "01", "linha": 8}]}
         dado = json.dumps(resp).encode("utf-8")
@@ -100,13 +110,36 @@ class TestPlanilharPeloResumo(unittest.TestCase):
         bt.click()
         run_apptest_quiet(at, 600)
         self.assertEqual(len(at.exception), 0, at.exception)
-        self.assertEqual([c["acao"] for c in RECEBIDOS], ["casas", "lancar"])   # lista lida 1x por sessao
-        corpo = RECEBIDOS[-1]
+        acoes = [c["acao"] for c in RECEBIDOS]
+        self.assertEqual((acoes.count("casas"), acoes.count("lancar")), (1, 1))   # lista lida 1x por sessao
+        corpo = [c for c in RECEBIDOS if c["acao"] == "lancar"][-1]
         self.assertEqual((corpo["senha"], corpo["acao"]), ("teste", "lancar"))
         linha = corpo["linhas"][0]
         self.assertEqual((linha["D"], linha["E"], linha["T"], linha["Z"], linha["O"]), (par[0], par[1], 1.83, "Casa Da Planilha", "Pré"))
         self.assertTrue(linha["H"])
         self.assertTrue(any("VIP: lançada na aba 01, linha 8" in s.value for s in at.success))
+
+        # Fila: poe esta e mais uma (outra odd), depois "Lancar tudo" manda as 2 num POST so
+        RECEBIDOS.clear()
+        at.button(key=f"{k}_fila").click()
+        run_apptest_quiet(at, 600)
+        odd_box = [t for t in at.text_input if str(t.key or "").startswith(f"{k}_odd_")][0]
+        odd_box.set_value("2,05")
+        run_apptest_quiet(at, 600)
+        at.button(key=f"{k}_fila").click()
+        run_apptest_quiet(at, 600)
+        self.assertEqual(len(FILA), 2)
+        self.assertTrue(any("Na fila (2)" in s.value for s in at.success))
+        self.assertTrue(any("Fila: 2 aposta(s)" in m.value for m in at.markdown))
+        at.button(key=f"{k}_flancar").click()
+        run_apptest_quiet(at, 600)
+        self.assertEqual(len(at.exception), 0, at.exception)
+        lanc = [c for c in RECEBIDOS if c["acao"] == "lancar"]
+        self.assertEqual(len(lanc), 1)
+        self.assertEqual(sorted(l["T"] for l in lanc[0]["linhas"]), [1.83, 2.05])
+        self.assertEqual(FILA, {})
+        self.assertTrue(any("2 aposta(s) lançada(s)" in s.value for s in at.success))
+        self.assertTrue(any("Fila: 0 aposta(s)" in m.value for m in at.markdown))
 
 
 if __name__ == "__main__":
