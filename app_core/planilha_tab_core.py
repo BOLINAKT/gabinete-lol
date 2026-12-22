@@ -14,7 +14,7 @@ from app_core import planilhar_core as P
 
 # Escondidas na tela (22/12/2026, decisao dele): Lado nao se sabe no pre e no live nao rende leitura com
 # o volume dele. A coluna continua na planilha e o que estiver nela e preservado (fica nos dados).
-ESCONDIDAS = ("Lado",)
+ESCONDIDAS = ("Lado", "Dragões", "Ouro")
 # coluna da planilha -> titulo (o mesmo da linha 7 dela)
 COLUNAS = [("A", "Data"), ("B", "Esporte"), ("C", "Liga"), ("D", "Blue/Casa"), ("E", "Red/Fora"),
            ("F", "Mapa"), ("G", "Tipster"), ("H", "Aposta"), ("I", "Linha"), ("J", "Equipe"), ("L", "Lado"),
