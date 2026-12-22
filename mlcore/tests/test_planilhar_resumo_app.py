@@ -30,8 +30,27 @@ class _Falsa(BaseHTTPRequestHandler):
         pass
 
 
+_FILHO = "GABINETE_TESTE_PLANILHAR_FILHO"
+
+
 class TestPlanilharPeloResumo(unittest.TestCase):
+    """Roda num PROCESSO SEPARADO: subir o app inteiro (no Dota, o dota_overrides troca rotulos e
+    registros globais) contaminava os testes que vinham depois na mesma suite (CI 22/12/2026)."""
+
     def test_resumo_planilha_a_pick_escolhida(self):
+        if os.environ.get(_FILHO) != "1":
+            import subprocess
+            import sys
+            raiz = Path(__file__).resolve().parents[2]
+            env = {**os.environ, _FILHO: "1",
+                   "PYTHONPATH": str(raiz) + os.pathsep + os.environ.get("PYTHONPATH", "")}
+            r = subprocess.run([sys.executable, str(Path(__file__).resolve())], cwd=str(raiz), env=env,
+                               capture_output=True, text=True, timeout=900)
+            self.assertEqual(r.returncode, 0, (r.stdout + r.stderr)[-3000:])
+            return
+        self._fluxo()
+
+    def _fluxo(self):
         quiet_streamlit_bare_mode_warnings()
         srv = HTTPServer(("127.0.0.1", 0), _Falsa)
         threading.Thread(target=srv.serve_forever, daemon=True).start()
