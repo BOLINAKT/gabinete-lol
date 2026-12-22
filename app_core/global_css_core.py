@@ -157,6 +157,14 @@ def inject_global_ui_css(st: Any) -> None:
     .st-key-visao_metricas [data-testid="stMetricLabel"] p { font-size: 0.68rem; }
     .st-key-visao_metricas [data-testid="stMetricValue"] { font-size: 1.0rem; line-height: 1.25; }
     .st-key-visao_metricas [data-testid="stMetricValue"] div { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    /* aba Players: filtros 2x2 e os numeros do laboratorio pequenos lado a lado */
+    .st-key-players_filtros [data-testid="stHorizontalBlock"] { flex-wrap: wrap !important; flex-direction: row !important; gap: 6px 8px !important; }
+    .st-key-players_filtros [data-testid="stColumn"] { flex: 1 1 calc(50% - 8px) !important; width: auto !important; min-width: 0 !important; }
+    .st-key-lab_metricas [data-testid="stHorizontalBlock"] { flex-wrap: nowrap !important; gap: 6px !important; }
+    .st-key-lab_metricas [data-testid="stColumn"] { min-width: 0 !important; width: auto !important; flex: 1 1 0 !important; }
+    .st-key-lab_metricas [data-testid="stMetric"] { padding: 5px 7px; border-color: rgba(128,128,128,0.30); }
+    .st-key-lab_metricas [data-testid="stMetricLabel"] p { font-size: 0.66rem; }
+    .st-key-lab_metricas [data-testid="stMetricValue"] { font-size: 1.0rem; line-height: 1.25; }
     /* linhas tecnicas (calibracao/camadas/microseg): fora do celular;
        continuam no computador */
     [class*="st-key-linha_tecnica_"] { display: none !important; }
