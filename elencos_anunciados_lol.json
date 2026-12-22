@@ -1,6 +1,6 @@
 {
  "temporada": 2027,
- "vale_ate": "2027-01-01",
+ "vale_ate": "2026-01-01",
  "explica": "Elencos titulares ANUNCIADOS para a temporada nova. Usados so enquanto o time ainda nao jogou na temporada nova (ultimo jogo antes de vale_ate); depois manda a escalacao real da base.",
  "fonte": "LCK: https://riftdaily.com/lck-2027-rosters/ (21/12/2026). LPL/LEC/LCS/CBLOL: Liquipedia, secao Confirmed de https://liquipedia.net/leagueoflegends/LPL/2027/League_Cup, https://liquipedia.net/leagueoflegends/LEC/2027/Winter, https://liquipedia.net/leagueoflegends/LCS/2027/Lock-In, https://liquipedia.net/leagueoflegends/CBLOL/2027/Cup (21/12/2026; so times com os 5 titulares confirmados)",
  "atualizado": "2026-12-21",
@@ -543,5 +543,6 @@
     }
    }
   }
- }
+ },
+ "desligado": "22/12/2026: DESLIGADO. Nota de jogador vinda de outra liga (ERL/LFL/CBLOL) nao e comparavel com a da liga nova e virou a odd (ex.: Vitality x GiantX 54% -> 10.8%). So volta depois de medido e com conversao entre ligas. Para religar: vale_ate = 2027-01-01."
 }
