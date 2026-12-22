@@ -291,6 +291,78 @@ def _secao_melhores_apostas(st: Any, *, ctx: Mapping[str, Any], odds: Mapping[st
     if len(top) > LIMITE_DESTAQUES:
         with st.expander("Ver todas as {} apostas com valor".format(len(top))):
             st.dataframe(tabela_de_valor(top, com_jogo=True), hide_index=True, width="stretch")
+    try:
+        _secao_planilhar(st, top=top, raiz=Path(ctx.get("raiz") or "."), resolver=resolver)
+    except Exception as _e:  # pragma: no cover - planilhar nunca derruba a aba
+        st.caption(f"Planilhar indisponível agora ({type(_e).__name__}).")
+
+
+def _secao_planilhar(st: Any, *, top: List[Mapping[str, Any]], raiz: Path,
+                     resolver: Optional[Callable[[str], str]]) -> None:
+    """Planilhar (22/12/2026): lanca a aposta escolhida nas planilhas dele (VIP / Pessoal / Free)."""
+    from app_core.modelo_mercado_core import aposta as _aposta
+    from app_core import planilhar_core as P
+    if not top:
+        return
+    esporte = "DOTA2" if (raiz / "dota_paths.py").exists() else "LOL"
+    with st.expander("📋 Planilhar uma aposta (pré-jogo)", expanded=False):
+        urls = P.destinos_configurados(getattr(st, "secrets", {}))
+        if not urls:
+            st.info("Planilhas ainda não ligadas. O passo a passo está no começo de "
+                    "tools/planilhar_apps_script.gs (uma vez por planilha).")
+            return
+
+        def _rot(i: int) -> str:
+            x = top[i]
+            return "{} x {} · {} · {} @ {}".format(
+                x.get("casa") or "?", x.get("fora") or "?", x.get("nome_pt") or x.get("mercado") or "",
+                _aposta(x), str(x.get("odd_casa") or "-").replace(".", ","))
+        i = st.selectbox("Aposta", list(range(len(top))), format_func=_rot, key="planilhar_aposta")
+        linha = P.linha_da_planilha(top[int(i)], esporte=esporte, nome_do_time=resolver)
+        c1, c2 = st.columns(2)
+        # a odd que ELE digitar (a da casa onde apostou): 1,768 / 1.85 / 2 -- vale como digitou
+        _odd_txt = c1.text_input("Odd da casa (a que você pegou)", key=f"planilhar_odd_{i}",
+                                 value=str(linha["T"]).replace(".", ",") if linha["T"] not in ("", None) else "")
+        casa = c2.text_input("Casa", value=str(linha["Z"]), key=f"planilhar_casa_{i}")
+        odd = P.odd_digitada(_odd_txt)
+        if odd is None:
+            st.warning("Odd inválida: use, por exemplo, 1,768 ou 1.85.")
+        linha = {**linha, "T": odd if odd is not None else "", "Z": casa.strip() or linha["Z"]}
+        _ver = {k: (str(v).replace(".", ",") if isinstance(v, float) else v) if v not in ("", None) else "—"
+                for k, v in linha.items()}
+        _ver["A"] = "/".join(reversed(str(linha["A"]).split("-")))
+        st.caption("Vai assim: {A} · {C} · {D} x {E} · {F} · {H} {I} · {J} · odd {T} · {Z}".format(**_ver))
+        marcados = [d for d, col in zip(P.DESTINOS, st.columns(len(P.DESTINOS)))
+                    if d in urls and col.checkbox(d, key=f"planilhar_dest_{d}")]
+        faltam = [d for d in P.DESTINOS if d not in urls]
+        if faltam:
+            st.caption("Sem endereço nos Secrets: " + ", ".join(faltam))
+        def _mostrar(res: Mapping[str, Mapping[str, Any]], linha_: Mapping[str, Any]) -> None:
+            repetidas = []
+            for d, r in res.items():
+                f = (r.get("feitos") or [{}])[0] if r.get("ok") else {}
+                if r.get("ok") and f.get("ok"):
+                    st.session_state.pop(f"_planilha_{d}_{f.get('aba')}", None)   # a aba Planilha rele
+                    st.success(f"{d}: lançada na aba {f.get('aba')}, linha {f.get('linha')}.")
+                elif f.get("repetida"):
+                    repetidas.append(d)
+                    st.warning(f"{d}: {f.get('erro')}. Alguém já planilhou?")
+                else:
+                    st.error(f"{d}: não lançou ({r.get('erro') or f.get('erro') or 'sem resposta'}).")
+            if repetidas:
+                st.session_state["_planilhar_repetida"] = {"linha": dict(linha_), "destinos": repetidas}
+
+        if st.button("Planilhar", key="planilhar_btn", disabled=not marcados or odd is None):
+            st.session_state.pop("_planilhar_repetida", None)
+            _mostrar(P.planilhar(linha, marcados, urls, P.senha(getattr(st, "secrets", {}))), linha)
+        pend = st.session_state.get("_planilhar_repetida")
+        if pend and pend.get("linha") == dict(linha):
+            if st.button("Planilhar mesmo assim (" + ", ".join(pend["destinos"]) + ")",
+                         key="planilhar_forcar"):
+                st.session_state.pop("_planilhar_repetida", None)
+                _mostrar(P.planilhar(pend["linha"], pend["destinos"], urls,
+                                     P.senha(getattr(st, "secrets", {})), forcar=True), pend["linha"])
+
 
 def ordem_dos_jogos(por_jogo: Mapping[Any, List[Mapping[str, Any]]]) -> List[Any]:
     """O confronto aberto primeiro (o que tem conta com a chance de vitoria

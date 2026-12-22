@@ -2984,6 +2984,7 @@ def _ctx_oportunidades() -> dict:
 _secondary_tab_renderers = {
     TAB_OPORTUNIDADES: lambda: core_render_oportunidades_tab(st=st, ctx=_ctx_oportunidades(), parte="jogo"),
     "Melhores apostas": lambda: core_render_oportunidades_tab(st=st, ctx=_ctx_oportunidades(), parte="apostas"),
+    "Planilha": lambda: __import__("app_core.planilha_tab_core", fromlist=["x"]).render_planilha_tab(st=st),
     "Jogos": lambda: core_render_schedule_tab(st=st, bo=int(bo), teams=teams),
     "Series": lambda: core_render_series_tab(
         st=st,

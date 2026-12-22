@@ -24,6 +24,7 @@ TAB_IDENTIDADE = "Identidade"
 TAB_LINE_ANALYSIS = "Análise de Linha"
 TAB_OPORTUNIDADES = "Modelo × Mercado"
 TAB_MELHORES = "Melhores apostas"
+TAB_PLANILHA = "Planilha"   # 22/12/2026: a planilha dele (VIP/Pessoal/Free) dentro do app
 TAB_SINAIS = "Seus sinais"        # 28/10/2026: a primeira aba do jogo (so LoL)
 
 # Ordem canônica das tabs secundárias
@@ -37,6 +38,7 @@ SECONDARY_TAB_ORDER: tuple[str, ...] = (
     TAB_PLAYERS,
     TAB_IDENTIDADE,
     TAB_MELHORES,
+    TAB_PLANILHA,
     TAB_SINAIS,
 )
 

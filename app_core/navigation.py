@@ -14,6 +14,7 @@ TAB_ALL: List[str] = [
     "Parâmetros",
     "Identidade",
     "Melhores apostas",
+    "Planilha",
 ]
 
 TAB_GROUPS: Dict[str, List[str]] = {
@@ -27,6 +28,7 @@ TAB_GROUPS: Dict[str, List[str]] = {
         "Campeões",
         "StatsCamps",
         "Melhores apostas",
+        "Planilha",
     ],
     "Mercados": [
             "Visão Geral",
@@ -37,6 +39,7 @@ TAB_GROUPS: Dict[str, List[str]] = {
         "Campeões",
         "StatsCamps",
         "Melhores apostas",
+        "Planilha",
     ],
     "Análise": [
             "Visão Geral",
@@ -47,6 +50,7 @@ TAB_GROUPS: Dict[str, List[str]] = {
         "Players",
         "StatsCamps",
         "Melhores apostas",
+        "Planilha",
     ],
     "Completo": TAB_ALL,
     # Dev: ferramentas internas (calibração de parâmetros, mapeamento de
