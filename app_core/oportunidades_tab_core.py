@@ -323,11 +323,12 @@ def _secao_planilhar(st: Any, *, top: List[Mapping[str, Any]], raiz: Path,
         # a odd que ELE digitar (a da casa onde apostou): 1,768 / 1.85 / 2 -- vale como digitou
         _odd_txt = c1.text_input("Odd da casa (a que você pegou)", key=f"planilhar_odd_{i}",
                                  value=str(linha["T"]).replace(".", ",") if linha["T"] not in ("", None) else "")
-        casa = c2.text_input("Casa", value=str(linha["Z"]), key=f"planilhar_casa_{i}")
+        casa = P.campo_casa(st, c2, key=f"planilhar_casa_{i}", padrao=linha["Z"], urls=urls,
+                            senha_=P.senha(getattr(st, "secrets", {})))
         odd = P.odd_digitada(_odd_txt)
         if odd is None:
             st.warning("Odd inválida: use, por exemplo, 1,768 ou 1.85.")
-        linha = {**linha, "T": odd if odd is not None else "", "Z": casa.strip() or linha["Z"]}
+        linha = {**linha, "T": odd if odd is not None else "", "Z": (casa or "").strip() or linha["Z"]}
         _ver = {k: (str(v).replace(".", ",") if isinstance(v, float) else v) if v not in ("", None) else "—"
                 for k, v in linha.items()}
         _ver["A"] = "/".join(reversed(str(linha["A"]).split("-")))
@@ -354,6 +355,7 @@ def _secao_planilhar(st: Any, *, top: List[Mapping[str, Any]], raiz: Path,
 
         if st.button("Planilhar", key="planilhar_btn", disabled=not marcados or odd is None):
             st.session_state.pop("_planilhar_repetida", None)
+            P.lembrar_casa(st, linha["Z"])
             _mostrar(P.planilhar(linha, marcados, urls, P.senha(getattr(st, "secrets", {}))), linha)
         pend = st.session_state.get("_planilhar_repetida")
         if pend and pend.get("linha") == dict(linha):

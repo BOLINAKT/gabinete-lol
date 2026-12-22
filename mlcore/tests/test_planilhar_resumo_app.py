@@ -18,7 +18,10 @@ class _Falsa(BaseHTTPRequestHandler):
     def do_POST(self):  # noqa: N802
         corpo = json.loads(self.rfile.read(int(self.headers["Content-Length"])).decode("utf-8"))
         RECEBIDOS.append(corpo)
-        resp = {"ok": True, "planilha": "Falsa", "feitos": [{"ok": True, "aba": "01", "linha": 8}]}
+        if corpo.get("acao") == "casas":   # a aba Casas da planilha falsa
+            resp = {"ok": True, "casas": ["Stake", "Casa Da Planilha"]}
+        else:
+            resp = {"ok": True, "planilha": "Falsa", "feitos": [{"ok": True, "aba": "01", "linha": 8}]}
         dado = json.dumps(resp).encode("utf-8")
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
@@ -83,7 +86,10 @@ class TestPlanilharPeloResumo(unittest.TestCase):
         if not picks:
             self.skipTest("Resumo sem picks neste recorte")
         k = picks[0].key[:-len("_pick")]
-        at.text_input(key=f"{k}_casa").set_value("Stake")
+        sb_casa = at.selectbox(key=f"{k}_casa")
+        self.assertIn("Casa Da Planilha", sb_casa.options)   # veio da aba Casas da planilha
+        self.assertIn("Polymarket", sb_casa.options)         # base
+        sb_casa.set_value("Casa Da Planilha")   # (casa digitada: AppTest nao digita; ver TestCampoCasa)
         odd_box = [t for t in at.text_input if str(t.key or "").startswith(f"{k}_odd_")][0]
         odd_box.set_value("1,83")
         run_apptest_quiet(at, 600)
@@ -94,11 +100,11 @@ class TestPlanilharPeloResumo(unittest.TestCase):
         bt.click()
         run_apptest_quiet(at, 600)
         self.assertEqual(len(at.exception), 0, at.exception)
-        self.assertEqual(len(RECEBIDOS), 1)
-        corpo = RECEBIDOS[0]
+        self.assertEqual([c["acao"] for c in RECEBIDOS], ["casas", "lancar"])   # lista lida 1x por sessao
+        corpo = RECEBIDOS[-1]
         self.assertEqual((corpo["senha"], corpo["acao"]), ("teste", "lancar"))
         linha = corpo["linhas"][0]
-        self.assertEqual((linha["D"], linha["E"], linha["T"], linha["Z"], linha["O"]), (par[0], par[1], 1.83, "Stake", "Pré"))
+        self.assertEqual((linha["D"], linha["E"], linha["T"], linha["Z"], linha["O"]), (par[0], par[1], 1.83, "Casa Da Planilha", "Pré"))
         self.assertTrue(linha["H"])
         self.assertTrue(any("VIP: lançada na aba 01, linha 8" in s.value for s in at.success))
 
