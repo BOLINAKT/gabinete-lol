@@ -106,7 +106,7 @@ def registrar(horas: float, maximo: int, agora: Optional[datetime] = None) -> Li
     cwd = os.getcwd()
     os.chdir(str(ROOT))
     try:
-        at = AppTest.from_file(PRINCIPAL, default_timeout=900)
+        at = AppTest.from_file(str(ROOT / PRINCIPAL), default_timeout=900)  # 1.69: relativo e contado a partir de tools/
         at.run()
         sel = [w for w in at.selectbox if w.label == "Time 1"]
         times = list(sel[0].options) if sel else []

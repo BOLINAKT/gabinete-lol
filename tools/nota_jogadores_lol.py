@@ -38,6 +38,15 @@ W_JOGADOR, TEMPERATURA = 0.7, 1.3          # escolhidos no ajuste (28/02-27/06)
 JOGOS_LIGA_DE_ORIGEM = 15
 # torneios que juntam regioes ou niveis: nao contam para a liga de origem
 LIGAS_INTERNACIONAIS = ("WLDs", "MSI", "EWC", "FST", "DCGI", "WSCI", "EM", "LAS", "DCup", "CD", "AC")
+# TRAVA DA SUBIDA DE LIGA (22/12/2026, pedida por ele depois do Vitality x GiantX 54% -> 10,8%):
+# o Elo de quem joga numa liga de base (LFL, EM, LCK CL...) foi medido contra outro grupo de jogadores e nao
+# se compara com o da liga principal. Quem SOBE (liga de base -> liga principal, trocando de time) chega com a
+# nota limitada a faixa p10-p90 da liga nova. Medido 2024-2026 (calib/estreia_clip.py): nada piora
+# (todos os jogos +0,0002 IC [-0,0000; +0,0003]; 3+ subindo: ajuste +0,0048, cego -0,0014, ambos IC no zero).
+# Limitar toda troca de liga (lateral) PIOROU (-0,0006 IC abaixo de 0): por isso so a subida.
+LIGAS_PRINCIPAIS = ("LCK", "LPL", "LEC", "LCS", "CBLOL", "LTA", "LTA N", "LTA S", "LCP", "PCS", "VCS", "LJL")
+FAIXA_Q = 0.10
+MIN_NA_LIGA = 20
 COLUNAS = ["gameid", "date", "league", "split", "side", "position", "playername", "playerid",
            "teamname", "teamid", "result"]
 
@@ -86,9 +95,21 @@ def p_elo(fa: float, fb: float) -> float:
     return 1 / (1 + 10 ** (-(fa - fb) / 400))
 
 
+def faixa(vals, q: float = FAIXA_Q):
+    v = sorted(vals)
+    if len(v) < MIN_NA_LIGA:
+        return None
+    return v[int(q * (len(v) - 1))], v[int((1 - q) * (len(v) - 1))]
+
+
 def rodar(jogos, k: float = K_TIME, kj: float = KJ):
     """Prequencial, atualizando com o elenco REAL de cada jogo. Devolve o estado final."""
+    return _rodar(jogos, k, kj)[:6]
+
+
+def _rodar(jogos, k: float = K_TIME, kj: float = KJ):
     r, pr, ult = defaultdict(float), {}, {}
+    liga_j, time_j, n_liga = {}, {}, defaultdict(int)   # ultima liga nacional / ultimo time / jogos nela
     hist = defaultdict(lambda: deque(maxlen=JOGOS_LIGA_DE_ORIGEM))
     nomes, visto = defaultdict(set), {}
 
@@ -99,6 +120,16 @@ def rodar(jogos, k: float = K_TIME, kj: float = KJ):
             pr.setdefault(j, r[t])
         return sum(pr[j] for j in e) / len(e)
     for dt, gid, a, b, y, ea, eb, liga, na, nb, conta in jogos:
+        inter = liga in LIGAS_INTERNACIONAIS
+        if not inter and liga in LIGAS_PRINCIPAIS:
+            for t, e in ((a, ea), (b, eb)):
+                for j in e:
+                    de = liga_j.get(j)
+                    if j in pr and time_j.get(j) not in (None, t) and de not in (None, liga) \
+                            and de not in LIGAS_PRINCIPAIS:
+                        fx = faixa(pr[x] for x, l in liga_j.items() if l == liga and x in pr)
+                        if fx:
+                            pr[j] = min(max(pr[j], fx[0]), fx[1])
         p = p_elo(forca(a, ea), forca(b, eb))
         r[a] += k * (y - p)
         r[b] -= k * (y - p)
@@ -112,11 +143,16 @@ def rodar(jogos, k: float = K_TIME, kj: float = KJ):
             visto[t] = (dt, n)
             if conta and liga not in LIGAS_INTERNACIONAIS:
                 hist[t].append(liga)
-    return r, pr, ult, hist, nomes, visto
+            for j in e:
+                time_j[j] = t
+                if not inter:
+                    n_liga[j] = n_liga[j] + 1 if liga_j.get(j) == liga else 1
+                    liga_j[j] = liga
+    return r, pr, ult, hist, nomes, visto, liga_j, n_liga
 
 
 def montar(jogos) -> dict:
-    r, pr, ult, hist, nomes, visto = rodar(jogos)
+    r, pr, ult, hist, nomes, visto, liga_j, n_liga = _rodar(jogos)
     # 22/12/2026: a nota de CADA jogador (e o ultimo elenco de cada time), para o app usar a escalacao da tela
     # (medido: com 2+ jogadores novos, a escalacao real bate o ultimo elenco em +0,035 de log-loss, IC acima de 0).
     # So quem jogou no ultimo ano da base (o resto nao muda o app e incharia o arquivo).
@@ -126,6 +162,14 @@ def montar(jogos) -> dict:
             ultimo_j[j] = dt
     corte = (max(ultimo_j.values()) - pd.Timedelta(days=365)) if ultimo_j else None
     jogadores = {str(j): round(float(pr[j]), 1) for j, d in ultimo_j.items() if j in pr and d >= corte}
+    # para a escalacao da TELA (jogador que ainda nao jogou na liga nova): a liga dele e a faixa de cada liga
+    liga_jog = {j: liga_j[j] for j in jogadores if j in liga_j}
+    jogos_na_liga = {j: int(n_liga[j]) for j in jogadores if j in liga_j}
+    faixas = {}
+    for lg in LIGAS_PRINCIPAIS:
+        fx = faixa(jogadores[j] for j, l in liga_jog.items() if l == lg)
+        if fx:
+            faixas[lg] = [round(fx[0], 1), round(fx[1], 1)]
     times = {}
     for t in visto:
         e = ult.get(t, [])
@@ -143,7 +187,9 @@ def montar(jogos) -> dict:
                            "ligas_internacionais": list(LIGAS_INTERNACIONAIS)},
             "como_usar": "so se liga_de_origem igual e jogo nao entre regioes; p_jogador = "
                          "1/(1+10^(-(forca_A-forca_B)/400)); logit = c*((1-w)*logit(p)+w*logit(p_jogador))",
-            "times": times, "jogadores": jogadores}
+            "times": times, "jogadores": jogadores,
+            "trava_subida": {"ligas_principais": list(LIGAS_PRINCIPAIS), "faixa_q": FAIXA_Q, "faixa_por_liga": faixas,
+                             "liga_do_jogador": liga_jog, "jogos_na_liga": jogos_na_liga}}
 
 
 def main() -> int:

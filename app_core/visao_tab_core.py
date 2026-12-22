@@ -268,6 +268,15 @@ def render_visao_tab(*, st: Any, ctx: Mapping[str, Any]) -> None:
     _msi_caption = core_build_microseg_caption(core_get_ml_microseg_info(st.session_state))
     if str(_msi_caption).strip() and not _contexto_novo:
         _caixa_nomeada(_box_contexto, "linha_tecnica_microseg").caption(str(_msi_caption))
+    # 22/12/2026: elenco com jogador recem-chegado (outra liga / poucos jogos nela) -- aviso visivel, tambem no celular
+    try:
+        from app_core.nota_jogadores_lol_core import aviso_chegados as _aviso_chegados
+        _txt_cheg = _aviso_chegados(st.session_state.get("_nota_jogadores_info"),
+                                    str(st.session_state.get("teamA", "") or ""), str(st.session_state.get("teamB", "") or ""))
+        if _txt_cheg and not _contexto_novo:
+            _box_contexto.warning(_txt_cheg, icon="⚠️")
+    except Exception:
+        pass
 
     _lg_hint = core_resolve_shared_league_hint(
         ml_info=(_ml_info if isinstance(_ml_info, dict) else {}),
