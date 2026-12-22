@@ -306,4 +306,4 @@ def render(st: Any, *, df_pl: pd.DataFrame, time_a: str, time_b: str, p_time_a: 
     n_lin = max([len(c) for _, c in times_cart] or [1])
     components.html(html_cartoes(times_cart), height=74 + 104 * n_lin, scrolling=False)
     st.caption(f"Ritmo do confronto: {pr['total']:.1f} kills por mapa (média dos dois times nos últimos 20 jogos). "
-               + (nota or "A escalação é a mesma do laboratório da aba Players."))
+               + (nota or "A escalação é a da seção Escalação, logo acima."))

@@ -51,7 +51,10 @@ class TestLabConversaComVisao(unittest.TestCase):
             self.skipTest("laboratorio sem jogadores neste recorte")
         # Lab -> Visao: troca o Jungle no laboratorio e aplica
         sb = [s for s in at.selectbox if s.key == "lab_T1_Jungle"][0]
-        novo = [o for o in sb.options if o != sb.value][0]
+        # (o rotulo traz o percentil "Nome  ·  P84 (165 j)" e o AppTest aplica a format_func
+        # de novo: compara e grava pelo nome cru)
+        _cru = lambda o: str(o).split("  \u00b7  ")[0]
+        novo = [_cru(o) for o in sb.options if _cru(o) != _cru(sb.value)][0]
         sb.set_value(novo)
         run_apptest_quiet(at, 600)
         bt = [b for b in at.button if b.key == "lab_aplicar_ml"][0]

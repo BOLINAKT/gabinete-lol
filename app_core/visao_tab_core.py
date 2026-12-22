@@ -1433,22 +1433,8 @@ def render_visao_tab(*, st: Any, ctx: Mapping[str, Any]) -> None:
     core_set_ml_scope(st.session_state, p_ml_scope)
 
 
-    # 11/12/2026 (ele, depois do CS: "faz o mesmo de kills no LoL e no Dota"): KILLS DE JOGADOR em cartoes no FIM
-    # do confronto -- linha justa por mapa, a odd menor entra, a linha da Stake digitada vai para o cartao, duelo.
-    # Motor = o da tabela de props da aba Players (nada novo de modelo). Nunca derruba a aba.
-    try:
-        from app_core import kills_cartoes_core as _kc
-        from app_core.players_tab_core import _lineup_do_lab as _lab
-        _df_kc = _load_player_rows(csv_sig) if csv_sig else None
-        if _df_kc is None or getattr(_df_kc, "empty", True):
-            _la, _lb = [], []
-        else:
-            _la = _lab(st, teamA, _df_kc, _norm_pos)
-            _lb = _lab(st, teamB, _df_kc, _norm_pos)
-        _kc.render(st, df_pl=_df_kc, time_a=teamA, time_b=teamB, p_time_a=_pmap_u,
-                   lineup_a=_la, lineup_b=_lb, chave=f"kc_{_safe_key(str(teamA))}_{_safe_key(str(teamB))}")
-    except Exception as _kc_exc:  # noqa: BLE001
-        st.warning(f"Kills de jogadores indisponíveis ({type(_kc_exc).__name__}: {_kc_exc}).")
+    # 22/12/2026 (ele): os cartoes de KILLS DE JOGADORES foram para a aba Players, junto da escalacao que usam.
+    st.caption("Kills de jogadores (linha justa, linha da Stake e duelo): aba **Players**, junto da escalação.")
 
     # no maximo UMA recarga por contexto, mesmo que alguem apague a impressao acima (sem laco infinito)
     if _contexto_novo and st.session_state.get("_visao_recarregou") != _ml_trace_ctx_fp:
