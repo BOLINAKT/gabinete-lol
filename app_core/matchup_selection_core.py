@@ -65,7 +65,11 @@ def render_matchup_selection(
     load_lines_for_matchup_fn: Callable[[str], Any],
     reset_flow_fn: Callable[..., Any],
 ) -> tuple[str, str, int]:
-    st.subheader("Confronto")
+    # 22/12/2026 (celular): titulo + seletores numa caixa com nome fixo; no
+    # celular, com o confronto travado, o CSS global esconde os campos
+    # desabilitados e deixa so o "Trocar confronto" (o nome dos times ja esta nos cartoes).
+    _caixa_sel = st.container(key="seletor_confronto")
+    _caixa_sel.subheader("Confronto")
 
     locked = flow_stage in ("lines", "results")
     ensure_matchup_selection_state(session_state)
@@ -229,7 +233,7 @@ def render_matchup_selection(
     def _fmt_team_placeholder(x: str) -> str:
         return "" if str(x) == "" else str(x)
 
-    cA, cB, cC, cD = st.columns([3, 3, 1, 3])
+    cA, cB, cC, cD = _caixa_sel.columns([3, 3, 1, 3])
     with cA:
         team_a = st.selectbox("Time 1", options=team_opts, key="teamA", disabled=locked, format_func=_fmt_team_placeholder)
     with cB:

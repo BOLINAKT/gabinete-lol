@@ -107,6 +107,60 @@ def inject_global_ui_css(st: Any) -> None:
     padding: 8px 10px;
     background: rgba(255,255,255,0.02);
   }
+  /* ---- CELULAR (22/12/2026) ----------------------------------------------
+     So vale em tela estreita (ate 640 px); no computador nada muda.
+     Seletores do HTML do Streamlit 1.69 (abas sao div[data-testid=stTab]). */
+  @media (max-width: 640px) {
+    .main .block-container, [data-testid="stMainBlockContainer"] {
+      padding-left: 0.7rem; padding-right: 0.7rem;  /* topo fica: e o espaco da barra do Streamlit */
+    }
+    /* topo: GABINETE numa linha so */
+    .gb-hero { display: flex; align-items: baseline; gap: 10px;
+               padding: 6px 12px; margin-bottom: 6px; border-radius: 10px; }
+    .gb-hero .title { font-size: 1.05rem; }
+    .gb-hero .sub { margin-top: 0; font-size: 0.75rem; }
+    .gb-hero-tab { display: block; }
+    /* confronto aberto: some Time 1 / Time 2 / BO travados e o titulo;
+       fica so o botao "Trocar confronto" (os times estao nos cartoes) */
+    .st-key-seletor_confronto:has(.st-key-teamA input:disabled) h3,
+    .st-key-seletor_confronto:has(.st-key-teamA input:disabled) [data-testid="stHeadingWithActionElements"],
+    .st-key-seletor_confronto:has(.st-key-teamA input:disabled) [data-testid="stColumn"]:not(:last-child) {
+      display: none !important;
+    }
+    /* nada aberto: Time 1 | Time 2 na mesma linha, BO | Acao na de baixo */
+    .st-key-seletor_confronto > [data-testid="stLayoutWrapper"] > [data-testid="stHorizontalBlock"],
+    .st-key-seletor_confronto > [data-testid="stHorizontalBlock"] {
+      flex-wrap: wrap !important; flex-direction: row !important; gap: 6px 8px !important;
+    }
+    .st-key-seletor_confronto [data-testid="stColumn"] { min-width: 0 !important; }
+    .st-key-seletor_confronto [data-testid="stColumn"]:nth-child(1),
+    .st-key-seletor_confronto [data-testid="stColumn"]:nth-child(2) { flex: 1 1 calc(50% - 8px) !important; width: auto !important; }
+    .st-key-seletor_confronto [data-testid="stColumn"]:nth-child(3) { flex: 0 0 76px !important; width: 76px !important; }
+    .st-key-seletor_confronto [data-testid="stColumn"]:nth-child(4) { flex: 1 1 0 !important; width: auto !important; }
+    .st-key-seletor_confronto h3 { font-size: 1.15rem; padding: 0.2rem 0 0.1rem 0; }
+    /* abas quebram em 2 linhas em vez de sumir pela direita */
+    [data-testid="stMain"] [role="tablist"] {
+      flex-wrap: wrap !important; overflow: visible !important; row-gap: 4px; column-gap: 4px;
+    }
+    [data-testid="stMain"] [role="tablist"] [data-testid="stTab"] {
+      padding: 4px 9px !important; margin: 0 !important; border-radius: 8px; flex: 0 0 auto;
+      border: 1px solid rgba(128,128,128,0.28);
+    }
+    [data-testid="stMain"] [role="tablist"] [data-testid="stTab"] p { font-size: 0.82rem; }
+    [data-testid="stMain"] [role="tablist"] [data-testid="stTab"][aria-selected="true"] {
+      background: rgba(45,170,196,0.16); border-color: #2daac4;
+    }
+    /* Visao Geral: Confianca / Score / Base lado a lado, pequenos */
+    .st-key-visao_metricas [data-testid="stHorizontalBlock"] { flex-wrap: nowrap !important; gap: 6px !important; }
+    .st-key-visao_metricas [data-testid="stColumn"] { min-width: 0 !important; width: auto !important; flex: 1 1 0 !important; }
+    .st-key-visao_metricas [data-testid="stMetric"] { padding: 5px 7px; border-color: rgba(128,128,128,0.30); }
+    .st-key-visao_metricas [data-testid="stMetricLabel"] p { font-size: 0.68rem; }
+    .st-key-visao_metricas [data-testid="stMetricValue"] { font-size: 1.0rem; line-height: 1.25; }
+    .st-key-visao_metricas [data-testid="stMetricValue"] div { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    /* linhas tecnicas (calibracao/camadas/microseg): fora do celular;
+       continuam no computador */
+    [class*="st-key-linha_tecnica_"] { display: none !important; }
+  }
 </style>
         """,
         unsafe_allow_html=True,

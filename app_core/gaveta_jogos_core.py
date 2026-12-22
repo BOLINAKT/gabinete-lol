@@ -193,10 +193,15 @@ CSS_GAVETA = """
 .st-key-gaveta_jogos_sem_aberto div[role="radiogroup"] { gap: 8px; flex-wrap: wrap; }
 .st-key-gaveta_dias label, .st-key-gaveta_jogos label, .st-key-gaveta_jogos_sem_aberto label {
   margin: 0 !important; padding: 7px 14px; border-radius: 10px; cursor: pointer;
-  border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.035);
+  border: 1px solid rgba(128,128,128,0.35); background: rgba(128,128,128,0.06);
   transition: border-color .12s, background .12s; }
 .st-key-gaveta_dias label > div:first-child, .st-key-gaveta_jogos label > div:first-child,
 .st-key-gaveta_jogos_sem_aberto label > div:first-child { display: none; }
+/* 22/12/2026: no 1.69 o 1o filho do label e o input escondido; a bolinha fica
+   em label > div > div (a que nao e o texto). Esconde a bolinha nas duas versoes. */
+.st-key-gaveta_dias label > div > div:first-child:not([data-testid]),
+.st-key-gaveta_jogos label > div > div:first-child:not([data-testid]),
+.st-key-gaveta_jogos_sem_aberto label > div > div:first-child:not([data-testid]) { display: none; }
 .st-key-gaveta_dias label p, .st-key-gaveta_jogos label p, .st-key-gaveta_jogos_sem_aberto label p {
   font-size: 13.5px; font-weight: 600; white-space: pre; }
 .st-key-gaveta_dias label:hover, .st-key-gaveta_jogos label:hover,
@@ -205,10 +210,15 @@ CSS_GAVETA = """
 .st-key-gaveta_jogos_sem_aberto label:has(input:checked) {
   border-color: #2daac4; background: rgba(45,170,196,0.16); }
 .st-key-gaveta_dias label:has(input:checked) p, .st-key-gaveta_jogos label:has(input:checked) p { color: #2daac4; }
-.st-key-gaveta_dias { border-bottom: 1px solid rgba(255,255,255,0.10); padding-bottom: 8px; margin-bottom: 4px; }
+.st-key-gaveta_dias { border-bottom: 1px solid rgba(128,128,128,0.25); padding-bottom: 8px; margin-bottom: 4px; }
 /* 22/12/2026: no Streamlit 1.69 cada opcao fica numa caixa propria, e a regra antiga (primeiro label de cada tipo) escondia
    TODOS os jogos (lista vazia). Esconde so a 1a opcao do grupo ("(nenhum aberto)"), nas duas versoes. */
 .st-key-gaveta_jogos_sem_aberto div[role="radiogroup"] > :first-child { display: none; }
+/* celular: jogo com nome longo (ligas do Dota) quebra linha em vez de sair da tela */
+@media (max-width: 640px) {
+  .st-key-gaveta_jogos label, .st-key-gaveta_jogos_sem_aberto label { max-width: 100%; }
+  .st-key-gaveta_jogos label p, .st-key-gaveta_jogos_sem_aberto label p { white-space: pre-wrap; }
+}
 </style>
 """
 
