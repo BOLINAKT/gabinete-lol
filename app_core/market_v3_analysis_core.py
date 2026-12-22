@@ -587,10 +587,18 @@ def descrever_recorte_por_time(rec_a: dict, rec_b: dict, team_a: str, team_b: st
 
     Devolve {"mesma_liga": bool, "liga_a": str, "liga_b": str, "texto": str}.
     """
-    liga_a = str((rec_a or {}).get("league", "") or "").strip()
-    liga_b = str((rec_b or {}).get("league", "") or "").strip()
-    split_a = str((rec_a or {}).get("split", "") or "").strip() or "—"
-    split_b = str((rec_b or {}).get("split", "") or "").strip() or "—"
+    def _txt(rec, campo: str) -> str:
+        # 21/12/2026: vazio do pandas (NaN) e "verdadeiro" para o `or`, e a tela mostrava "nan"
+        v = (rec or {}).get(campo, "")
+        if v is None or (isinstance(v, float) and v != v):
+            return ""
+        t = str(v).strip()
+        return "" if t.lower() in ("nan", "none", "nat") else t
+
+    liga_a = _txt(rec_a, "league")
+    liga_b = _txt(rec_b, "league")
+    split_a = _txt(rec_a, "split") or "—"
+    split_b = _txt(rec_b, "split") or "—"
 
     # Sem saber as duas ligas nao da para afirmar nem uma coisa nem outra.
     conhecidas = bool(liga_a) and bool(liga_b)

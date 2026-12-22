@@ -85,5 +85,21 @@ class TestSemSaber(unittest.TestCase):
         self.assertNotIn("None", d["texto"])
 
 
+class TestSemNanNaTela(unittest.TestCase):
+    """21/12/2026: split vazio (NaN do pandas) aparecia como 'nan' na explicacao do recorte."""
+
+    def test_split_nan_vira_traco(self):
+        from app_core.market_v3_analysis_core import descrever_recorte_por_time
+        r = descrever_recorte_por_time({"league": "NACL", "split": float("nan")},
+                                       {"league": "NACL", "split": None}, "A", "B")
+        self.assertTrue(r["mesma_liga"])
+        self.assertNotIn("nan", r["texto"])
+        self.assertIn("(— / —)", r["texto"])
+        r2 = descrever_recorte_por_time({"league": float("nan")}, {"league": "LCK"}, "A", "B")
+        self.assertFalse(r2["mesma_liga"])
+        self.assertNotIn("nan", r2["texto"])
+
+
 if __name__ == "__main__":
     unittest.main()
+
