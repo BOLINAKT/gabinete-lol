@@ -257,6 +257,10 @@ def abrir_jogo_da_lista(session_state: Any, g: Mapping[str, Any], a: str, b: str
     from app_core.matchup_selection_core import set_pending_unresolved
     set_pending_unresolved(session_state, [])
     session_state["_casados_sozinhos"] = []
+    # 22/12/2026: a data do jogo clicado vai para o Planilhar do Resumo (la nao ha horario do jogo)
+    session_state["_jogo_da_lista"] = {"times": sorted([str(a or g.get("casa") or ""), str(b or g.get("fora") or "")]),
+                                       "data": g["quando"].strftime("%Y-%m-%d") if hasattr(g.get("quando"), "strftime")
+                                       else ""}
     if a and b:
         abrir_confronto(session_state, a, b, g.get("bo"))
         return

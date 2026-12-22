@@ -466,6 +466,91 @@ def _render_bet_button(
         st.success(f"Pick registrada: {pick.id}")
 
 
+def _secao_planilhar_resumo(*, st: Any, ranked: list, team_a: str, team_b: str, league: str,
+                            matchup_key_oc: str) -> None:
+    """Planilhar uma pick do Resumo (22/12/2026, ele: "planilhar tambem na aba de resumo, ate porque
+    la eu consigo gerar a odd"). Mesmo envio das Melhores Apostas (planilhar_core); a odd vem do
+    "Sua odd" do cartao. Sem endereco nos Secrets, so avisa."""
+    import zlib
+    from datetime import datetime as _dt
+    from pathlib import Path as _P
+    from app_core import planilhar_core as P
+    if not ranked:
+        return
+    esporte = "DOTA2" if (_P(__file__).resolve().parents[1] / "dota_paths.py").exists() else "LOL"
+    ss = st.session_state
+    with st.expander("📋 Planilhar uma pick do Resumo", expanded=False):
+        urls = P.destinos_configurados(getattr(st, "secrets", {}))
+        if not urls:
+            st.info("Planilhas ainda não ligadas: falta o bloco [planilhar] nos Secrets do app.")
+            return
+        k = f"plres_{zlib.crc32(str(matchup_key_oc).encode()) % 10**8}"
+
+        def _rot(i: int) -> str:
+            r = ranked[i].row
+            lab = f"{r.get('Mercado', '')} · {r.get('Lado', '')}"
+            oc = ranked[i].odd_casa
+            return lab + (f" · sua odd {oc:.2f}".replace(".", ",") if oc and oc > 1 else "")
+        i = int(st.selectbox("Pick", list(range(len(ranked))), format_func=_rot, key=f"{k}_pick"))
+        c = ranked[i]
+        c1, c2, c3 = st.columns(3)
+        _dia = _dt.now(P.FUSO_BR).date()
+        _jl = ss.get("_jogo_da_lista") or {}
+        if _jl.get("data") and _jl.get("times") == sorted([str(team_a), str(team_b)]):
+            try:   # o jogo clicado na lista: a data dele (horario de Brasilia)
+                _dia = _dt.strptime(str(_jl["data"]), "%Y-%m-%d").date()
+            except ValueError:
+                pass
+        data = c1.date_input("Data do jogo", value=_dia, format="DD/MM/YYYY", key=f"{k}_data")
+        mapa = c2.selectbox("Mapa", list(P.MAPAS), index=1, key=f"{k}_mapa")
+        casa = c3.text_input("Casa", value=str(ss.get(f"{k}_casa_ult", "") or ""), key=f"{k}_casa")
+        _odd0 = f"{c.odd_casa:.3f}".rstrip("0").rstrip(".").replace(".", ",") if c.odd_casa and c.odd_casa > 1 else ""
+        odd_txt = st.text_input("Odd da casa (a que você pegou)", value=_odd0, key=f"{k}_odd_{i}")
+        odd = P.odd_digitada(odd_txt)
+        linha = P.linha_do_resumo(c.row, esporte=esporte, liga=league, time_a=team_a, time_b=team_b,
+                                  mapa=mapa, data=data.strftime("%Y-%m-%d"), odd=odd, casa=casa)
+        if not linha["H"]:
+            st.warning("Este mercado do Resumo ainda não tem nome na planilha; planilhe à mão.")
+            return
+        _ver = {kk: (str(v).replace(".", ",") if isinstance(v, float) else v) if v not in ("", None) else "—"
+                for kk, v in linha.items()}
+        _ver["A"] = data.strftime("%d/%m/%Y")
+        st.caption("Vai assim: {A} · {C} · {D} x {E} · {F} · {H} {I} · {J} · odd {T} · {Z}".format(**_ver))
+        if odd is None:
+            st.warning("Preencha a odd (ex.: 1,83) — pode ser no cartão, em Sua odd, ou aqui.")
+        if not str(casa).strip():
+            st.caption("Diga a casa (ex.: Stake) para a planilha saber onde foi.")
+        marcados = [d for d, col in zip(P.DESTINOS, st.columns(len(P.DESTINOS)))
+                    if d in urls and col.checkbox(d, key=f"{k}_dest_{d}")]
+        pronto = bool(marcados) and odd is not None and bool(str(casa).strip())
+
+        def _mostrar(res: Mapping[str, Mapping[str, Any]], linha_: Mapping[str, Any]) -> None:
+            repetidas = []
+            for d, r in res.items():
+                f = (r.get("feitos") or [{}])[0] if r.get("ok") else {}
+                if r.get("ok") and f.get("ok"):
+                    ss.pop(f"_planilha_{d}_{f.get('aba')}", None)   # a aba Planilha rele
+                    st.success(f"{d}: lançada na aba {f.get('aba')}, linha {f.get('linha')}.")
+                elif f.get("repetida"):
+                    repetidas.append(d)
+                    st.warning(f"{d}: {f.get('erro')}. Alguém já planilhou?")
+                else:
+                    st.error(f"{d}: não lançou ({r.get('erro') or f.get('erro') or 'sem resposta'}).")
+            if repetidas:
+                ss[f"{k}_repetida"] = {"linha": dict(linha_), "destinos": repetidas}
+
+        if st.button("Planilhar", key=f"{k}_btn", disabled=not pronto):
+            ss[f"{k}_casa_ult"] = str(casa).strip()
+            ss.pop(f"{k}_repetida", None)
+            _mostrar(P.planilhar(linha, marcados, urls, P.senha(getattr(st, "secrets", {}))), linha)
+        pend = ss.get(f"{k}_repetida")
+        if pend and pend.get("linha") == dict(linha):
+            if st.button("Planilhar mesmo assim (" + ", ".join(pend["destinos"]) + ")", key=f"{k}_forcar"):
+                ss.pop(f"{k}_repetida", None)
+                _mostrar(P.planilhar(pend["linha"], pend["destinos"], urls,
+                                     P.senha(getattr(st, "secrets", {})), forcar=True), pend["linha"])
+
+
 def _render_line_comparisons(*, st: Any, rows: list[dict]) -> None:
     """Sweet-spot finder: para cada métrica com 2+ linhas, mostra a probabilidade
     histórica por linha + sparkline, destacando a linha mais segura."""
@@ -1189,6 +1274,12 @@ def render_resumo_tab(*, st: Any, ctx: Mapping[str, Any]) -> None:
         team_a=team_a, team_b=team_b, league=str(league_from_scope or ""),
         sort_label=str(_sort_label),
     )
+
+    try:   # 22/12/2026: planilhar direto do Resumo (sem depender da Pinnacle); nunca derruba a aba
+        _secao_planilhar_resumo(st=st, ranked=ranked, team_a=team_a, team_b=team_b,
+                                league=str(league_from_scope or ""), matchup_key_oc=matchup_key_oc)
+    except Exception as _e:  # pragma: no cover
+        st.caption(f"Planilhar indisponível agora ({type(_e).__name__}).")
 
     _render_veredito_block(st=st, ranked=ranked, team_a=team_a, team_b=team_b)
 
