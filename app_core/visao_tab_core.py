@@ -13,6 +13,15 @@ from app_core.render_ctx_core import validate_render_ctx
 from app_core.team_logos_core import team_logo_html
 
 
+
+def _caixa_nomeada(pai, nome):
+    """Caixa com nome fixo (o CSS do celular se prende nela). Se o nome ja
+    existir nesta passada, cai numa caixa comum: nunca derruba a aba."""
+    try:
+        return pai.container(key=nome)
+    except Exception:
+        return pai.container()
+
 def _vg_caption(st: Any) -> Callable[[str], None]:
     """Caption fn for the ML pipeline that drops the 'Guardião marginal' line.
 
@@ -258,7 +267,7 @@ def render_visao_tab(*, st: Any, ctx: Mapping[str, Any]) -> None:
     # já com todas as calibrações/fusões aplicadas.
     _msi_caption = core_build_microseg_caption(core_get_ml_microseg_info(st.session_state))
     if str(_msi_caption).strip() and not _contexto_novo:
-        _box_contexto.caption(str(_msi_caption))
+        _caixa_nomeada(_box_contexto, "linha_tecnica_microseg").caption(str(_msi_caption))
 
     _lg_hint = core_resolve_shared_league_hint(
         ml_info=(_ml_info if isinstance(_ml_info, dict) else {}),
@@ -361,7 +370,7 @@ def render_visao_tab(*, st: Any, ctx: Mapping[str, Any]) -> None:
         if _contexto_novo:
             st.caption("Calculando a confiança deste confronto…")
         else:
-            ccf1, ccf2, ccf3 = st.columns(3)
+            ccf1, ccf2, ccf3 = _caixa_nomeada(st, "visao_metricas").columns(3)
             with ccf1:
                 st.metric("Confianca ML", value=str(_conf_card.get("grade", "—")))
             with ccf2:
@@ -374,7 +383,7 @@ def render_visao_tab(*, st: Any, ctx: Mapping[str, Any]) -> None:
                 _sufixo = (" · medida ha {:.0f} dia(s)".format(_idade)
                            if isinstance(_idade, (int, float)) else "")
                 if str(_conf_card.get("porque") or "").strip():
-                    st.caption(str(_conf_card["porque"]) + _sufixo)
+                    _caixa_nomeada(st, "linha_tecnica_conf").caption(str(_conf_card["porque"]) + _sufixo)
             else:
                 st.caption("Confianca nao medida: {}. {}".format(
                     _conf_card.get("motivo", ""), _conf_card.get("porque", "")))
