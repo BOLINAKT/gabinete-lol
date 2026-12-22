@@ -2,7 +2,7 @@
  "temporada": 2027,
  "vale_ate": "2027-01-01",
  "explica": "Elencos titulares ANUNCIADOS para a temporada nova. Usados so enquanto o time ainda nao jogou na temporada nova (ultimo jogo antes de vale_ate); depois manda a escalacao real da base.",
- "fonte": "https://riftdaily.com/lck-2027-rosters/ (conferido 21/12/2026; anuncios oficiais dos times)",
+ "fonte": "LCK: https://riftdaily.com/lck-2027-rosters/ (21/12/2026). LPL/LEC/LCS/CBLOL: Liquipedia, secao Confirmed de https://liquipedia.net/leagueoflegends/LPL/2027/League_Cup, https://liquipedia.net/leagueoflegends/LEC/2027/Winter, https://liquipedia.net/leagueoflegends/LCS/2027/Lock-In, https://liquipedia.net/leagueoflegends/CBLOL/2027/Cup (21/12/2026; so times com os 5 titulares confirmados)",
  "atualizado": "2026-12-21",
  "ligas": {
   "LCK": {
@@ -224,6 +224,322 @@
     "Support": {
      "nome": "Duro",
      "id": "oe:player:605821ebcf6a2e53f03ec6e8e463d1b"
+    }
+   }
+  },
+  "LPL": {
+   "Invictus Gaming": {
+    "Top": {
+     "nome": "Zika",
+     "id": "oe:player:65ed20b21e2993fb00dbd21a2fd991b"
+    },
+    "Jungle": {
+     "nome": "Wei",
+     "id": "oe:player:b61e517b1a6027160aafaf56e9867c0"
+    },
+    "Mid": {
+     "nome": "Rookie",
+     "id": "oe:player:1213778b5c6d69dcb26aa89f7d0aaa9"
+    },
+    "Bot": {
+     "nome": "Elk",
+     "id": "oe:player:a58a0d41103cdc5b58cbb547eeaca2d"
+    },
+    "Support": {
+     "nome": "Meiko",
+     "id": "oe:player:bda7cc061d7a1576f1dcad33dd505cd"
+    }
+   },
+   "Top Esports": {
+    "Top": {
+     "nome": "ZUIAN",
+     "id": "oe:player:f52533de1cc92487ab58b973cd2490e"
+    },
+    "Jungle": {
+     "nome": "Junhao",
+     "id": "oe:player:211333df928f872c063bce4ef25ea63"
+    },
+    "Mid": {
+     "nome": "HongQ",
+     "id": "oe:player:a179853ac2a0832657b9de8b9ba0020"
+    },
+    "Bot": {
+     "nome": "JiaQi",
+     "id": "oe:player:d971df9441d60af93a87545e6a8f884"
+    },
+    "Support": {
+     "nome": "Fengyue",
+     "id": "oe:player:b777313deced54da2d2c1aa88f52e50"
+    }
+   }
+  },
+  "LEC": {
+   "G2 Esports": {
+    "Top": {
+     "nome": "Rooster",
+     "id": "oe:player:285954244fdc2bcce532fb88a1e0ddb"
+    },
+    "Jungle": {
+     "nome": "Lyncas",
+     "id": "oe:player:ca9701f085966dfca32e31b1b1e9d55"
+    },
+    "Mid": {
+     "nome": "Caps",
+     "id": "oe:player:55dd587cdc4a278be6a5c37f9e539de"
+    },
+    "Bot": {
+     "nome": "Hans Sama",
+     "id": "oe:player:c62a5235ad6bc113a1e64eb0e9aa8c8"
+    },
+    "Support": {
+     "nome": "Mikyx",
+     "id": "oe:player:9d5052e9f9f4a63835f738441a3b1f6"
+    }
+   },
+   "GiantX": {
+    "Top": {
+     "nome": "Myrwn",
+     "id": "oe:player:ede24d5e0911d7a4f6ec514a67802ff"
+    },
+    "Jungle": {
+     "nome": "Thayger",
+     "id": "oe:player:d6a41c1166922d1ff489fdb2fa06289"
+    },
+    "Mid": {
+     "nome": "Feisty",
+     "id": "oe:player:d1ae0e2f9f3ac1e0e0cdcb86504ca77"
+    },
+    "Bot": {
+     "nome": "Harpoon",
+     "id": "oe:player:3d022fcafe5af9f52df92b17c015fe6"
+    },
+    "Support": {
+     "nome": "Piero",
+     "id": "oe:player:973547129a691fb61e886add170ac7a"
+    }
+   },
+   "Karmine Corp": {
+    "Top": {
+     "nome": "Canna",
+     "id": "oe:player:7577c239c73fa5f3011cd7b5503e75e"
+    },
+    "Jungle": {
+     "nome": "SkewMond",
+     "id": "oe:player:ab15060e5225b51592cd04b3aed1e09"
+    },
+    "Mid": {
+     "nome": "kyeahoo",
+     "id": "oe:player:308e48bf56284c09a1a9aadf55bc80c"
+    },
+    "Bot": {
+     "nome": "Caliste",
+     "id": "oe:player:e2af2b779499aa25ab9a9c10c9a5ffd"
+    },
+    "Support": {
+     "nome": "Busio",
+     "id": "oe:player:3e722c8ede909c83af9342c41805a16"
+    }
+   },
+   "Movistar KOI": {
+    "Top": {
+     "nome": "BrokenBlade",
+     "id": "oe:player:84bff3a326833c7c9181c698f676878"
+    },
+    "Jungle": {
+     "nome": "Elyoya",
+     "id": "oe:player:8a8f18e4b7d0f30c19c5fb99a526951"
+    },
+    "Mid": {
+     "nome": "Jojopyun",
+     "id": "oe:player:83eb62484689106807fcf5ad55b5479"
+    },
+    "Bot": {
+     "nome": "Carzzy",
+     "id": "oe:player:ec0c2b8d7630efba391c288765d4d7e"
+    },
+    "Support": {
+     "nome": "Alvaro",
+     "id": "oe:player:f5bf9bd732b85e4dcab5121e4769ae4"
+    }
+   },
+   "SK Gaming": {
+    "Top": {
+     "nome": "Kryze",
+     "id": "oe:player:75414f3b4f03bf449c319eb75f3dd5b"
+    },
+    "Jungle": {
+     "nome": "Zicssi",
+     "id": "oe:player:060e16e1c91434827c294bac52e8b47"
+    },
+    "Mid": {
+     "nome": "SlowQ",
+     "id": "oe:player:613a571a4b0b674547093130f2e4093"
+    },
+    "Bot": {
+     "nome": "3XA",
+     "id": "oe:player:eff6236e2369eaeccf4c9434031d20c"
+    },
+    "Support": {
+     "nome": "Lospa",
+     "id": "oe:player:0758af26fa0c3af6899bb1569059609"
+    }
+   },
+   "Team Vitality": {
+    "Top": {
+     "nome": "GaKGoS",
+     "id": "oe:player:d617210b92fa03e78554883250d432c"
+    },
+    "Jungle": {
+     "nome": "Sheo",
+     "id": "oe:player:404079b4e478ea2a8b57904c640311b"
+    },
+    "Mid": {
+     "nome": "Guti",
+     "id": "oe:player:3950b27e47e381e26f4678ced12bc45"
+    },
+    "Bot": {
+     "nome": "Jopa",
+     "id": "oe:player:e214e8e906f16ec13e9a88de30dc181"
+    },
+    "Support": {
+     "nome": "Targamas",
+     "id": "oe:player:eaf899c6268995f9b1e40d1932c6888"
+    }
+   }
+  },
+  "LCS": {
+   "Cloud9": {
+    "Top": {
+     "nome": "Frog",
+     "id": "oe:player:c942f21cd85aaf8d7892aa712e3e2ce"
+    },
+    "Jungle": {
+     "nome": "Blaber",
+     "id": "oe:player:ed455f823b6586e9e3621dfb5aeb42e"
+    },
+    "Mid": {
+     "nome": "Loki",
+     "id": "oe:player:0a53c1102dafce61e89decc517b3175"
+    },
+    "Bot": {
+     "nome": "Yeon",
+     "id": "oe:player:f6b8af05a5af22004a67a78f3046b92"
+    },
+    "Support": {
+     "nome": "CoreJJ",
+     "id": "oe:player:05fafeaf23dc3285558a4e968970b9f"
+    }
+   },
+   "Sentinels": {
+    "Top": {
+     "nome": "Horder",
+     "id": "oe:player:4e8d825698068a189023c34c67fe2cb"
+    },
+    "Jungle": {
+     "nome": "HamBak",
+     "id": "oe:player:845ea84cec22236278388f19fcd20bf"
+    },
+    "Mid": {
+     "nome": "DARKWINGS",
+     "id": "oe:player:05a73863e113f3cb6b472a76da2ea52"
+    },
+    "Bot": {
+     "nome": "Rahel",
+     "id": "oe:player:e2c655411d8d95ef73d8026704f5e7a"
+    },
+    "Support": {
+     "nome": "huhi",
+     "id": "oe:player:9191e392e93a6ef011ef76b5b83ee6c"
+    }
+   },
+   "Shopify Rebellion": {
+    "Top": {
+     "nome": "Clear",
+     "id": "oe:player:d87853a5c1c5463889d70a62cdbcffc"
+    },
+    "Jungle": {
+     "nome": "Gryffinn",
+     "id": "oe:player:2cbf592923f34b2e6acc4b747385c8a"
+    },
+    "Mid": {
+     "nome": "Quad",
+     "id": "oe:player:e9017664588010860a92ceb5f8fcb82"
+    },
+    "Bot": {
+     "nome": "Massu",
+     "id": "oe:player:c145139d26813639b8fe6f4d0b28228"
+    },
+    "Support": {
+     "nome": "Vulcan",
+     "id": "oe:player:81acc6bcde5c927c78e0990e9887f84"
+    }
+   },
+   "Team Liquid": {
+    "Top": {
+     "nome": "Morgan",
+     "id": "oe:player:f73dde2d8c7879ae8d1fcdc03c4ffeb"
+    },
+    "Jungle": {
+     "nome": "Josedeodo",
+     "id": "oe:player:52b4f060a577ff87c99118d97fa75f4"
+    },
+    "Mid": {
+     "nome": "Quid",
+     "id": "oe:player:8f8eaac8e99c203ee76e57c5c81c91f"
+    },
+    "Bot": {
+     "nome": "FBI",
+     "id": "oe:player:73d2b65353d7b00e0f198ffdc085edc"
+    },
+    "Support": {
+     "nome": "Ackerman",
+     "id": "oe:player:145201414ecb853de684fbe7d6bb5b6"
+    }
+   }
+  },
+  "CBLOL": {
+   "paiN Gaming": {
+    "Top": {
+     "nome": "Boal",
+     "id": "oe:player:6daafc30b010acda4ebc20b6785cbc0"
+    },
+    "Jungle": {
+     "nome": "STEPZ",
+     "id": "oe:player:6fcbbff49badbddafbda79a49abba07"
+    },
+    "Mid": {
+     "nome": "Namiru",
+     "id": "oe:player:efd1b76f52f29c9252d5375eea2b594"
+    },
+    "Bot": {
+     "nome": "Rabelo",
+     "id": "oe:player:3ace2e5d36ad46eb2aec2ad1c43d3c5"
+    },
+    "Support": {
+     "nome": "Trymbi",
+     "id": "oe:player:8b73af38e98bccab6f86930c75a9450"
+    }
+   },
+   "Vivo Keyd Stars": {
+    "Top": {
+     "nome": "Guigo",
+     "id": "oe:player:d61d8a0b25028f787123bfff542d305"
+    },
+    "Jungle": {
+     "nome": "Disamis",
+     "id": "oe:player:946b74bfc34e861b344ae03700af039"
+    },
+    "Mid": {
+     "nome": "Fuuu",
+     "id": "oe:player:35859191db73609302debbc5c43117c"
+    },
+    "Bot": {
+     "nome": "Morttheus",
+     "id": "oe:player:1999dbe32608051613a2d3ed9c1b0d4"
+    },
+    "Support": {
+     "nome": "Momochi",
+     "id": "oe:player:4dabc9746a3cae241a063d7a1e4d204"
     }
    }
   }
