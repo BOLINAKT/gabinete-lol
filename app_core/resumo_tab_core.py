@@ -503,7 +503,9 @@ def _secao_planilhar_resumo(*, st: Any, ranked: list, team_a: str, team_b: str, 
                 pass
         data = c1.date_input("Data do jogo", value=_dia, format="DD/MM/YYYY", key=f"{k}_data")
         mapa = c2.selectbox("Mapa", list(P.MAPAS), index=1, key=f"{k}_mapa")
-        casa = c3.text_input("Casa", value=str(ss.get(f"{k}_casa_ult", "") or ""), key=f"{k}_casa")
+        # padrao: a ultima casa que ele planilhou; senao a casa de onde veio a odd do cartao
+        casa = P.campo_casa(st, c3, key=f"{k}_casa", urls=urls, senha_=P.senha(getattr(st, "secrets", {})),
+                            padrao=ss.get(f"{k}_casa_ult") or c.row.get("_casa_nome") or "")
         _odd0 = f"{c.odd_casa:.3f}".rstrip("0").rstrip(".").replace(".", ",") if c.odd_casa and c.odd_casa > 1 else ""
         odd_txt = st.text_input("Odd da casa (a que você pegou)", value=_odd0, key=f"{k}_odd_{i}")
         odd = P.odd_digitada(odd_txt)
@@ -519,7 +521,7 @@ def _secao_planilhar_resumo(*, st: Any, ranked: list, team_a: str, team_b: str, 
         if odd is None:
             st.warning("Preencha a odd (ex.: 1,83) — pode ser no cartão, em Sua odd, ou aqui.")
         if not str(casa).strip():
-            st.caption("Diga a casa (ex.: Stake) para a planilha saber onde foi.")
+            st.caption("Escolha a casa na lista ou digite uma nova (ela entra na aba Casas da planilha).")
         marcados = [d for d, col in zip(P.DESTINOS, st.columns(len(P.DESTINOS)))
                     if d in urls and col.checkbox(d, key=f"{k}_dest_{d}")]
         pronto = bool(marcados) and odd is not None and bool(str(casa).strip())
@@ -541,6 +543,7 @@ def _secao_planilhar_resumo(*, st: Any, ranked: list, team_a: str, team_b: str, 
 
         if st.button("Planilhar", key=f"{k}_btn", disabled=not pronto):
             ss[f"{k}_casa_ult"] = str(casa).strip()
+            P.lembrar_casa(st, casa)
             ss.pop(f"{k}_repetida", None)
             _mostrar(P.planilhar(linha, marcados, urls, P.senha(getattr(st, "secrets", {}))), linha)
         pend = ss.get(f"{k}_repetida")

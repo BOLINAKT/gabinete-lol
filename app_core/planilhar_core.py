@@ -191,6 +191,84 @@ def linha_do_resumo(row: Mapping[str, Any], *, esporte: str, liga: Any, time_a: 
     }
 
 
+# Casas (22/12/2026, pedido dele): o campo Casa mostra opcoes e aceita digitar uma nova. As opcoes sao
+# as da aba Casas das planilhas dele (lidas uma vez por sessao) + esta base (a aba Casas da planilha
+# de 2027, com as casas que ele usa primeiro). Casa nova digitada: o script da planilha acrescenta na
+# aba Casas (a validacao da coluna Z so aceita o que esta la).
+CASAS_BASE = ("Stake", "Polymarket", "Pinnacle", "365", "BetBoom", "EstrelaBet", "Betano", "Rei do Pitaco",
+              "Vbet", "Superbet", "Esportiva", "Betvip", "Seguro", "Bingo", "ThunderPick", "Cassino",
+              "GanheiBet", "H2", "1win", "Betfair", "Betesporte", "Clutch")
+
+
+def _nome_casa(v: Any) -> str:
+    if isinstance(v, float) and v.is_integer():
+        v = int(v)   # a planilha guarda "365" como numero
+    return " ".join(str(v if v is not None else "").split())
+
+
+def juntar_casas(*listas: Any) -> List[str]:
+    """Junta listas de casas sem repetir (maiuscula/minuscula e espacos nao contam), na ordem."""
+    vistas, fora = set(), []
+    for lista in listas:
+        for v in lista or ():
+            n = _nome_casa(v)
+            if n and n.lower() not in vistas:
+                vistas.add(n.lower())
+                fora.append(n)
+    return fora
+
+
+def casa_canonica(txt: Any, opcoes: Any) -> str:
+    """'stake ' -> 'Stake' se ja existe nas opcoes (a validacao da planilha nao aceita outra grafia);
+    casa nova volta so limpa de espacos."""
+    n = _nome_casa(txt)
+    for o in opcoes or ():
+        if _nome_casa(o).lower() == n.lower():
+            return _nome_casa(o)
+    return n
+
+
+def casas_das_planilhas(urls: Mapping[str, str], senha_: str, *, tempo: float = 8.0,
+                        enviar_fn: Optional[Callable[..., Dict[str, Any]]] = None) -> List[str]:
+    """Lista da aba Casas de cada planilha ligada (acao 'casas' do script). Script antigo, rede fora ou
+    resposta estranha: lista vazia (o app fica com a CASAS_BASE). Nunca levanta."""
+    from concurrent.futures import ThreadPoolExecutor
+    enviar_fn = enviar_fn or enviar
+    destinos = [d for d in DESTINOS if d in urls]
+    if not destinos:
+        return []
+    corpo = {"senha": senha_, "acao": "casas"}
+    try:
+        with ThreadPoolExecutor(max_workers=len(destinos)) as ex:
+            resps = list(ex.map(lambda d: enviar_fn(urls[d], corpo, tempo=tempo), destinos))
+    except Exception:  # noqa: BLE001
+        return []
+    return juntar_casas(*[r.get("casas") for r in resps
+                          if isinstance(r, dict) and r.get("ok") and isinstance(r.get("casas"), list)])
+
+
+def campo_casa(st: Any, alvo: Any, *, key: str, padrao: Any, urls: Mapping[str, str], senha_: str) -> str:
+    """Campo Casa: escolhe da lista OU digita uma nova (vai para a aba Casas da planilha)."""
+    ss = st.session_state
+    if "_planilhar_casas" not in ss:
+        ss["_planilhar_casas"] = juntar_casas(CASAS_BASE, casas_das_planilhas(urls, senha_))
+    ops = juntar_casas(ss["_planilhar_casas"], ss.get("_planilhar_casas_novas"))
+    p = casa_canonica(padrao, ops)
+    if p and p not in ops:
+        ops.append(p)
+    sel = alvo.selectbox("Casa", ops, index=ops.index(p) if p else None, key=key, accept_new_options=True,
+                         placeholder="Escolha ou digite uma casa nova")
+    return casa_canonica(sel, ops)
+
+
+def lembrar_casa(st: Any, casa: Any) -> None:
+    """Casa nova planilhada vira opcao no resto da sessao."""
+    n = _nome_casa(casa)
+    if n:
+        ss = st.session_state
+        ss["_planilhar_casas_novas"] = juntar_casas(ss.get("_planilhar_casas_novas"), [n])
+
+
 def odd_digitada(txt: Any) -> Optional[float]:
     """'1,768' / '1.85' / '2' -> float (ate 3 casas, como ele digitou). None se nao for odd (> 1)."""
     t = str(txt or "").strip().replace(" ", "").replace(",", ".")

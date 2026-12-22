@@ -33,6 +33,7 @@ function doPost(e) {
     var ss = SpreadsheetApp.getActiveSpreadsheet();
     if (req.acao === 'ping') return saida({ok: true, planilha: ss.getName()});
     if (req.acao === 'ler') return saida(ler(ss, req.mes));
+    if (req.acao === 'casas') return saida({ok: true, casas: lista(ss, 'Casas', 'A')});
     if (req.acao === 'salvar') return saida(salvar(ss, req.mes, req.mudancas || []));
     var feitos = [];
     (req.linhas || []).forEach(function (l) { feitos.push(lancar(ss, l)); });
@@ -53,23 +54,33 @@ function paraData(txt) {
   return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
 }
 
-/** Garante o nome na lista (validação estrita da planilha): acrescenta no fim se faltar. */
-function naLista(ss, aba, col, valor) {
-  if (valor === '' || valor === null || valor === undefined) return;
+/** Os nomes de uma lista (ex.: aba Casas, coluna A), sem vazios. */
+function lista(ss, aba, col) {
   var sh = ss.getSheetByName(aba);
-  if (!sh) return;
+  if (!sh) return [];
+  return sh.getRange(col + '2:' + col + sh.getMaxRows()).getValues()
+    .map(function (r) { return String(r[0]).trim(); }).filter(function (v) { return v !== ''; });
+}
+
+/** Garante o nome na lista (validação estrita da planilha): acrescenta no fim se faltar.
+ *  Devolve o nome como está na lista ('stake' -> 'Stake'), para a célula passar na validação. */
+function naLista(ss, aba, col, valor) {
+  if (valor === '' || valor === null || valor === undefined) return valor;
+  var sh = ss.getSheetByName(aba);
+  if (!sh) return valor;
   var n = sh.getMaxRows();
   var vals = sh.getRange(col + '2:' + col + n).getValues();
   var ultimo = 0;
   for (var i = 0; i < vals.length; i++) {
     var v = vals[i][0];
     if (v !== '' && v !== null) {
-      if (String(v).toLowerCase() === String(valor).toLowerCase()) return;
+      if (String(v).trim().toLowerCase() === String(valor).trim().toLowerCase()) return v;
       ultimo = i + 1;
     }
   }
   if (ultimo + 2 > n) sh.insertRowsAfter(n, 50);
   sh.getRange(col + (ultimo + 2)).setValue(valor);
+  return valor;
 }
 
 function lancar(ss, l) {
@@ -90,7 +101,7 @@ function lancar(ss, l) {
   naLista(ss, 'Equipes', 'C', l.J);
   naLista(ss, 'Mercados', 'A', l.H);
   naLista(ss, 'Jogadores', 'C', l.M);
-  naLista(ss, 'Casas', 'A', l.Z);
+  l.Z = naLista(ss, 'Casas', 'A', l.Z);
 
   var alt = ULTIMA - PRIMEIRA + 1;
   var tudo = sh.getRange(PRIMEIRA, 1, alt, 26).getValues();
