@@ -22,6 +22,7 @@
 var PRIMEIRA = 8, ULTIMA = 2000;
 var BLOCOS = [[1, 10], [12, 13], [15, 21], [26, 26]];   // A-J, L-M, O-U, Z (K e N são mesclas)
 var COLS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+var VERSAO = '2026-12-22c';   // o app confere esta versão (ping) para saber se a implantação nova pegou
 
 function doPost(e) {
   var lock = LockService.getScriptLock();
@@ -31,7 +32,10 @@ function doPost(e) {
     var senha = PropertiesService.getScriptProperties().getProperty('SENHA');
     if (!senha || req.senha !== senha) return saida({ok: false, erro: 'senha errada'});
     var ss = SpreadsheetApp.getActiveSpreadsheet();
-    if (req.acao === 'ping') return saida({ok: true, planilha: ss.getName()});
+    if (req.acao === 'ping') return saida({ok: true, planilha: ss.getName(), versao: VERSAO});
+    if (req.acao === 'fila_por') return saida(filaPor(req.item));
+    if (req.acao === 'fila_ler') return saida(filaLer());
+    if (req.acao === 'fila_tirar') return saida(filaTirar(req.ids || []));
     if (req.acao === 'ler') return saida(ler(ss, req.mes));
     if (req.acao === 'casas') return saida({ok: true, casas: lista(ss, 'Casas', 'A')});
     if (req.acao === 'salvar') return saida(salvar(ss, req.mes, req.mudancas || []));
@@ -49,9 +53,41 @@ function saida(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 }
 
+/** Fuso DA PLANILHA (não o do script): meia-noite do dia 15 no fuso do script podia virar
+ *  dia 14 na planilha (22/12/2026). Datas entram e saem sempre no fuso dela. */
+var _FUSO = null;
+function fuso() {
+  if (!_FUSO) _FUSO = SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone();
+  return _FUSO;
+}
+
 function paraData(txt) {
-  var p = String(txt).split('-');
-  return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+  return Utilities.parseDate(String(txt).slice(0, 10), fuso(), 'yyyy-MM-dd');
+}
+
+/* ---- Fila (22/12/2026): ele junta as apostas do LoL e do Dota e lança tudo de uma vez no fim.
+ * Fica nas Propriedades do script (não aparece na planilha). Item: {id, linha, destinos, quando}. */
+function filaPor(item) {
+  if (!item || !item.id || !item.linha) return {ok: false, erro: 'item sem id/linha'};
+  var props = PropertiesService.getScriptProperties();
+  props.setProperty('fila_' + item.id, JSON.stringify(item));
+  return {ok: true, fila: filaLer().itens.length};
+}
+
+function filaLer() {
+  var tudo = PropertiesService.getScriptProperties().getProperties(), itens = [];
+  for (var k in tudo) {
+    if (k.indexOf('fila_') !== 0) continue;
+    try { itens.push(JSON.parse(tudo[k])); } catch (x) {}
+  }
+  itens.sort(function (a, b) { return String(a.quando || '') < String(b.quando || '') ? -1 : 1; });
+  return {ok: true, fila: itens.length, itens: itens};
+}
+
+function filaTirar(ids) {
+  var props = PropertiesService.getScriptProperties();
+  ids.forEach(function (id) { props.deleteProperty('fila_' + id); });
+  return {ok: true, fila: filaLer().itens.length};
 }
 
 /** Os nomes de uma lista (ex.: aba Casas, coluna A), sem vazios. */
@@ -85,7 +121,7 @@ function naLista(ss, aba, col, valor) {
 
 function lancar(ss, l) {
   var data = paraData(l.A);
-  var mes = ('0' + (data.getMonth() + 1)).slice(-2);
+  var mes = String(l.A).slice(5, 7);   // o mês do texto (o getMonth() usaria o fuso do script)
   var sh = ss.getSheetByName(mes);
   if (!sh) return {ok: false, erro: 'aba ' + mes + ' não existe'};
   if (!l.forcar) {
@@ -96,6 +132,7 @@ function lancar(ss, l) {
   delete l.forcar;
   naLista(ss, 'Esporte&Liga', 'A', l.B);
   naLista(ss, 'Esporte&Liga', 'F', l.C);
+  naLista(ss, 'Tipster', 'A', l.G);
   naLista(ss, 'Equipes', 'C', l.D);
   naLista(ss, 'Equipes', 'C', l.E);
   naLista(ss, 'Equipes', 'C', l.J);
@@ -145,7 +182,7 @@ function temDado(r) {
 
 function txtData(d) {
   if (!(d instanceof Date)) return d === null ? '' : d;
-  return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  return Utilities.formatDate(d, fuso(), 'yyyy-MM-dd');
 }
 
 function assinatura(linhas) {
@@ -229,7 +266,7 @@ function salvar(ss, mes, mudancas) {
   var novas = rows.filter(function (r) { return r !== null && !linhaVazia(r); });
   mudancas.forEach(function (m) { if (m.op === 'novo' && m.para) novas.push(m.para); });
   novas.forEach(function (l) {
-    naLista(ss, 'Esporte&Liga', 'A', l.B); naLista(ss, 'Esporte&Liga', 'F', l.C);
+    naLista(ss, 'Esporte&Liga', 'A', l.B); naLista(ss, 'Esporte&Liga', 'F', l.C); naLista(ss, 'Tipster', 'A', l.G);
     naLista(ss, 'Equipes', 'C', l.D); naLista(ss, 'Equipes', 'C', l.E); naLista(ss, 'Equipes', 'C', l.J);
     naLista(ss, 'Mercados', 'A', l.H); naLista(ss, 'Jogadores', 'C', l.M); naLista(ss, 'Casas', 'A', l.Z);
   });

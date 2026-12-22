@@ -17,6 +17,13 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Callable, Dict, List, Mapping, Optional
 
 DESTINOS = ("VIP", "Pessoal", "Free")
+# Coluna G (Tipster) por planilha (22/12/2026, ele): VIP e Free = "Plessim"; Pessoal = vazio.
+TIPSTER = {"VIP": "Plessim", "Free": "Plessim", "Pessoal": ""}
+
+
+def _para(destino: str, linha: Mapping[str, Any]) -> Dict[str, Any]:
+    """A linha como vai para ESTA planilha (o Tipster muda por planilha)."""
+    return {**dict(linha), "G": TIPSTER.get(destino, linha.get("G", ""))}
 FUSO_BR = timezone(timedelta(hours=-3))
 
 # Nome da liga na Pinnacle -> nome na lista dele (Esporte&Liga!F). Trecho, sem diferenciar maiuscula.
@@ -269,6 +276,14 @@ def lembrar_casa(st: Any, casa: Any) -> None:
         ss["_planilhar_casas_novas"] = juntar_casas(ss.get("_planilhar_casas_novas"), [n])
 
 
+def rodar_so_esta_parte(st: Any, fn: Callable[[], None]) -> None:
+    """Roda a caixinha do Planilhar como fragmento do Streamlit (22/12/2026, ele: "a tela ficou
+    carregando" ao escolher a casa): mexer nos campos recarrega SO a caixinha (medido 5,8 s -> ver
+    teste), nao a pagina inteira. Sem st.fragment (stub de teste), roda normal."""
+    frag = getattr(st, "fragment", None)
+    (frag(fn) if callable(frag) else fn)()
+
+
 def odd_digitada(txt: Any) -> Optional[float]:
     """'1,768' / '1.85' / '2' -> float (ate 3 casas, como ele digitou). None se nao for odd (> 1)."""
     t = str(txt or "").strip().replace(" ", "").replace(",", ".")
@@ -325,6 +340,199 @@ def planilhar(linha: Mapping[str, Any], destinos: List[str], urls: Mapping[str, 
     """Lanca a mesma linha em cada destino marcado. {destino: resposta}.
     Sem forcar, a planilha recusa a MESMA aposta ja lancada (mesma casa e odd) e o app pergunta."""
     enviar_fn = enviar_fn or enviar
-    corpo = {"senha": senha_, "acao": "lancar", "linhas": [{**dict(linha), **({"forcar": True} if forcar else {})}]}
-    return {d: (enviar_fn(urls[d], corpo) if d in urls else {"ok": False, "erro": "sem endereco"})
-            for d in destinos}
+    extra = {"forcar": True} if forcar else {}
+    return _em_paralelo({d: {"senha": senha_, "acao": "lancar", "linhas": [{**_para(d, linha), **extra}]}
+                         for d in destinos}, urls, enviar_fn)
+
+
+def _em_paralelo(corpos: Mapping[str, Mapping[str, Any]], urls: Mapping[str, str],
+                 enviar_fn: Callable[..., Dict[str, Any]]) -> Dict[str, Dict[str, Any]]:
+    """Um POST por planilha, todas ao mesmo tempo (antes: uma depois da outra)."""
+    from concurrent.futures import ThreadPoolExecutor
+    fora: Dict[str, Dict[str, Any]] = {d: {"ok": False, "erro": "sem endereco"} for d in corpos if d not in urls}
+    vao = [d for d in corpos if d in urls]
+    if vao:
+        with ThreadPoolExecutor(max_workers=len(vao)) as ex:
+            for d, r in zip(vao, ex.map(lambda d: enviar_fn(urls[d], corpos[d]), vao)):
+                fora[d] = r
+    return {d: fora[d] for d in corpos}
+
+
+# ---- Fila (22/12/2026, pedido dele): escolhe a aposta, poe na fila, vai para o proximo jogo; no fim,
+# "Lancar tudo". A fila mora no script de UMA planilha (Propriedades do script, invisivel na planilha):
+# o app do LoL e o do Dota usam a mesma (mesmos Secrets), e ela sobrevive a recarga do app.
+HOSPEDE_FILA = ("Pessoal", "VIP", "Free")
+VERSAO_SCRIPT = "2026-12-22c"
+SCRIPT_VELHO = ("o script da planilha {} é o antigo: cole o planilhar_script.txt novo e, em Implantar > "
+                "Gerenciar implantações > lápis > Versão: Nova versão > Implantar")
+
+
+def hospede_da_fila(urls: Mapping[str, str]) -> str:
+    return next((d for d in HOSPEDE_FILA if d in urls), "")
+
+
+def id_da_aposta(linha: Mapping[str, Any], destinos: List[str]) -> str:
+    """Mesma aposta para os mesmos destinos = mesmo id (por 2x na fila nao duplica)."""
+    import hashlib
+    txt = json.dumps([{k: linha[k] for k in sorted(linha)}, sorted(destinos)], ensure_ascii=False, default=str)
+    return hashlib.sha1(txt.encode("utf-8")).hexdigest()[:16]
+
+
+def _fila(acao: str, urls: Mapping[str, str], senha_: str, enviar_fn: Optional[Callable[..., Dict[str, Any]]] = None,
+          **extra: Any) -> Dict[str, Any]:
+    h = hospede_da_fila(urls)
+    if not h:
+        return {"ok": False, "erro": "nenhuma planilha ligada"}
+    r = (enviar_fn or enviar)(urls[h], {"senha": senha_, "acao": acao, **extra})
+    if r.get("ok") and "fila" not in r:   # script antigo cai no 'lancar' vazio e diz ok
+        return {"ok": False, "erro": SCRIPT_VELHO.format(h)}
+    return r
+
+
+def por_na_fila(linha: Mapping[str, Any], destinos: List[str], urls: Mapping[str, str], senha_: str, *,
+                agora: Optional[str] = None, enviar_fn: Optional[Callable[..., Dict[str, Any]]] = None) -> Dict[str, Any]:
+    item = {"id": id_da_aposta(linha, destinos), "linha": dict(linha), "destinos": list(destinos),
+            "quando": agora or datetime.now(FUSO_BR).strftime("%Y-%m-%d %H:%M:%S")}
+    r = _fila("fila_por", urls, senha_, enviar_fn, item=item)
+    return {**r, "item": item} if r.get("ok") else r
+
+
+def ler_fila(urls: Mapping[str, str], senha_: str, *,
+             enviar_fn: Optional[Callable[..., Dict[str, Any]]] = None) -> Dict[str, Any]:
+    r = _fila("fila_ler", urls, senha_, enviar_fn)
+    if r.get("ok"):
+        r["itens"] = [i for i in (r.get("itens") or []) if isinstance(i, dict) and i.get("id") and i.get("linha")]
+    return r
+
+
+def tirar_da_fila(ids: List[str], urls: Mapping[str, str], senha_: str, *,
+                  enviar_fn: Optional[Callable[..., Dict[str, Any]]] = None) -> Dict[str, Any]:
+    return _fila("fila_tirar", urls, senha_, enviar_fn, ids=list(ids))
+
+
+def lancar_fila(itens: List[Mapping[str, Any]], urls: Mapping[str, str], senha_: str, *,
+                enviar_fn: Optional[Callable[..., Dict[str, Any]]] = None) -> Dict[str, Any]:
+    """Lanca a fila inteira: um POST por planilha com todas as linhas dela, as planilhas ao mesmo tempo.
+    Sai da fila o item que entrou em TODOS os destinos dele (ou ja estava la: 'repetida').
+    Devolve {"por_item": {id: {destino: feito}}, "tirados": [...], "erros": {destino: erro}}."""
+    enviar_fn = enviar_fn or enviar
+    por_dest: Dict[str, List[Mapping[str, Any]]] = {}
+    for it in itens:
+        for d in it.get("destinos") or []:
+            por_dest.setdefault(d, []).append(it)
+    corpos = {d: {"senha": senha_, "acao": "lancar", "linhas": [_para(d, it["linha"]) for it in its]}
+              for d, its in por_dest.items()}
+    resps = _em_paralelo(corpos, urls, enviar_fn)
+    por_item: Dict[str, Dict[str, Any]] = {it["id"]: {} for it in itens}
+    erros: Dict[str, str] = {}
+    for d, its in por_dest.items():
+        r = resps.get(d) or {}
+        feitos = r.get("feitos") if r.get("ok") else None
+        if not isinstance(feitos, list) or len(feitos) != len(its):
+            erros[d] = str(r.get("erro") or "resposta sem as linhas")
+            feitos = [{"ok": False, "erro": erros[d]}] * len(its)
+        for it, f in zip(its, feitos):
+            por_item[it["id"]][d] = f if isinstance(f, dict) else {"ok": False}
+    tirados = [i for i, fs in por_item.items()
+               if fs and all(f.get("ok") or f.get("repetida") for f in fs.values())]
+    if tirados:
+        tirar_da_fila(tirados, urls, senha_, enviar_fn=enviar_fn)
+    return {"por_item": por_item, "tirados": tirados, "erros": erros}
+
+
+def resumo_do_item(it: Mapping[str, Any]) -> str:
+    l = it.get("linha") or {}
+    a = "/".join(reversed(str(l.get("A", "")).split("-")))[:5]
+    odd = str(l.get("T", "")).replace(".", ",")
+    lin = str(l.get("I", "") if l.get("I") not in (None, "") else "").replace(".", ",")
+    eq = f" {l.get('J')}" if l.get("J") else ""
+    return (f"{l.get('B', '')} · {a} · {l.get('D', '')} x {l.get('E', '')} · {l.get('F', '')} · "
+            f"{l.get('H', '')} {lin}{eq} · {odd} · {l.get('Z', '')} → {', '.join(it.get('destinos') or [])}")
+
+
+# ---- Tela da fila (dentro da caixinha do Planilhar, que roda como fragmento) ----
+def _fila_carregar(st: Any, urls: Mapping[str, str], senha_: str) -> None:
+    r = ler_fila(urls, senha_)
+    st.session_state["_fila_itens"] = list(r.get("itens") or []) if r.get("ok") else []
+    st.session_state["_fila_erro"] = "" if r.get("ok") else str(r.get("erro") or "fila indisponível")
+
+
+def _fila_cb_tirar(st: Any, urls: Mapping[str, str], senha_: str, id_: str) -> None:
+    r = tirar_da_fila([id_], urls, senha_)
+    ss = st.session_state
+    if r.get("ok"):
+        ss["_fila_itens"] = [i for i in ss.get("_fila_itens") or [] if i.get("id") != id_]
+        ss["_fila_msg"] = [("info", "Tirada da fila.")]
+    else:
+        ss["_fila_msg"] = [("error", f"Não tirou: {r.get('erro')}")]
+
+
+def _fila_cb_lancar(st: Any, urls: Mapping[str, str], senha_: str) -> None:
+    ss = st.session_state
+    r = ler_fila(urls, senha_)   # fresca: pega o que foi posto no outro app (LoL/Dota)
+    if not r.get("ok"):
+        ss["_fila_msg"] = [("error", f"Não leu a fila: {r.get('erro')}")]
+        return
+    itens = r["itens"]
+    if not itens:
+        ss["_fila_itens"], ss["_fila_msg"] = [], [("info", "A fila está vazia.")]
+        return
+    res = lancar_fila(itens, urls, senha_)
+    msgs, ok, rep = [], 0, 0
+    for it in itens:
+        fs = res["por_item"].get(it["id"]) or {}
+        if it["id"] in res["tirados"]:
+            if any(f.get("repetida") for f in fs.values()):
+                rep += 1
+                msgs.append(("warning", "Já estava na planilha (não duplicou): " + resumo_do_item(it)))
+            else:
+                ok += 1
+        else:
+            ruins = ", ".join(f"{d}: {f.get('erro') or 'falhou'}" for d, f in fs.items() if not (f.get("ok") or f.get("repetida")))
+            msgs.append(("error", f"Ficou na fila ({ruins}): " + resumo_do_item(it)))
+    if ok:
+        msgs.insert(0, ("success", f"{ok} aposta(s) lançada(s) nas planilhas."))
+    for d in list(ss.keys()):
+        if str(d).startswith("_planilha_"):
+            ss.pop(d, None)   # a aba Planilha rele
+    ss["_fila_itens"] = [i for i in itens if i["id"] not in res["tirados"]]
+    ss["_fila_msg"] = msgs
+
+
+def botao_por_na_fila(st: Any, alvo: Any, *, linha: Mapping[str, Any], destinos: List[str],
+                      urls: Mapping[str, str], senha_: str, key: str, habilitado: bool) -> bool:
+    """True se pos na fila."""
+    if alvo.button("➕ Pôr na fila", key=key, disabled=not habilitado,
+                   help="Guarda a aposta e você segue para o próximo jogo; no fim, 'Lançar tudo' (vale LoL e Dota)."):
+        r = por_na_fila(linha, destinos, urls, senha_)
+        ss = st.session_state
+        if r.get("ok"):
+            if "_fila_itens" in ss:
+                ss["_fila_itens"] = [i for i in ss["_fila_itens"] if i.get("id") != r["item"]["id"]] + [r["item"]]
+            st.success(f"Na fila ({r.get('fila')}). Pode ir para o próximo jogo; no fim, Lançar tudo.")
+            return True
+        st.error(f"Não pôs na fila: {r.get('erro')}")
+    return False
+
+
+def secao_fila(st: Any, *, urls: Mapping[str, str], senha_: str, k: str) -> None:
+    ss = st.session_state
+    if "_fila_itens" not in ss:
+        _fila_carregar(st, urls, senha_)
+    itens = list(ss.get("_fila_itens") or [])
+    st.markdown(f"**🧺 Fila: {len(itens)} aposta(s)** · LoL e Dota juntos")
+    if ss.get("_fila_erro"):
+        st.caption(ss["_fila_erro"])
+    for it in itens:
+        c1, c2 = st.columns([14, 1])
+        c1.caption(resumo_do_item(it))
+        c2.button("✖", key=f"{k}_fx_{it['id']}", help="Tirar da fila",
+                  on_click=_fila_cb_tirar, args=(st, urls, senha_, it["id"]))
+    b1, b2 = st.columns(2)
+    b1.button(f"🚀 Lançar tudo ({len(itens)})" if itens else "🚀 Lançar tudo", key=f"{k}_flancar",
+              disabled=not itens, type="primary", on_click=_fila_cb_lancar, args=(st, urls, senha_),
+              help="Lança todas as apostas da fila (as do LoL e as do Dota) de uma vez.")
+    b2.button("🔄 Atualizar fila", key=f"{k}_fatual", on_click=_fila_carregar, args=(st, urls, senha_),
+              help="Relê a fila (ex.: para ver o que você pôs no outro app).")
+    for tipo, txt in ss.pop("_fila_msg", None) or []:
+        getattr(st, tipo)(txt)

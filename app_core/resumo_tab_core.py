@@ -541,7 +541,12 @@ def _secao_planilhar_resumo(*, st: Any, ranked: list, team_a: str, team_b: str, 
             if repetidas:
                 ss[f"{k}_repetida"] = {"linha": dict(linha_), "destinos": repetidas}
 
-        if st.button("Planilhar", key=f"{k}_btn", disabled=not pronto):
+        _bp, _bf = st.columns(2)
+        if P.botao_por_na_fila(st, _bf, linha=linha, destinos=marcados, urls=urls, key=f"{k}_fila",
+                               senha_=P.senha(getattr(st, "secrets", {})), habilitado=pronto):
+            ss[f"{k}_casa_ult"] = str(casa).strip()
+            P.lembrar_casa(st, casa)
+        if _bp.button("Planilhar agora", key=f"{k}_btn", disabled=not pronto):
             ss[f"{k}_casa_ult"] = str(casa).strip()
             P.lembrar_casa(st, casa)
             ss.pop(f"{k}_repetida", None)
@@ -552,6 +557,8 @@ def _secao_planilhar_resumo(*, st: Any, ranked: list, team_a: str, team_b: str, 
                 ss.pop(f"{k}_repetida", None)
                 _mostrar(P.planilhar(pend["linha"], pend["destinos"], urls,
                                      P.senha(getattr(st, "secrets", {})), forcar=True), pend["linha"])
+        st.divider()
+        P.secao_fila(st, urls=urls, senha_=P.senha(getattr(st, "secrets", {})), k=k)
 
 
 def _render_line_comparisons(*, st: Any, rows: list[dict]) -> None:
@@ -1278,9 +1285,15 @@ def render_resumo_tab(*, st: Any, ctx: Mapping[str, Any]) -> None:
         sort_label=str(_sort_label),
     )
 
-    try:   # 22/12/2026: planilhar direto do Resumo (sem depender da Pinnacle); nunca derruba a aba
-        _secao_planilhar_resumo(st=st, ranked=ranked, team_a=team_a, team_b=team_b,
-                                league=str(league_from_scope or ""), matchup_key_oc=matchup_key_oc)
+    def _planilhar_resumo() -> None:   # 22/12/2026: planilhar direto do Resumo; nunca derruba a aba
+        try:
+            _secao_planilhar_resumo(st=st, ranked=ranked, team_a=team_a, team_b=team_b,
+                                    league=str(league_from_scope or ""), matchup_key_oc=matchup_key_oc)
+        except Exception as _e:  # pragma: no cover
+            st.caption(f"Planilhar indisponível agora ({type(_e).__name__}).")
+    try:   # fragmento: mexer no Planilhar nao recarrega a pagina inteira
+        from app_core import planilhar_core as _P
+        _P.rodar_so_esta_parte(st, _planilhar_resumo)
     except Exception as _e:  # pragma: no cover
         st.caption(f"Planilhar indisponível agora ({type(_e).__name__}).")
 
