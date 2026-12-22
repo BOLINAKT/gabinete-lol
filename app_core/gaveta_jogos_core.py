@@ -206,7 +206,9 @@ CSS_GAVETA = """
   border-color: #2daac4; background: rgba(45,170,196,0.16); }
 .st-key-gaveta_dias label:has(input:checked) p, .st-key-gaveta_jogos label:has(input:checked) p { color: #2daac4; }
 .st-key-gaveta_dias { border-bottom: 1px solid rgba(255,255,255,0.10); padding-bottom: 8px; margin-bottom: 4px; }
-.st-key-gaveta_jogos_sem_aberto label:first-of-type { display: none; }
+/* 22/12/2026: no Streamlit 1.69 cada opcao fica numa caixa propria, e a regra antiga (primeiro label de cada tipo) escondia
+   TODOS os jogos (lista vazia). Esconde so a 1a opcao do grupo ("(nenhum aberto)"), nas duas versoes. */
+.st-key-gaveta_jogos_sem_aberto div[role="radiogroup"] > :first-child { display: none; }
 </style>
 """
 
