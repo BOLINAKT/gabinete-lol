@@ -140,6 +140,57 @@ def linha_da_planilha(x: Mapping[str, Any], *, esporte: str,
     }
 
 
+# 22/12/2026 (ele: "planilhar tambem na aba Resumo, la eu consigo gerar a odd"): a pick do Resumo da
+# Consistencia nao vem da Pinnacle -- metrica e lado ja vem do proprio Resumo.
+_RESUMO_BASE = {   # metrica do Resumo -> nome na lista dele (LoL, Dota)
+    "kills": ("Kill", "Kill"), "towers": ("Torre", "Torre"), "dragons": ("Dragão", "Dragão"),
+    "barons": ("Baron", "Roshan"), "inhibitors": ("Inibidores", "Barracas"), "time": ("Tempo", "Tempo"),
+}
+MAPAS = ("Serie", "Mapa 1", "Mapa 2", "Mapa 3", "Mapa 4", "Mapa 5")
+
+
+def mercado_do_resumo(row: Mapping[str, Any], *, time_a: str, time_b: str, dota: bool = False) -> tuple:
+    """(mercado na lista dele, linha, equipe) de uma linha do Resumo. Mercado vazio = nao sabe."""
+    met = str(row.get("_metric") or "").strip()
+    lado = str(row.get("Lado") or "").strip().lower()
+    over = lado.startswith("acima") or lado.startswith("over") or "acima" in lado
+    ou = "Over" if over else "Under"
+    linha_txt = str(row.get("Linha") or "").strip()
+    ln = _num(row.get("_line"))
+
+    def _linha(m: str) -> Any:
+        if m == "time":   # tempo vai como ele le: 32:30
+            return linha_txt if linha_txt not in ("", "-") else (ln if ln is not None else "")
+        return ln if ln is not None else (linha_txt if linha_txt not in ("", "-") else "")
+
+    if met.endswith("_ml_A") or met.endswith("_ml_B") or met in ("ml_A", "ml_B"):
+        return "ML", "", (time_a if met.endswith("A") else time_b)
+    if met.startswith("zz_mltot_"):
+        resto = met[len("zz_mltot_"):]
+        quem, _, m = resto.partition("_")
+        base = _RESUMO_BASE.get(m)
+        if not base:
+            return "", "", ""
+        return f"ML - {ou} {base[1 if dota else 0]}", _linha(m), (time_a if quem == "A" else time_b)
+    base = _RESUMO_BASE.get(met)
+    if base:
+        return f"{ou} {base[1 if dota else 0]}", _linha(met), ""
+    return "", "", ""
+
+
+def linha_do_resumo(row: Mapping[str, Any], *, esporte: str, liga: Any, time_a: str, time_b: str,
+                    mapa: str, data: str, odd: Any, casa: str) -> Dict[str, Any]:
+    """A pick do Resumo como linha da planilha (mesmas colunas de linha_da_planilha). Funcao pura."""
+    mercado, linha, equipe = mercado_do_resumo(row, time_a=time_a, time_b=time_b,
+                                               dota=esporte.upper().startswith("DOTA"))
+    o = _num(odd)
+    return {
+        "A": str(data), "B": esporte, "C": liga_da_planilha(liga), "D": time_a, "E": time_b,
+        "F": mapa if mapa in MAPAS else "Serie", "G": "", "H": mercado, "I": linha, "J": equipe,
+        "L": "", "M": "", "O": "Pré", "T": o if o is not None else "", "U": "", "Z": str(casa or "").strip(),
+    }
+
+
 def odd_digitada(txt: Any) -> Optional[float]:
     """'1,768' / '1.85' / '2' -> float (ate 3 casas, como ele digitou). None se nao for odd (> 1)."""
     t = str(txt or "").strip().replace(" ", "").replace(",", ".")

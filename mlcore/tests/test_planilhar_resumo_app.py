@@ -1,0 +1,88 @@
+# -*- coding: utf-8 -*-
+"""Planilhar pelo Resumo, no app inteiro (22/12/2026): abre o confronto, vai em Analise de Linha (Consistencia) > Resumo,
+escolhe a pick, poe a odd e a casa e planilha -- numa planilha FALSA local (nunca nas dele)."""
+import json
+import os
+import threading
+import unittest
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
+
+from app_core.streamlit_apptest_core import new_apptest_for_file, quiet_streamlit_bare_mode_warnings, run_apptest_quiet
+
+RECEBIDOS = []
+_ENTRADA = "gabinete_dota_app.py" if (Path(__file__).resolve().parents[2] / "dota_paths.py").exists() else "plays_app.py"
+
+
+class _Falsa(BaseHTTPRequestHandler):
+    def do_POST(self):  # noqa: N802
+        corpo = json.loads(self.rfile.read(int(self.headers["Content-Length"])).decode("utf-8"))
+        RECEBIDOS.append(corpo)
+        resp = {"ok": True, "planilha": "Falsa", "feitos": [{"ok": True, "aba": "01", "linha": 8}]}
+        dado = json.dumps(resp).encode("utf-8")
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(dado)))
+        self.end_headers()
+        self.wfile.write(dado)
+
+    def log_message(self, *a):  # silencio
+        pass
+
+
+class TestPlanilharPeloResumo(unittest.TestCase):
+    def test_resumo_planilha_a_pick_escolhida(self):
+        quiet_streamlit_bare_mode_warnings()
+        srv = HTTPServer(("127.0.0.1", 0), _Falsa)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        self.addCleanup(srv.shutdown)
+        url = f"http://127.0.0.1:{srv.server_address[1]}/exec"
+        antes = os.environ.get("GABINETE_VIEWER")
+        os.environ["GABINETE_VIEWER"] = "1"
+        self.addCleanup(lambda: os.environ.pop("GABINETE_VIEWER", None) if antes is None
+                        else os.environ.__setitem__("GABINETE_VIEWER", antes))
+        try:
+            import app_core.gaveta_jogos_core as G
+        except Exception:
+            self.skipTest("sem gaveta de jogos")
+        at = new_apptest_for_file(_ENTRADA)
+        at.secrets["planilhar"] = {"senha": "teste", "VIP": url}
+        run_apptest_quiet(at, 600)
+        times = {str(o) for s in at.selectbox if s.key in ("teamA", "teamB") for o in s.options}
+        par = next((p for p in (("T1", "Gen.G"), ("Team Spirit", "PVISION"), ("Team Liquid", "Tundra Esports"))
+                    if set(p) <= times), None)
+        if par is None:
+            self.skipTest("base sem os times do teste")
+        G.abrir_confronto(at.session_state, par[0], par[1], 3)
+        at.session_state["consistency_market_tab"] = "Resumo"
+        run_apptest_quiet(at, 600)
+        aba = [t.label for t in at.tabs if "Consist" in t.label or "lise de Linha" in t.label]
+        if aba:
+            at.session_state["abas_principais"] = aba[0]
+            run_apptest_quiet(at, 600)
+        picks = [s for s in at.selectbox if str(s.key or "").startswith("plres_") and s.key.endswith("_pick")]
+        if not picks:
+            self.skipTest("Resumo sem picks neste recorte")
+        k = picks[0].key[:-len("_pick")]
+        at.text_input(key=f"{k}_casa").set_value("Stake")
+        odd_box = [t for t in at.text_input if str(t.key or "").startswith(f"{k}_odd_")][0]
+        odd_box.set_value("1,83")
+        run_apptest_quiet(at, 600)
+        at.checkbox(key=f"{k}_dest_VIP").check()
+        run_apptest_quiet(at, 600)
+        bt = at.button(key=f"{k}_btn")
+        self.assertFalse(bt.disabled)
+        bt.click()
+        run_apptest_quiet(at, 600)
+        self.assertEqual(len(at.exception), 0, at.exception)
+        self.assertEqual(len(RECEBIDOS), 1)
+        corpo = RECEBIDOS[0]
+        self.assertEqual((corpo["senha"], corpo["acao"]), ("teste", "lancar"))
+        linha = corpo["linhas"][0]
+        self.assertEqual((linha["D"], linha["E"], linha["T"], linha["Z"], linha["O"]), (par[0], par[1], 1.83, "Stake", "Pré"))
+        self.assertTrue(linha["H"])
+        self.assertTrue(any("VIP: lançada na aba 01, linha 8" in s.value for s in at.success))
+
+
+if __name__ == "__main__":
+    unittest.main()
