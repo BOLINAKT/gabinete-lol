@@ -159,6 +159,57 @@ def _registrar_falha(st: Any, tab_name: str, erro: BaseException) -> None:
         pass
 
 
+
+def _versao() -> str:
+    """Commit que o servidor esta rodando (le o .git do clone; sem git -> '?')."""
+    import os
+    raiz = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    try:
+        with open(os.path.join(raiz, ".git", "HEAD"), encoding="utf8") as f:
+            h = f.read().strip()
+        if h.startswith("ref:"):
+            ref = h.split(None, 1)[1]
+            alvo = os.path.join(raiz, ".git", *ref.split("/"))
+            if os.path.exists(alvo):
+                with open(alvo, encoding="utf8") as f:
+                    return f.read().strip()[:8]
+            with open(os.path.join(raiz, ".git", "packed-refs"), encoding="utf8") as f:
+                for linha in f:
+                    if linha.strip().endswith(ref):
+                        return linha.split()[0][:8]
+            return "?"
+        return h[:8]
+    except Exception:  # noqa: BLE001 -- o relatorio nunca pode quebrar
+        return "?"
+
+
+def relatorio_da_falha(st: Any, tab_name: str, erro: BaseException) -> str:
+    """O texto que ele copia e me manda (22/12/2026): app, versao, aba, confronto, erro e o caminho
+    DO NOSSO codigo ate o erro. Com isso acho a causa sem perguntar nada."""
+    import traceback
+    from datetime import datetime, timedelta, timezone
+    try:
+        quadros = traceback.extract_tb(erro.__traceback__)
+    except Exception:  # noqa: BLE001
+        quadros = []
+    nosso = [q for q in quadros if ("app_core" in str(q.filename) or "mlcore" in str(q.filename)
+                                    or str(q.filename).endswith("_app.py"))]
+    import os
+    caminho = " <- ".join("{}:{} {}".format(os.path.basename(str(q.filename)), q.lineno, q.name)
+                          for q in reversed((nosso or quadros)[-5:]))
+    try:
+        ss = st.session_state
+        jogo = "{} x {}".format(ss.get("teamA") or "?", ss.get("teamB") or "?")
+    except Exception:  # noqa: BLE001
+        jogo = "?"
+    hora = datetime.now(timezone(timedelta(hours=-3))).strftime("%d/%m/%Y %H:%M")
+    return ("RELATORIO DE ERRO\n"
+            f"app: LoL | versao: {_versao()} | {hora} (Brasilia)\n"
+            f"aba: {tab_name}\n"
+            f"confronto: {jogo}\n"
+            f"erro: {type(erro).__name__}: {str(erro)[:400]}\n"
+            f"onde: {caminho or '?'}")
+
 def desenhar_aba(st: Any, tab_ref: Any, tab_name: str,
                  render_fn: Callable[[], None] | None, sempre: bool = False) -> bool:
     """Desenha UMA aba sem deixar a falha dela chegar no resto da pagina.
@@ -187,6 +238,11 @@ def desenhar_aba(st: Any, tab_ref: Any, tab_name: str,
             try:
                 st.error(_texto_da_falha(tab_name, erro))
             except (AttributeError, TypeError):
+                pass
+            try:
+                with st.expander("📋 Relatório do erro (copie e mande)"):
+                    st.code(relatorio_da_falha(st, tab_name, erro), language=None)
+            except Exception:  # noqa: BLE001 -- o relatorio nunca derruba a aba
                 pass
             return False
 

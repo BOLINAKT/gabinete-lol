@@ -244,5 +244,35 @@ class TestAbaPrincipalIsolada(unittest.TestCase):
         self.assertEqual(st.erros, [])
 
 
+class TestRelatorioDoErro(unittest.TestCase):
+    """22/12/2026: a caixa do erro traz um relatorio pronto para copiar e mandar."""
+
+    def test_relatorio_tem_aba_confronto_erro_e_onde(self):
+        from app_core.tab_dispatcher import relatorio_da_falha
+
+        class St(_St):
+            def __init__(self):
+                super().__init__()
+                self.codigos = []
+
+            def expander(self, *a, **k):
+                return _Aba()
+
+            def code(self, texto, *a, **k):
+                self.codigos.append(texto)
+
+        st = St()
+        st.session_state.update({"teamA": "T1", "teamB": "Gen.G"})
+
+        def quebra():
+            {}["x"]
+        self.assertFalse(desenhar_aba(st, _Aba(), "Planilha", quebra))
+        self.assertEqual(len(st.codigos), 1)
+        r = st.codigos[0]
+        for pedaco in ("aba: Planilha", "confronto: T1 x Gen.G", "KeyError", "test_aba_isolada.py:", "versao:"):
+            self.assertIn(pedaco, r)
+        self.assertEqual(relatorio_da_falha(object(), "X", ValueError("y")).count("confronto: ?"), 1)
+
+
 if __name__ == "__main__":
     unittest.main()
