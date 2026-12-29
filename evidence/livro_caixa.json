@@ -1,0 +1,173 @@
+{
+ "gerado_em": "2026-12-28T19:18:39",
+ "itens": [
+  {
+   "familia": "continue_on_error",
+   "item": "nota_semanal.yml: Re-medir a nota por liga (o aviso do confronto)",
+   "onde": ".github/workflows/nota_semanal.yml:94",
+   "chave": "continue_on_error|nota_semanal.yml: Re-medir a nota por liga (o aviso do confronto)",
+   "visto_em": "2026-08-26",
+   "idade_dias": 124
+  },
+  {
+   "familia": "continue_on_error",
+   "item": "nota_semanal.yml: Re-medir as demais fases (totais + as baratas) e consolidar",
+   "onde": ".github/workflows/nota_semanal.yml:82",
+   "chave": "continue_on_error|nota_semanal.yml: Re-medir as demais fases (totais + as baratas) e consolidar",
+   "visto_em": "2026-08-26",
+   "idade_dias": 124
+  },
+  {
+   "familia": "continue_on_error",
+   "item": "nota_semanal.yml: Registro de campeoes em dia? (conserta sozinho se faltar)",
+   "onde": ".github/workflows/nota_semanal.yml:55",
+   "chave": "continue_on_error|nota_semanal.yml: Registro de campeoes em dia? (conserta sozinho se faltar)",
+   "visto_em": "2026-08-26",
+   "idade_dias": 124
+  },
+  {
+   "familia": "lido_nao_versionado",
+   "item": "ml_trace_last.json",
+   "onde": "app_core/ml_session_runtime_core.py:423",
+   "chave": "lido_nao_versionado|ml_trace_last.json",
+   "visto_em": "2026-08-26",
+   "idade_dias": 124
+  },
+  {
+   "familia": "continue_on_error",
+   "item": "nota_semanal.yml: Livro-caixa do silencio",
+   "onde": ".github/workflows/nota_semanal.yml:147",
+   "chave": "continue_on_error|nota_semanal.yml: Livro-caixa do silencio",
+   "visto_em": "2026-08-27",
+   "idade_dias": 123
+  },
+  {
+   "familia": "continue_on_error",
+   "item": "nota_semanal.yml: Frescor das reguas",
+   "onde": ".github/workflows/nota_semanal.yml:156",
+   "chave": "continue_on_error|nota_semanal.yml: Frescor das reguas",
+   "visto_em": "2026-09-06",
+   "idade_dias": 113
+  },
+  {
+   "familia": "continue_on_error",
+   "item": "nota_semanal.yml: Regua das 28",
+   "onde": ".github/workflows/nota_semanal.yml:143",
+   "chave": "continue_on_error|nota_semanal.yml: Regua das 28",
+   "visto_em": "2026-09-06",
+   "idade_dias": 113
+  },
+  {
+   "familia": "continue_on_error",
+   "item": "nota_semanal.yml: Alarme de qualidade pos-retreino",
+   "onde": ".github/workflows/nota_semanal.yml:109",
+   "chave": "continue_on_error|nota_semanal.yml: Alarme de qualidade pos-retreino",
+   "visto_em": "2026-10-26",
+   "idade_dias": 63
+  },
+  {
+   "familia": "continue_on_error",
+   "item": "reguas_pinnacle.yml: Handicap de kills contra a Pinnacle",
+   "onde": ".github/workflows/reguas_pinnacle.yml:93",
+   "chave": "continue_on_error|reguas_pinnacle.yml: Handicap de kills contra a Pinnacle",
+   "visto_em": "2026-10-26",
+   "idade_dias": 63
+  },
+  {
+   "familia": "continue_on_error",
+   "item": "reguas_pinnacle.yml: Nota honesta do periodo com odds (alimenta vencedor e handicap com vitoria)",
+   "onde": ".github/workflows/reguas_pinnacle.yml:65",
+   "chave": "continue_on_error|reguas_pinnacle.yml: Nota honesta do periodo com odds (alimenta vencedor e handicap com vitoria)",
+   "visto_em": "2026-10-26",
+   "idade_dias": 63
+  },
+  {
+   "familia": "continue_on_error",
+   "item": "reguas_pinnacle.yml: Polymarket contra a Pinnacle",
+   "onde": ".github/workflows/reguas_pinnacle.yml:103",
+   "chave": "continue_on_error|reguas_pinnacle.yml: Polymarket contra a Pinnacle",
+   "visto_em": "2026-10-26",
+   "idade_dias": 63
+  },
+  {
+   "familia": "continue_on_error",
+   "item": "reguas_pinnacle.yml: Reajuste semanal do total de kills",
+   "onde": ".github/workflows/reguas_pinnacle.yml:85",
+   "chave": "continue_on_error|reguas_pinnacle.yml: Reajuste semanal do total de kills",
+   "visto_em": "2026-10-26",
+   "idade_dias": 63
+  },
+  {
+   "familia": "continue_on_error",
+   "item": "reguas_pinnacle.yml: Total de kills contra a Pinnacle",
+   "onde": ".github/workflows/reguas_pinnacle.yml:89",
+   "chave": "continue_on_error|reguas_pinnacle.yml: Total de kills contra a Pinnacle",
+   "visto_em": "2026-10-26",
+   "idade_dias": 63
+  },
+  {
+   "familia": "continue_on_error",
+   "item": "reguas_pinnacle.yml: Vencedor contra a Pinnacle",
+   "onde": ".github/workflows/reguas_pinnacle.yml:97",
+   "chave": "continue_on_error|reguas_pinnacle.yml: Vencedor contra a Pinnacle",
+   "visto_em": "2026-10-26",
+   "idade_dias": 63
+  },
+  {
+   "familia": "continue_on_error",
+   "item": "retreino_completo.yml: Reajuste trimestral do calibrador com grupo (jan/abr/jul/out)",
+   "onde": ".github/workflows/retreino_completo.yml:123",
+   "chave": "continue_on_error|retreino_completo.yml: Reajuste trimestral do calibrador com grupo (jan/abr/jul/out)",
+   "visto_em": "2026-10-26",
+   "idade_dias": 63
+  },
+  {
+   "familia": "continue_on_error",
+   "item": "suite.yml: Medir desempenho computacional",
+   "onde": ".github/workflows/suite.yml:50",
+   "chave": "continue_on_error|suite.yml: Medir desempenho computacional",
+   "visto_em": "2026-10-26",
+   "idade_dias": 63
+  },
+  {
+   "familia": "continue_on_error",
+   "item": "suite.yml: Rodar a suite inteira",
+   "onde": ".github/workflows/suite.yml:43",
+   "chave": "continue_on_error|suite.yml: Rodar a suite inteira",
+   "visto_em": "2026-10-26",
+   "idade_dias": 63
+  },
+  {
+   "familia": "continue_on_error",
+   "item": "nota_semanal.yml: Publicar o livro-caixa e o frescor",
+   "onde": ".github/workflows/nota_semanal.yml:160",
+   "chave": "continue_on_error|nota_semanal.yml: Publicar o livro-caixa e o frescor",
+   "visto_em": "2026-11-02",
+   "idade_dias": 56
+  },
+  {
+   "familia": "continue_on_error",
+   "item": "retreino.yml: Camada pos-draft (SUPER-LIVE)",
+   "onde": ".github/workflows/retreino.yml:90",
+   "chave": "continue_on_error|retreino.yml: Camada pos-draft (SUPER-LIVE)",
+   "visto_em": "2026-11-23",
+   "idade_dias": 35
+  },
+  {
+   "familia": "continue_on_error",
+   "item": "retreino.yml: Forma recente",
+   "onde": ".github/workflows/retreino.yml:86",
+   "chave": "continue_on_error|retreino.yml: Forma recente",
+   "visto_em": "2026-11-23",
+   "idade_dias": 35
+  },
+  {
+   "familia": "continue_on_error",
+   "item": "reguas_pinnacle.yml: Nota por liga com o % honesto (aviso do confronto e cartao de Confianca)",
+   "onde": ".github/workflows/reguas_pinnacle.yml:78",
+   "chave": "continue_on_error|reguas_pinnacle.yml: Nota por liga com o % honesto (aviso do confronto e cartao de Confianca)",
+   "visto_em": "2026-12-21",
+   "idade_dias": 7
+  }
+ ]
+}

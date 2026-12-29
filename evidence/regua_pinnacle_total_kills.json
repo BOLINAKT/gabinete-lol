@@ -1,0 +1,17 @@
+{
+ "gerado_em": "2026-12-28T21:03:28",
+ "mercado": "Total de kills (linha principal)",
+ "so_kills": {
+  "apostas": 596,
+  "partidas": 178,
+  "minimo": 60,
+  "logloss_modelo": 0.6961612990942033,
+  "logloss_casa": 0.6902441656183376,
+  "diferenca": 0.0059171334758657546,
+  "margem_erro": 0.019321570036507578,
+  "bateu": 87,
+  "nota_modelo": 4.90373273288669,
+  "nota_casa": 5.089806112630896,
+  "conclusivo": false
+ }
+}

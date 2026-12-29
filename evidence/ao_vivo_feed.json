@@ -1,0 +1,299 @@
+{
+  "generated_at": "2026-12-28T17:46:33+00:00",
+  "version": "phase6_live_v1",
+  "split": {
+    "train": {
+      "n": 20252,
+      "date_range": [
+        "2024-01-01",
+        "2025-12-29"
+      ]
+    },
+    "val": {
+      "n": 2430,
+      "date_range": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "cutoff_start": "2026-01-01"
+    },
+    "test": {
+      "n": 7521,
+      "date_range": [
+        "2026-04-01",
+        "2026-11-21"
+      ],
+      "cutoff_start": "2026-04-01"
+    }
+  },
+  "snapshots": [
+    {
+      "minute": 10,
+      "n_train": 36086,
+      "n_val": 4644,
+      "n_test": 14908,
+      "best_iteration": 114,
+      "baseline_metrics": {
+        "logloss": {
+          "metric": "logloss",
+          "point": 0.5885169670613797,
+          "ci_low": 0.5836444814047583,
+          "ci_high": 0.5935876719636013,
+          "n": 14908,
+          "n_bootstrap": 200
+        },
+        "ece": {
+          "metric": "ece",
+          "point": 0.0667486894463681,
+          "ci_low": 0.059791383970840994,
+          "ci_high": 0.07425658676013414,
+          "n": 14908,
+          "n_bootstrap": 200
+        }
+      },
+      "candidate_metrics": {
+        "logloss": {
+          "metric": "logloss",
+          "point": 0.5201244882967222,
+          "ci_low": 0.5126687235042572,
+          "ci_high": 0.5274250097521941,
+          "n": 14908,
+          "n_bootstrap": 200
+        },
+        "ece": {
+          "metric": "ece",
+          "point": 0.021391949890870524,
+          "ci_low": 0.015496547323776751,
+          "ci_high": 0.028339749437826862,
+          "n": 14908,
+          "n_bootstrap": 200
+        }
+      },
+      "gate_decision": {
+        "accept": true,
+        "reason": "passed_all_checks",
+        "delta_logloss": 0.06839247876465748,
+        "delta_logloss_ci_low": 0.06293946733916544,
+        "delta_logloss_ci_high": 0.07419340138281516,
+        "p_value": 0.0,
+        "delta_ece": 0.04535673955549757,
+        "n": 14908,
+        "n_bootstrap": 200,
+        "thresholds": {
+          "min_delta_logloss": 0.002,
+          "alpha": 0.05,
+          "ece_tolerance": 0.005,
+          "n_bootstrap": 200
+        }
+      },
+      "feature_importance": {
+        "gold_diff": 85151.49742531776,
+        "z_pre": 53472.98263204098,
+        "cs_diff": 14250.766780138016,
+        "kills_diff": 6788.091903209686,
+        "league_tier": 2197.6828610897064
+      }
+    },
+    {
+      "minute": 15,
+      "n_train": 36084,
+      "n_val": 4644,
+      "n_test": 14910,
+      "best_iteration": 116,
+      "baseline_metrics": {
+        "logloss": {
+          "metric": "logloss",
+          "point": 0.5885301220125646,
+          "ci_low": 0.5842782473824196,
+          "ci_high": 0.5929987122727026,
+          "n": 14910,
+          "n_bootstrap": 200
+        },
+        "ece": {
+          "metric": "ece",
+          "point": 0.06680636355799911,
+          "ci_low": 0.06087693487499947,
+          "ci_high": 0.07347347696803978,
+          "n": 14910,
+          "n_bootstrap": 200
+        }
+      },
+      "candidate_metrics": {
+        "logloss": {
+          "metric": "logloss",
+          "point": 0.4743581576677708,
+          "ci_low": 0.467490786266664,
+          "ci_high": 0.48109632401348923,
+          "n": 14910,
+          "n_bootstrap": 200
+        },
+        "ece": {
+          "metric": "ece",
+          "point": 0.01966808828520987,
+          "ci_low": 0.015404447098917704,
+          "ci_high": 0.026689151199471822,
+          "n": 14910,
+          "n_bootstrap": 200
+        }
+      },
+      "gate_decision": {
+        "accept": true,
+        "reason": "passed_all_checks",
+        "delta_logloss": 0.11417196434479382,
+        "delta_logloss_ci_low": 0.10840231347647916,
+        "delta_logloss_ci_high": 0.12032763109795397,
+        "p_value": 0.0,
+        "delta_ece": 0.04713827527278924,
+        "n": 14910,
+        "n_bootstrap": 200,
+        "thresholds": {
+          "min_delta_logloss": 0.002,
+          "alpha": 0.05,
+          "ece_tolerance": 0.005,
+          "n_bootstrap": 200
+        }
+      },
+      "feature_importance": {
+        "gold_diff": 142228.61266243458,
+        "z_pre": 29660.21538233757,
+        "cs_diff": 25466.716832637787,
+        "kills_diff": 15565.09027171135,
+        "deaths_diff": 2356.330374479294
+      }
+    },
+    {
+      "minute": 20,
+      "n_train": 35994,
+      "n_val": 4632,
+      "n_test": 14868,
+      "best_iteration": 111,
+      "baseline_metrics": {
+        "logloss": {
+          "metric": "logloss",
+          "point": 0.5893878254587426,
+          "ci_low": 0.5850984943020933,
+          "ci_high": 0.5940237439136525,
+          "n": 14868,
+          "n_bootstrap": 200
+        },
+        "ece": {
+          "metric": "ece",
+          "point": 0.06666530914002539,
+          "ci_low": 0.05959989982726475,
+          "ci_high": 0.07432416196017604,
+          "n": 14868,
+          "n_bootstrap": 200
+        }
+      },
+      "candidate_metrics": {
+        "logloss": {
+          "metric": "logloss",
+          "point": 0.41332365783294067,
+          "ci_low": 0.4066891430581671,
+          "ci_high": 0.42192291272846116,
+          "n": 14868,
+          "n_bootstrap": 200
+        },
+        "ece": {
+          "metric": "ece",
+          "point": 0.01185707397595975,
+          "ci_low": 0.011446968495983327,
+          "ci_high": 0.01955129171899945,
+          "n": 14868,
+          "n_bootstrap": 200
+        }
+      },
+      "gate_decision": {
+        "accept": true,
+        "reason": "passed_all_checks",
+        "delta_logloss": 0.1760641676258019,
+        "delta_logloss_ci_low": 0.16826245167012926,
+        "delta_logloss_ci_high": 0.1838127489311761,
+        "p_value": 0.0,
+        "delta_ece": 0.05480823516406563,
+        "n": 14868,
+        "n_bootstrap": 200,
+        "thresholds": {
+          "min_delta_logloss": 0.002,
+          "alpha": 0.05,
+          "ece_tolerance": 0.005,
+          "n_bootstrap": 200
+        }
+      },
+      "feature_importance": {
+        "gold_diff": 212784.43642282486,
+        "cs_diff": 18813.0890147686,
+        "kills_diff": 18306.37568283081,
+        "deaths_diff": 17606.710322618484,
+        "z_pre": 16716.28247642517
+      }
+    },
+    {
+      "minute": 25,
+      "n_train": 34012,
+      "n_val": 4368,
+      "n_test": 13752,
+      "best_iteration": 118,
+      "baseline_metrics": {
+        "logloss": {
+          "metric": "logloss",
+          "point": 0.6056958116687233,
+          "ci_low": 0.6006956710805258,
+          "ci_high": 0.6124683640895134,
+          "n": 13752,
+          "n_bootstrap": 200
+        },
+        "ece": {
+          "metric": "ece",
+          "point": 0.056042123698755913,
+          "ci_low": 0.049029210098927155,
+          "ci_high": 0.06455456766593819,
+          "n": 13752,
+          "n_bootstrap": 200
+        }
+      },
+      "candidate_metrics": {
+        "logloss": {
+          "metric": "logloss",
+          "point": 0.3470410250981695,
+          "ci_low": 0.33930531903901934,
+          "ci_high": 0.3574915847250354,
+          "n": 13752,
+          "n_bootstrap": 200
+        },
+        "ece": {
+          "metric": "ece",
+          "point": 0.00743731745804142,
+          "ci_low": 0.00820318737298473,
+          "ci_high": 0.015367981678149829,
+          "n": 13752,
+          "n_bootstrap": 200
+        }
+      },
+      "gate_decision": {
+        "accept": true,
+        "reason": "passed_all_checks",
+        "delta_logloss": 0.25865478657055385,
+        "delta_logloss_ci_low": 0.250660460934586,
+        "delta_logloss_ci_high": 0.2680857151329435,
+        "p_value": 0.0,
+        "delta_ece": 0.04860480624071449,
+        "n": 13752,
+        "n_bootstrap": 200,
+        "thresholds": {
+          "min_delta_logloss": 0.002,
+          "alpha": 0.05,
+          "ece_tolerance": 0.005,
+          "n_bootstrap": 200
+        }
+      },
+      "feature_importance": {
+        "gold_diff": 267378.2967880964,
+        "kills_diff": 42869.25177890062,
+        "cs_diff": 12007.197703838348,
+        "z_pre": 9672.550986289978,
+        "deaths_diff": 9355.059309065342
+      }
+    }
+  ]
+}

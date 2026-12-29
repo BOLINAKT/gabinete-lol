@@ -1,0 +1,30 @@
+{
+ "gerado_em": "2026-12-28T21:06:17",
+ "mercado": "Handicap de kills (linha principal)",
+ "so_kills": {
+  "apostas": 696,
+  "partidas": 172,
+  "minimo": 60,
+  "logloss_modelo": 0.7583403714469895,
+  "logloss_casa": 0.6930983883188463,
+  "diferenca": 0.06524198312814322,
+  "margem_erro": 0.06568740672671702,
+  "bateu": 75,
+  "nota_modelo": 2.948415992233036,
+  "nota_casa": 5.000050681797288,
+  "conclusivo": false
+ },
+ "com_vitoria": {
+  "apostas": 696,
+  "partidas": 172,
+  "minimo": 60,
+  "logloss_modelo": 0.719423005022634,
+  "logloss_casa": 0.6930983883188463,
+  "diferenca": 0.026324616703787718,
+  "margem_erro": 0.045055088415643985,
+  "bateu": 78,
+  "nota_modelo": 4.172232546458051,
+  "nota_casa": 5.000050681797288,
+  "conclusivo": false
+ }
+}
