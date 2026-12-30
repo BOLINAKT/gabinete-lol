@@ -1,12 +1,12 @@
 {
-  "gerado_em": "2026-12-30T10:06:09-03:00",
+  "gerado_em": "2026-12-30T17:52:10-03:00",
   "fonte": "https://esports-api.lolesports.com/persisted/gw/getSchedule",
   "fuso": "America/Sao_Paulo",
   "n_eventos_recebidos": 80,
   "descartes": {
     "ja_jogados": 40,
     "passados": 0,
-    "indefinidos": 0,
+    "indefinidos": 11,
     "sem_dois_times": 0
   },
   "jogos": [
@@ -299,116 +299,6 @@
       "bo": 3,
       "estado": "unstarted",
       "inicio_utc": "2027-01-25T18:15:00Z"
-    },
-    {
-      "date": "28/01",
-      "time": "13:00",
-      "league": "LEC",
-      "teamA_raw": "Team Vitality",
-      "teamB_raw": "G2 Esports",
-      "bo": 3,
-      "estado": "unstarted",
-      "inicio_utc": "2027-01-28T16:00:00Z"
-    },
-    {
-      "date": "28/01",
-      "time": "15:15",
-      "league": "LEC",
-      "teamA_raw": "Fnatic",
-      "teamB_raw": "Team Heretics",
-      "bo": 3,
-      "estado": "unstarted",
-      "inicio_utc": "2027-01-28T18:15:00Z"
-    },
-    {
-      "date": "29/01",
-      "time": "13:00",
-      "league": "LEC",
-      "teamA_raw": "Shifters",
-      "teamB_raw": "Team Vitality",
-      "bo": 3,
-      "estado": "unstarted",
-      "inicio_utc": "2027-01-29T16:00:00Z"
-    },
-    {
-      "date": "29/01",
-      "time": "15:15",
-      "league": "LEC",
-      "teamA_raw": "GIANTX",
-      "teamB_raw": "Movistar KOI",
-      "bo": 3,
-      "estado": "unstarted",
-      "inicio_utc": "2027-01-29T18:15:00Z"
-    },
-    {
-      "date": "30/01",
-      "time": "13:00",
-      "league": "LEC",
-      "teamA_raw": "SK Gaming",
-      "teamB_raw": "Fnatic",
-      "bo": 3,
-      "estado": "unstarted",
-      "inicio_utc": "2027-01-30T16:00:00Z"
-    },
-    {
-      "date": "30/01",
-      "time": "13:00",
-      "league": "CBLOL",
-      "teamA_raw": "paiN Gaming",
-      "teamB_raw": "Keyd Stars",
-      "bo": 1,
-      "estado": "unstarted",
-      "inicio_utc": "2027-01-30T16:00:00Z"
-    },
-    {
-      "date": "30/01",
-      "time": "14:00",
-      "league": "CBLOL",
-      "teamA_raw": "RED Kalunga",
-      "teamB_raw": "FURIA",
-      "bo": 1,
-      "estado": "unstarted",
-      "inicio_utc": "2027-01-30T17:00:00Z"
-    },
-    {
-      "date": "30/01",
-      "time": "15:00",
-      "league": "CBLOL",
-      "teamA_raw": "KaBuM! Eports",
-      "teamB_raw": "LOUD",
-      "bo": 1,
-      "estado": "unstarted",
-      "inicio_utc": "2027-01-30T18:00:00Z"
-    },
-    {
-      "date": "30/01",
-      "time": "15:15",
-      "league": "LEC",
-      "teamA_raw": "Natus Vincere",
-      "teamB_raw": "Karmine Corp",
-      "bo": 3,
-      "estado": "unstarted",
-      "inicio_utc": "2027-01-30T18:15:00Z"
-    },
-    {
-      "date": "30/01",
-      "time": "16:00",
-      "league": "CBLOL",
-      "teamA_raw": "LOS",
-      "teamB_raw": "RED Kalunga",
-      "bo": 1,
-      "estado": "unstarted",
-      "inicio_utc": "2027-01-30T19:00:00Z"
-    },
-    {
-      "date": "30/01",
-      "time": "17:00",
-      "league": "CBLOL",
-      "teamA_raw": "FURIA",
-      "teamB_raw": "Fluxo W7M",
-      "bo": 1,
-      "estado": "unstarted",
-      "inicio_utc": "2027-01-30T20:00:00Z"
     }
   ]
 }
